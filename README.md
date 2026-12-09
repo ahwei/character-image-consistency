@@ -73,6 +73,12 @@ The CLI uses illustrative defaults for omitted fields. When you change the heigh
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
 ```
 
+For the face stage, `--style keep` is the default and keeps the source style. Use `--style photoreal` for an anime, pixel-art or other illustrated source when the final image should be photoreal. It requests an adult person with realistic anatomy, skin texture and photographic lighting while preserving identity features, eye shape, makeup and hair colour. Use `--hair` with a free-text hairstyle description to replace the source hairstyle while keeping its colour. Hair accessories and hats are removed unless the description names them. Omit `--hair` to keep the source hairstyle. Both options are saved in the job as `style` and `hair` and can be used separately.
+
+```bash
+python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
+```
+
 Once the image tool writes `project/outputs/face.png`, archive it with its job.
 
 ```bash
@@ -91,9 +97,9 @@ python3 -m unittest discover -s tests -v
 
 ## Codex test run
 
-Codex rendered two outfits from the same face card and fused pose card. The first final image dropped the coffee cup. A retry restored it after the prompt specified how to hold it. The outfit swap kept the character and the cup, with some changes to the head angle, front foot placement and street background. [Test run and follow-up fixes](docs/test-run.md)
+This contact sheet shows the current workflow from start to finish. Codex rendered two outfits from the same face card and fused card, and `--props` carried the coffee cup through the pose and fused cards as a grey stand-in. Both final images keep the cup in her right hand, and the scene text never mentions it. Foot placement still shifts a little after the outfit swap. The first run, made before these fixes and including its failed attempt, is in [docs/test-run.md](docs/test-run.md).
 
-![Codex contact sheet with source images, asset cards, both attempts at the first outfit and the outfit swap](docs/images/test-run-contact-sheet.jpg)
+![Contact sheet of the current workflow: sources, blueprint, face, clothing, body, pose and fused cards, and both outfits holding the cup](docs/images/pipeline-contact-sheet.jpg)
 
 ## Limitations and credit
 
@@ -107,6 +113,6 @@ Codex rendered two outfits from the same face card and fused pose card. The firs
 
 ## Example: an illustrated character as a photoreal model
 
-Getting from an original illustrated character to the final image took four generated images. The first face card stayed illustrated. One added sentence made it photoreal, and a second gave her a new hairstyle, because the face stage has no option for either yet. Her outfit became a clothing card, and the fused card from the test run above was reused as is, so the walking pose and the coffee cup carried over.
+Getting from an original illustrated character to the final image took four generated images. The first face card stayed illustrated. One added sentence made it photoreal, and a second gave her a new hairstyle. The face stage now covers those two requests with `--style photoreal` and `--hair`. Her outfit became a clothing card, and the fused card from the test run above was reused as is, so the walking pose and the coffee cup carried over.
 
 ![Face card, clothing card, the reused fused card and the final image in an airport concourse](docs/images/office-showcase.jpg)

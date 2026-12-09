@@ -73,6 +73,12 @@ python3 scripts/character_assets.py blueprint --spec examples/body_175.json --ou
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
 ```
 
+人臉階段預設為 `--style keep`，沿用來源風格。若來源是動漫、像素畫或其他插畫，而最終目標是寫實人物，使用 `--style photoreal`，要求呈現成年真人、真實人體結構、自然膚質與攝影光線，並保留身分特徵、眼型、妝容與髮色。要換髮型時，用 `--hair` 自由描述新髮型；它會取代來源髮型並保留髮色，未在描述中點名的帽子與髮飾會移除。省略 `--hair` 時保留來源髮型。兩個選項可分開使用，並記錄在 job 的 `style` 和 `hair`。
+
+```bash
+python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
+```
+
 生圖工具輸出 `project/outputs/face.png` 後，連同 job 一起歸檔。
 
 ```bash
@@ -91,9 +97,9 @@ python3 -m unittest discover -s tests -v
 
 ## Codex 實跑
 
-Codex 以同一張臉卡和融合姿態卡生成兩套穿搭。第一張成圖漏了咖啡杯，補上握持描述後重試成功。換衣版保留角色與杯子，頭部角度、前腳落點與街景有所變化。[實跑紀錄與修正](docs/test-run.md)
+這張總覽是現在這版從頭到尾的流程。Codex 用同一張臉卡和融合卡生成兩套穿搭，咖啡杯靠 `--props` 以灰色替代物的形式，從姿態卡、融合卡一路帶到成圖。兩張成圖的右手都拿著杯子，場景描述裡完全沒有提到杯子。換衣後，腳的落點還是會稍微偏移。修正前的第一輪實跑（包括失敗的那張）記在 [docs/test-run.md](docs/test-run.md)。
 
-![Codex 實跑總覽，含來源圖、各階段資產卡、第一套穿搭的兩次成圖和換衣結果](docs/images/test-run-contact-sheet.jpg)
+![現在這版的流程總覽：來源圖、底稿、臉卡、服裝卡、身材卡、姿態卡、融合卡，以及兩套拿著杯子的成圖](docs/images/pipeline-contact-sheet.jpg)
 
 ## 限制與來源
 
@@ -107,6 +113,6 @@ Codex 以同一張臉卡和融合姿態卡生成兩套穿搭。第一張成圖�
 
 ## 範例：插畫角色轉成寫實模特
 
-從一個原創插畫角色到最後的成圖，一共生了 4 張圖。第一張臉卡還是插畫風格，多加一句話才變成寫實照片，再加一句換了新髮型，因為臉部階段目前沒有這兩個選項。她的服裝做成服裝卡，融合卡直接沿用上面 Codex 實跑的那張，所以走路的姿勢和手上的咖啡杯都保留下來。
+從一個原創插畫角色到最後的成圖，一共生了 4 張圖。第一張臉卡還是插畫風格，多加一句話才變成寫實照片，再加一句換了新髮型。人臉階段現在可用 `--style photoreal` 和 `--hair` 指定這兩項要求。她的服裝做成服裝卡，融合卡直接沿用上面 Codex 實跑的那張，所以走路的姿勢和手上的咖啡杯都保留下來。
 
 ![臉卡、服裝卡、沿用的融合卡，以及在機場航廈的成圖](docs/images/office-showcase.jpg)
