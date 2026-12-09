@@ -6,16 +6,44 @@ Build reusable face, outfit, body and pose cards to keep a character consistent 
 
 ## Installation
 
-From your agent's skills folder, clone the entire repository into a folder named `character-image-consistency`.
+### Any agent: the `skills` CLI
 
 ```bash
-git clone https://github.com/ahwei/character-image-consistency.git character-image-consistency
-cd character-image-consistency
+npx skills add ahwei/character-image-consistency
 ```
 
-Claude Code uses `~/.claude/skills/character-image-consistency`, and Codex uses `~/.agents/skills/character-image-consistency`. For other agents that read `SKILL.md`, use their own skills folder. You can also open `SKILL.md` directly from the agent's workspace. Keep the full checkout together because the CLI loads files from [`references/`](references/) in the same repository.
+The [`skills`](https://github.com/vercel-labs/skills) CLI detects the agents on your machine, asks which ones to install for and copies the whole repository, including `scripts/` and `references/`. Add `-g` to install it for every project instead of the current one. Use `-a` to choose agents, for example `-a claude-code -a codex`. It accepts `claude-code`, `codex`, `cursor`, `github-copilot`, `antigravity` and `gemini-cli`. In a project, Claude Code gets its own copy in `.claude/skills/` and the other agents share `.agents/skills/`.
 
-Use Python 3.10 or later. On macOS or Linux, run these commands from the cloned directory.
+### Gemini CLI
+
+```bash
+gemini skills install https://github.com/ahwei/character-image-consistency
+```
+
+This installs the skill for your user. Add `--scope workspace` to install it for the current project only. In a session that is already open, run `/skills reload`.
+
+### Manual install with git
+
+Clone the repository into the agent's skills folder and keep the folder name `character-image-consistency`.
+
+| Agent | All projects | Current project |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` or `~/.agents/skills/` | `.gemini/skills/` or `.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` | `.agents/skills/` |
+| Cursor | `npx skills add -g -a cursor ahwei/character-image-consistency` | `.agents/skills/` |
+
+```bash
+git clone https://github.com/ahwei/character-image-consistency.git ~/.claude/skills/character-image-consistency
+```
+
+Replace the target with the folder for your agent from the table, then start a new session so the agent loads the skill. Other agents that read `SKILL.md` can use their own skills folder, or you can open `SKILL.md` from the agent's workspace. Keep the full checkout together because the CLI loads files from [`references/`](references/) in the same repository.
+
+### Python dependencies
+
+Use Python 3.10 or later. On macOS or Linux, run these commands from the installed skill folder.
 
 ```bash
 python3 -m venv .venv

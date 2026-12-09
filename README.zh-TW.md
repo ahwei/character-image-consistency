@@ -6,16 +6,44 @@
 
 ## 安裝
 
-在 Agent 的 skills 資料夾中，將整個 repo clone 到名為 `character-image-consistency` 的子資料夾。
+### 任何 Agent：`skills` CLI
 
 ```bash
-git clone https://github.com/ahwei/character-image-consistency.git character-image-consistency
-cd character-image-consistency
+npx skills add ahwei/character-image-consistency
 ```
 
-Claude Code 使用 `~/.claude/skills/character-image-consistency`，Codex 使用 `~/.agents/skills/character-image-consistency`。其他能讀取 `SKILL.md` 的 Agent 可放到各自的 skills 資料夾。你也可以在 Agent 的工作區直接開啟 `SKILL.md`。CLI 會讀取同一份 repo 內的 [`references/`](references/)，請保留完整目錄。
+[`skills`](https://github.com/vercel-labs/skills) CLI 會偵測電腦上的 Agent，問你要裝給哪幾個，再複製整份 repo，包括 `scripts/` 和 `references/`。加 `-g` 會裝在使用者層級，所有專案都能用；不加就只裝在目前的專案。用 `-a` 指定 Agent，例如 `-a claude-code -a codex`，可用的名稱有 `claude-code`、`codex`、`cursor`、`github-copilot`、`antigravity` 和 `gemini-cli`。裝在專案時，Claude Code 會在 `.claude/skills/` 有自己的一份，其他 Agent 共用 `.agents/skills/`。
 
-需要 Python 3.10 以上。進入 clone 後的目錄，在 macOS 或 Linux 執行以下指令。
+### Gemini CLI
+
+```bash
+gemini skills install https://github.com/ahwei/character-image-consistency
+```
+
+預設裝在使用者層級，加 `--scope workspace` 則只裝在目前專案。已經開著的 session 要執行 `/skills reload` 才會載入。
+
+### 用 git 手動安裝
+
+把 repo clone 到 Agent 的 skills 資料夾，資料夾名稱維持 `character-image-consistency`。
+
+| Agent | 所有專案 | 目前專案 |
+|---|---|---|
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Gemini CLI | `~/.gemini/skills/` 或 `~/.agents/skills/` | `.gemini/skills/` 或 `.agents/skills/` |
+| Antigravity | `~/.gemini/config/skills/` | `.agents/skills/` |
+| GitHub Copilot | `~/.copilot/skills/` | `.agents/skills/` |
+| Cursor | `npx skills add -g -a cursor ahwei/character-image-consistency` | `.agents/skills/` |
+
+```bash
+git clone https://github.com/ahwei/character-image-consistency.git ~/.claude/skills/character-image-consistency
+```
+
+把目標路徑換成上表中你的 Agent 對應的資料夾，裝好後開新的 session，Agent 才會載入這個 skill。其他能讀取 `SKILL.md` 的 Agent 可放到各自的 skills 資料夾，也可以在 Agent 的工作區直接開啟 `SKILL.md`。CLI 會讀取同一份 repo 內的 [`references/`](references/)，請保留完整目錄。
+
+### Python 環境
+
+需要 Python 3.10 以上。進入安裝好的 skill 資料夾，在 macOS 或 Linux 執行以下指令。
 
 ```bash
 python3 -m venv .venv
