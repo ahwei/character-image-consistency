@@ -309,7 +309,7 @@ class PosePresetTests(unittest.TestCase):
             self.assertTrue(category_presets, f'No presets in {category}.json')
             file_ids.extend(category_presets)
         unique_ids = set(file_ids)
-        self.assertGreaterEqual(len(presets), 100)
+        self.assertGreaterEqual(len(presets), 200)
         self.assertEqual(len(file_ids), len(unique_ids), 'Duplicate pose IDs across category files')
         self.assertEqual(set(m.load_poses()), unique_ids)
         for preset, data in presets.items():
@@ -405,7 +405,7 @@ class PosePresetTests(unittest.TestCase):
 
     def test_category_file_names_and_order(self):
         categories = ('standing', 'walking', 'sitting', 'kneeling', 'prone', 'lying', 'sports', 'sports-props',
-                      'fashion', 'daily', 'dance')
+                      'fashion', 'daily', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
         self.assertEqual(m.POSE_CATEGORIES, categories)
         self.assertCountEqual([file.stem for file in POSE_DIRECTORY.glob('*.json')], categories)
         self.assertEqual(list(m.load_poses()), list(raw_presets()))

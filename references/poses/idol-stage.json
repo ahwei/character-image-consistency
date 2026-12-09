@@ -1,0 +1,409 @@
+{
+  "ending-fairy": {
+    "label": "結尾喘氣定格",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 13, "pitch": 6},
+    "body": {"yaw": 6, "pitch": 9, "roll": 2},
+    "joints": {
+      "spine": {"flex": 5, "twist": -6, "side": 4},
+      "head": {"yaw": -10, "pitch": -6, "roll": 15},
+      "left_leg": {"raise": 16.9, "dir": 36.42, "twist": 0.22, "knee": 10.4, "ankle": -5.7},
+      "right_leg": {"raise": 7.32, "dir": 145.35, "twist": 1.04, "ankle": -14.54},
+      "left_arm": {"raise": 9, "dir": 105, "twist": -7, "elbow": 12, "wrist": -4},
+      "right_arm": {"raise": 42.54, "dir": 35.08, "twist": -58.23, "elbow": 145.2, "wrist": -13.62}
+    },
+    "description": "右前方近乎平視，左腳在前、右腳略退，雙腳踩地。上身帶著喘氣的起伏輕靠向鏡頭，右掌朝內壓在胸骨上，五指張開斜朝左上，左臂垂在身側、五指放鬆。頭往右傾，眼睛看向鏡頭，嘴唇微張。"
+  },
+  "ending-fairy-look-up": {
+    "label": "結尾抬眼",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -14, "pitch": 16},
+    "body": {"yaw": -10, "pitch": 7, "roll": -5},
+    "joints": {
+      "spine": {"flex": 12, "twist": 12, "side": -8},
+      "head": {"yaw": 11, "pitch": 12, "roll": -5},
+      "left_leg": {"raise": 18.52, "dir": 102.92, "twist": 1.51, "knee": 6.67, "ankle": -17.49},
+      "right_leg": {"raise": 16.03, "dir": 40.3, "twist": 1.33, "knee": 10.04, "ankle": -4.25},
+      "left_arm": {"raise": 11, "dir": 98, "twist": -10, "elbow": 12, "wrist": -9},
+      "right_arm": {"raise": 6, "dir": 97, "twist": 8, "elbow": 18, "wrist": -8}
+    },
+    "description": "左前方略俯視，右腳稍前、雙腳分開踩地，雙膝微屈。下巴收向胸口，肩線隨喘息一高一低，兩臂垂在身側，四指鬆收、拇指搭在食指旁，拳心朝大腿。視線從眉下抬向鏡頭，嘴唇微張。"
+  },
+  "stage-bow": {
+    "label": "九十度鞠躬",
+    "category": "idol-stage",
+    "aspect": "3:2",
+    "camera": {"yaw": 64, "pitch": 7},
+    "body": {"yaw": -6, "pitch": 62},
+    "joints": {
+      "spine": {"flex": 28},
+      "head": {"yaw": -5, "pitch": 4},
+      "left_leg": {"raise": 62.58, "dir": -2.55, "twist": 20.99, "ankle": -0.33},
+      "right_leg": {"raise": 62.32, "dir": -2.56, "twist": 20.98, "ankle": -0.57},
+      "left_arm": {"raise": 19.17, "dir": 110.34, "twist": -19.43, "elbow": 87.23, "wrist": 10.26},
+      "right_arm": {"raise": 19.08, "dir": 110.39, "twist": -19.38, "elbow": 86.98, "wrist": 10.51}
+    },
+    "description": "右前方近乎側面平視，腳跟併攏踩地，腳尖微分。上身從髖部前折到接近水平，左右掌分別貼同側大腿前外側，五指併攏沿大腿朝下。頸背延續上身方向，低頭看向舞台地面。"
+  },
+  "mic-sing": {
+    "label": "手持麥克風唱歌",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -18, "pitch": 4},
+    "body": {"yaw": -8, "pitch": 1, "roll": 3},
+    "joints": {
+      "spine": {"flex": -9, "twist": 7, "side": -5},
+      "head": {"yaw": 12, "pitch": -5, "roll": -6},
+      "left_leg": {"raise": 11.59, "dir": 75.14, "twist": 0.9, "knee": 9.93, "ankle": -7.53},
+      "right_leg": {"raise": 19.25, "dir": 117.48, "twist": 2.59, "knee": 0.73, "ankle": -9.93},
+      "left_arm": {"raise": 100, "dir": 103, "twist": -21, "elbow": 15, "wrist": -11},
+      "right_arm": {"raise": 72.73, "dir": 1.55, "twist": -37.35, "elbow": 90.83, "wrist": 75.88}
+    },
+    "props": {"description": "右手單手握柄，握點在嘴前下方，麥克風網頭斜朝嘴唇。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 19, "radius_cm": 2, "end_radius_cm": 3},
+    "description": "左前方平視，雙腳分開踩地，左腳在前，胸口打開。右手在嘴前下方握麥克風，四指扣住握柄、拇指合握，網頭貼近嘴前。左臂向左側展開，掌心朝外、手指自然打開。臉朝鏡頭斜上方，閉眼唱歌。"
+  },
+  "mic-stand": {
+    "label": "握麥克風架",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 31, "pitch": 1},
+    "body": {"yaw": 0, "pitch": 12, "roll": 1},
+    "joints": {
+      "spine": {"flex": 7, "twist": 1, "side": -2},
+      "head": {"yaw": -22, "pitch": -12, "roll": 5},
+      "left_leg": {"raise": 42.2, "dir": 21.2, "twist": 1.51, "knee": 32.59, "ankle": -4.12},
+      "right_leg": {"raise": 14.01, "dir": 178.15, "twist": -0.23, "ankle": -25.45},
+      "left_arm": {"raise": 131.73, "dir": -46.32, "twist": 117.83, "elbow": 125.07, "wrist": -7.19},
+      "right_arm": {"raise": 36.42, "dir": 29.48, "twist": -58.81, "elbow": 119.8, "wrist": -80}
+    },
+    "props": {"description": "雙手在胸口下緣上下疊握桿頂，左手在上，桿身向下直抵舞台地面。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 93.52, "radius_cm": 2},
+    "description": "右前方平視，右腳踩地承重，左腳跨前踩地、左膝彎起。上身斜靠向直立的麥克風架，雙手在胸口下緣疊握桿頂，左手在上、右手在下，四指環扣、拇指壓在握位外側。架底觸地，臉朝鏡頭。"
+  },
+  "mic-to-crowd": {
+    "label": "麥克風遞向觀眾",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -53, "pitch": 4},
+    "body": {"pitch": 12, "roll": -2},
+    "joints": {
+      "spine": {"flex": -4, "twist": -5, "side": 2},
+      "head": {"roll": 1, "yaw": 45.7, "pitch": -7.0},
+      "left_leg": {"raise": 8.7, "dir": 70.7, "twist": 4.0, "knee": 62.4, "ankle": -40},
+      "right_leg": {"raise": 66.2, "dir": 4.6, "twist": 5.4, "knee": 52.7, "ankle": 1.6},
+      "left_arm": {"raise": 12, "dir": 132, "twist": -8, "elbow": 30, "wrist": -5},
+      "right_arm": {"raise": 97.0, "dir": 14.3, "twist": -30.7, "elbow": 1}
+    },
+    "props": {"description": "右手在右前方肩高處握柄，四指扣住握柄、拇指合握，麥克風網頭順著右臂朝觀眾。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 20, "radius_cm": 2, "end_radius_cm": 3},
+    "description": "左前方斜拍。右腳跨前、腳掌踩實，右膝彎成弓步，左腳在後以前腳掌撐地。上身略向前，左臂放鬆垂在身側。右臂幾乎伸直，向右前方的觀眾伸到肩高，四指扣住麥克風握柄、拇指合握，網頭順著手臂朝觀眾。臉略轉向左前方的鏡頭。"
+  },
+  "kneel-sing-high-note": {
+    "label": "跪地飆高音",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 42, "pitch": 4},
+    "body": {"yaw": -5, "pitch": -8, "roll": 2},
+    "joints": {
+      "spine": {"flex": -19, "twist": -8, "side": -5},
+      "head": {"yaw": -22, "pitch": -23},
+      "left_leg": {"raise": 79.89, "dir": 10.19, "twist": 0.92, "knee": 91.07, "ankle": -2.69},
+      "right_leg": {"raise": 1.32, "twist": 0.27, "knee": 109.51, "ankle": 30.33},
+      "left_arm": {"raise": 15, "dir": 98, "twist": -2, "elbow": 26, "wrist": -8},
+      "right_arm": {"raise": 76.06, "dir": 46.55, "twist": 21.34, "elbow": 120.85, "wrist": 51.3}
+    },
+    "props": {"description": "右手從嘴的右下方握住麥克風柄，網頭朝左上方靠近嘴。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 19, "radius_cm": 2, "end_radius_cm": 3},
+    "description": "右前方平視，右膝跪地、右腳尖撐地，左腳踩在身前，左膝立起。胸口往上頂、上身後仰，右手將麥克風從側下方舉到嘴前，四指環扣握柄、拇指扣緊；左手在身側握拳、拳心向內。仰臉朝右前上方張口飆高音。"
+  },
+  "knee-slide-finish": {
+    "label": "滑跪定格",
+    "category": "idol-stage",
+    "aspect": "3:2",
+    "camera": {"yaw": -32, "pitch": 8},
+    "body": {"yaw": 2, "pitch": -20},
+    "joints": {
+      "spine": {"flex": -26, "twist": 10, "side": 1},
+      "head": {"yaw": 14, "pitch": -13, "roll": -5},
+      "left_leg": {"raise": 10.84, "dir": 42.59, "twist": -7.6, "knee": 117.79, "ankle": 59.47},
+      "right_leg": {"raise": 10.77, "dir": 42.23, "twist": -5.6, "knee": 118.14, "ankle": 59.42},
+      "left_arm": {"raise": 105, "dir": 109, "twist": -15, "elbow": 13, "wrist": -12},
+      "right_arm": {"raise": 97, "dir": 100, "twist": 15, "elbow": 10, "wrist": 8}
+    },
+    "description": "左前方略俯視，雙膝分開觸地，小腿向後、腳背靠地。滑跪收尾時髖部略往前，胸口拱起、上身往後仰，雙臂大幅向兩側甩開，掌心朝上外方、手指張開。仰臉朝左前上方。"
+  },
+  "sit-stage-edge": {
+    "label": "坐舞台邊緣",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 37, "pitch": 5},
+    "body": {"yaw": 1, "pitch": 3, "roll": 0, "airborne_cm": 22},
+    "joints": {
+      "spine": {"flex": 19, "twist": -8, "side": -5},
+      "head": {"yaw": -22, "pitch": -15, "roll": 8},
+      "left_leg": {"raise": 83, "dir": 7, "knee": 59, "ankle": 21},
+      "right_leg": {"raise": 90, "dir": 12, "knee": 79, "ankle": 38},
+      "right_arm": {"raise": 105, "dir": 52, "twist": 26, "elbow": 56, "wrist": -3},
+      "left_arm": {"raise": 24.96, "dir": 136.61, "twist": -4.7, "elbow": 103.3, "wrist": 14.41}
+    },
+    "support": "seat",
+    "description": "右前方平視，臀部坐在高舞台前緣，雙小腿懸在台前，左腳伸得較前、右腳尖下垂，雙腳離地。上身前傾，左掌朝下搭左大腿，五指順著大腿方向放鬆。右手抬到頭側向觀眾揮手，掌心外翻、五指張開，臉轉向鏡頭。"
+  },
+  "crowd-hype": {
+    "label": "雙手高舉帶動觀眾",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 10, "pitch": -8},
+    "body": {"yaw": 0, "pitch": -2, "roll": 4},
+    "joints": {
+      "spine": {"flex": -8, "twist": -5, "side": -4},
+      "head": {"yaw": -12, "pitch": -10, "roll": -3},
+      "left_leg": {"raise": 18.61, "dir": 81.17, "twist": 1.21, "knee": 17.99, "ankle": -12.14},
+      "right_leg": {"raise": 29.29, "dir": 90.24, "twist": 2.85, "knee": 12.21, "ankle": -8.37},
+      "left_arm": {"raise": 151, "dir": 86, "twist": 6, "elbow": 8, "wrist": 3},
+      "right_arm": {"raise": 140, "dir": 94, "twist": -10, "elbow": 8, "wrist": -9}
+    },
+    "description": "右前方低角度，雙腳站寬踩地，右膝稍彎。胸口挺起，左右臂高舉成不等高的 V 字，掌心朝前、五指張開，臉朝前上方張嘴喊聲帶動觀眾。"
+  },
+  "point-sky": {
+    "label": "單手指天",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -18, "pitch": -6},
+    "body": {"yaw": -5, "pitch": -2, "roll": -2},
+    "joints": {
+      "spine": {"flex": -9, "twist": 3, "side": 7},
+      "head": {"yaw": 12, "pitch": -18, "roll": -8},
+      "left_leg": {"raise": 16.59, "dir": 90.44, "twist": 0.47, "knee": 9.15, "ankle": -6.97},
+      "right_leg": {"raise": 11.79, "dir": 102.26, "twist": 0.85, "knee": 3.47, "ankle": -3.59},
+      "right_arm": {"raise": 176, "dir": 88, "twist": -8, "elbow": 2, "wrist": 1},
+      "left_arm": {"raise": 44.06, "dir": 43.9, "twist": -62.24, "elbow": 139.25, "wrist": -4.84}
+    },
+    "description": "左前方低角度，雙腳分開踩地，右腿伸直、左膝稍鬆。右臂直舉，右食指朝天空伸直，另外三指收起、拇指扣在中指旁，掌心朝左。左手拳心朝內扣在胸前，抬下巴朝右手上方望。"
+  },
+  "shoulder-pop": {
+    "label": "聳肩律動",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -10, "pitch": 7},
+    "body": {"yaw": -7, "pitch": 2, "roll": -6},
+    "joints": {
+      "spine": {"flex": 2, "twist": -5, "side": -22},
+      "head": {"yaw": 11, "pitch": -1, "roll": 19},
+      "left_leg": {"raise": 24.58, "dir": 55.1, "twist": -0.21, "knee": 20.15, "ankle": -7.81},
+      "right_leg": {"raise": 6.15, "dir": 105.57, "twist": 0.86, "knee": 0.7, "ankle": -4.03},
+      "left_arm": {"raise": 63.54, "dir": 153.46, "twist": -24.45, "elbow": 142.39, "wrist": -26.51},
+      "right_arm": {"raise": 63.54, "dir": 153.46, "twist": -24.45, "elbow": 142.39, "wrist": -26.51}
+    },
+    "description": "左前方略俯視，左腳略往前、左膝微屈，右腳在後，雙腳踩地。右肩往耳邊抬起，頭往右肩落，臉看鏡頭。左右手各叉同側髖上方，掌心朝內，拇指向後、四指斜向前下貼在腰線旁，雙肘往外。"
+  },
+  "hip-sway": {
+    "label": "擺胯定格",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 21, "pitch": 3},
+    "body": {"yaw": 8, "pitch": -3, "roll": 13},
+    "joints": {
+      "spine": {"flex": 2, "twist": -12, "side": -20},
+      "head": {"yaw": -14, "pitch": -5, "roll": -5},
+      "left_leg": {"raise": 3.0, "dir": 105.53, "twist": 1.82, "knee": 25.27, "ankle": 10.55},
+      "right_leg": {"raise": 10.8, "dir": 88.67, "twist": 0.01, "knee": 11.18, "ankle": -7.93},
+      "left_arm": {"raise": 44.21, "dir": 56.98, "twist": -137.6, "elbow": 86.58, "wrist": -61.74},
+      "right_arm": {"raise": 13.96, "dir": 64.16, "twist": -85.04, "elbow": 31.92, "wrist": -3.08}
+    },
+    "description": "右前方平視，右腳踩地承重，右髖往右送出；左腿向左斜伸，膝蓋放鬆，左腳尖點地。兩手掌心朝內，五指斜朝下，順著同側髖與大腿外側往下滑。肩線反向收回，臉轉向鏡頭。"
+  },
+  "double-finger-gun": {
+    "label": "雙手槍交叉",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 5, "pitch": 5},
+    "body": {"yaw": -3, "pitch": 3, "roll": 0},
+    "joints": {
+      "spine": {"flex": 7, "twist": -6, "side": 5},
+      "head": {"yaw": -4, "pitch": 9, "roll": -6},
+      "left_leg": {"raise": 18.44, "dir": 64.08, "twist": 0.87, "knee": 14.18, "ankle": -8.59},
+      "right_leg": {"raise": 16.07, "dir": 106.44, "twist": 1.75, "knee": 3.52, "ankle": -10.56},
+      "left_arm": {"raise": 40.15, "dir": 15.72, "twist": -65.32, "elbow": 118.61, "wrist": 2.17},
+      "right_arm": {"raise": 50.77, "dir": 10.69, "twist": -58.01, "elbow": 114.08, "wrist": -0.13}
+    },
+    "description": "右前方近乎正面，雙腳分開踩地，右腳稍退、兩膝放鬆。兩前臂在胸前交叉，右腕疊在左腕前上方；各手食指伸直朝對側斜上、拇指豎起，其餘三指收起，掌心斜向內。下巴微收，眼睛看向鏡頭。"
+  },
+  "shy-choreo": {
+    "label": "害羞捧臉扭身",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 22, "pitch": 12},
+    "body": {"yaw": 21, "pitch": 3, "roll": 6},
+    "joints": {
+      "spine": {"flex": 2, "twist": -27, "side": -12},
+      "head": {"yaw": -17, "pitch": 6, "roll": -12},
+      "left_leg": {"raise": 20.44, "dir": -20.71, "twist": -21.85, "knee": 29.27, "ankle": -13.2},
+      "right_leg": {"raise": 14.41, "dir": 15.83, "twist": -21.97, "knee": 36.21, "ankle": -25.22},
+      "left_arm": {"raise": 74.53, "dir": -21.63, "twist": -23.4, "elbow": 148.52, "wrist": -51.13},
+      "right_arm": {"raise": 95.13, "dir": -9.29, "twist": -23.68, "elbow": 148.26, "wrist": -72.54}
+    },
+    "description": "右前方略俯視，雙腳踩地，膝蓋內收、左膝略往前，髖與肩往相反方向扭。兩掌朝內貼同側臉頰，四指併攏沿臉側向上、拇指靠近下顎，肘靠攏。頭側傾，視線朝鏡頭，抿嘴害羞微笑。"
+  },
+  "crying-hands": {
+    "label": "哭哭手勢",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -9, "pitch": 8},
+    "body": {"yaw": -5, "pitch": 0, "roll": -3},
+    "joints": {
+      "spine": {"flex": 1, "twist": 3, "side": 4},
+      "head": {"yaw": 10, "pitch": -3, "roll": 18},
+      "left_leg": {"raise": 20.11, "dir": 60.94, "twist": -0.95, "knee": 13.71, "ankle": -3.99},
+      "right_leg": {"raise": 10.28, "dir": 113.03, "twist": 1.29, "knee": 5.14, "ankle": -8.7},
+      "left_arm": {"raise": 83.16, "dir": 6.75, "twist": -24.74, "elbow": 118.88, "wrist": 20.19},
+      "right_arm": {"raise": 68.78, "dir": -17.53, "twist": -25.37, "elbow": 115.47, "wrist": 41.98}
+    },
+    "description": "左前方略俯視，兩腳一前一後踩地，左膝微彎。雙手掌心斜朝臉，食指各伸到同側眼睛正下方，指尖朝上輕碰眼下，另外三指收起、拇指貼住中指。右傾頭，嘟嘴看鏡頭。"
+  },
+  "horse-step": {
+    "label": "騎馬舞步",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 17, "pitch": 4},
+    "body": {"pitch": 6, "roll": -1, "airborne_cm": 0.5},
+    "joints": {
+      "spine": {"flex": -7, "twist": -4},
+      "head": {"roll": 3, "yaw": -13.2, "pitch": -2.7},
+      "left_leg": {"raise": 38.9, "dir": 25.4, "twist": 10.1, "knee": 69.5, "ankle": -37.8},
+      "right_leg": {"raise": 44.7, "dir": 20.2, "twist": 10.5, "knee": 74.3, "ankle": -35.7},
+      "left_arm": {"raise": 47.4, "dir": 6.9, "twist": -45.0, "elbow": 93.2, "wrist": -24},
+      "right_arm": {"raise": 46.0, "dir": -2.4, "twist": -47.2, "elbow": 105.5, "wrist": -32}
+    },
+    "description": "右前方略俯拍。上身直立，兩腳在身下約與肩同寬，雙膝彎成半蹲，小跳時左腳接近地面，右腳稍高一點。雙肘下沉，兩前臂交叉在胸口前方，右腕略高；兩手四指各自鬆握、拇指扣在食指上，拳心斜朝下，像握著韁繩。臉朝鏡頭。"
+  },
+  "power-stance": {
+    "label": "中心定格",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -12, "pitch": 0},
+    "body": {"yaw": 8, "pitch": -3, "roll": -5},
+    "joints": {
+      "spine": {"flex": -7, "twist": 9, "side": 8},
+      "head": {"yaw": 13, "pitch": -12, "roll": -6},
+      "left_leg": {"raise": 33.49, "dir": 100.96, "twist": 3.07, "knee": 9.54, "ankle": -11.04},
+      "right_leg": {"raise": 20.78, "dir": 79.54, "twist": 0.85, "knee": 19.25, "ankle": -11.32},
+      "right_arm": {"raise": 48, "dir": 105, "twist": 9, "elbow": 13, "wrist": -6},
+      "left_arm": {"raise": 36.34, "dir": 29.14, "twist": -59.27, "elbow": 139.51, "wrist": -3.67}
+    },
+    "description": "左前方近乎平視，雙腳寬站踩地，右膝微屈，胸口斜向左前。左手握拳抵胸，拳心朝內、拇指扣在食指上；右臂朝右斜下伸出，右掌朝下、五指微開。下巴抬起，眼睛看向鏡頭。"
+  },
+  "body-wave": {
+    "label": "身體波浪",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 63, "pitch": 5},
+    "body": {"yaw": 4, "pitch": 32, "roll": 2},
+    "joints": {
+      "spine": {"flex": -23, "twist": -7, "side": -4},
+      "head": {"yaw": -26, "pitch": -7, "roll": 5},
+      "left_leg": {"raise": 51.29, "dir": 6.19, "twist": 1.58, "knee": 26.15, "ankle": -6.7},
+      "right_leg": {"raise": 50.97, "dir": 15.19, "twist": -0.73, "knee": 19.99, "ankle": -2.85},
+      "left_arm": {"raise": 13, "dir": 125, "twist": -10, "elbow": 19, "wrist": -13},
+      "right_arm": {"raise": 15, "dir": 110, "twist": 15, "elbow": 16, "wrist": -9}
+    },
+    "description": "從右前方近側面平視，雙腳前後錯開踩地、雙膝彎曲，髖往後坐、胸骨往前上送。雙臂垂在身側，手肘放鬆，兩掌朝內、手指自然垂下。下巴略收，臉轉向右前方。"
+  },
+  "floor-lean-back": {
+    "label": "地板舞後仰",
+    "category": "idol-stage",
+    "aspect": "3:2",
+    "camera": {"yaw": -52, "pitch": 13},
+    "body": {"yaw": -3, "pitch": -46, "roll": -7},
+    "joints": {
+      "spine": {"flex": 4, "twist": -11, "side": 1},
+      "head": {"yaw": 22, "pitch": -26, "roll": -11},
+      "left_leg": {"raise": 104.03, "dir": 14.99, "twist": 14.01, "knee": 138.07, "ankle": 10.1},
+      "right_leg": {"raise": 43.04, "dir": 3.95, "twist": 0.02, "knee": 2.98, "ankle": 19.07},
+      "right_arm": {"raise": 51, "dir": 87, "twist": 8, "elbow": 41, "wrist": -7},
+      "left_arm": {"raise": 9.29, "dir": 152.23, "twist": -165.06, "elbow": 78.85, "wrist": 47.25}
+    },
+    "description": "左前方略俯視，臀部貼地，右腿向前伸直、右腳跟靠地，左膝立起、左腳掌踩地。左手在臀後側掌心向下撐地，五指張開；右臂斜離身側，右手放鬆。胸口後仰，頭向後甩，臉朝左前上方。"
+  },
+  "chair-dance-straddle": {
+    "label": "反坐椅子舞",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": 20, "pitch": 11},
+    "body": {"yaw": 2, "pitch": 5, "roll": 1},
+    "joints": {
+      "spine": {"flex": 27, "twist": -5, "side": -3},
+      "head": {"yaw": -15, "pitch": -22, "roll": 3},
+      "left_leg": {"raise": 63.29, "dir": 44.39, "twist": 14.9, "knee": 70.83, "ankle": -14.96},
+      "right_leg": {"raise": 63.55, "dir": 47.09, "twist": 12.35, "knee": 67.53, "ankle": -14.1},
+      "left_arm": {"raise": 46.55, "dir": 25.45, "twist": -80.79, "elbow": 121.52, "wrist": -30.22},
+      "right_arm": {"raise": 64.11, "dir": 19.75, "twist": -81.17, "elbow": 123.96, "wrist": -32.59}
+    },
+    "support": "seat",
+    "description": "右前方略俯視，臀部反坐椅面，左右膝向外打開夾在椅座兩側，雙腳掌踩地。胸口朝鏡頭前傾，兩前臂橫放在身前背靠頂緣的位置，右前臂略高，兩掌朝下、手指自然越過頂緣。臉微抬，眼睛直視鏡頭。"
+  },
+  "jump-split": {
+    "label": "舞台劈腿跳",
+    "category": "idol-stage",
+    "aspect": "3:2",
+    "camera": {"yaw": 52, "pitch": 2},
+    "body": {"yaw": -3, "pitch": -3, "roll": 0, "airborne_cm": 42},
+    "joints": {
+      "spine": {"flex": 4, "twist": 9, "side": -3},
+      "head": {"yaw": -25, "pitch": -7, "roll": 3},
+      "left_leg": {"raise": 87, "dir": 4, "twist": 2, "knee": 3, "ankle": 76},
+      "right_leg": {"raise": 84, "dir": 178, "knee": 7, "ankle": 76},
+      "left_arm": {"raise": 99, "dir": 55, "elbow": 7, "wrist": -9},
+      "right_arm": {"raise": 111, "dir": 110, "twist": -6, "elbow": 9, "wrist": 2}
+    },
+    "description": "右側前方平視，雙腳離地，左腿向前、右腿往後，雙膝近乎伸直、腳尖拉長。左右臂向兩側展平，右臂稍高，掌心朝下外方、手指拉長。胸口挺起，臉向右前方帶到鏡頭。"
+  },
+  "hair-flip": {
+    "label": "甩髮瞬間",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -23, "pitch": 5},
+    "body": {"yaw": -7, "pitch": 9, "roll": -14},
+    "joints": {
+      "spine": {"flex": 11, "twist": -14, "side": -40},
+      "head": {"yaw": 18, "pitch": -15, "roll": -33},
+      "left_leg": {"raise": 35.23, "dir": 89.47, "twist": 3.78, "knee": 10.62, "ankle": -17.99},
+      "right_leg": {"raise": 8.37, "dir": 76.09, "twist": -1.04, "knee": 17.64, "ankle": -4.91},
+      "left_arm": {"raise": 54, "dir": 98, "twist": 18, "elbow": 19, "wrist": -9},
+      "right_arm": {"raise": 23, "dir": 153, "elbow": 18, "wrist": 9}
+    },
+    "description": "左前方平視，雙腳張開、左腳掌踩地，膝蓋微彎，骨盆穩住，上身向左側折、右腳尖點地。頭快速甩向左外側，視線掠過左前下方；左臂順勢往左外展，右臂向後下垂，雙手放鬆、掌心向內，想像髮尾往甩頭方向飛起。"
+  },
+  "kneel-heart-fans": {
+    "label": "單膝跪地比大愛心",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -19, "pitch": 9},
+    "body": {"yaw": -6, "pitch": 1, "roll": -2},
+    "joints": {
+      "spine": {"flex": 1, "twist": 8, "side": -4},
+      "head": {"yaw": 10, "pitch": -3, "roll": 7},
+      "left_leg": {"raise": 4.66, "dir": -0.01, "twist": 0.09, "knee": 104.65, "ankle": 27.82},
+      "right_leg": {"raise": 87.41, "dir": 11.79, "twist": 1.13, "knee": 89.92, "ankle": -2.84},
+      "left_arm": {"raise": 158.27, "dir": 93.48, "twist": 91.86, "elbow": 52.87, "wrist": 80},
+      "right_arm": {"raise": 145.93, "dir": 77.67, "twist": 70.19, "elbow": 57.26, "wrist": 80}
+    },
+    "description": "左前方略俯視，左膝跪地、左腳尖撐地，右腳在前踩地、右膝立起。雙臂從頭兩側抬起，手肘向外成弧，雙掌朝下內轉，指尖在頭頂上方靠合成大愛心，手與頭頂留出空間。臉朝鏡頭微笑。"
+  },
+  "in-ear-high-note": {
+    "label": "按耳返唱高音",
+    "category": "idol-stage",
+    "aspect": "2:3",
+    "camera": {"yaw": -19, "pitch": 2},
+    "body": {"yaw": 0, "pitch": -4, "roll": 1},
+    "joints": {
+      "spine": {"flex": -9, "twist": 4, "side": -2},
+      "head": {"yaw": 13, "pitch": -16, "roll": -5},
+      "left_leg": {"raise": 16.09, "dir": 115.58, "twist": 1.2, "knee": 2.04, "ankle": -4.49},
+      "right_leg": {"raise": 17.45, "dir": 53.88, "twist": -0.78, "knee": 18.64, "ankle": -4.32},
+      "right_arm": {"raise": 77.48, "dir": 5.17, "twist": -29.55, "elbow": 91.88, "wrist": 77.14},
+      "left_arm": {"raise": 100.65, "dir": 35.23, "twist": 33.64, "elbow": 142.52, "wrist": 2.25}
+    },
+    "props": {"description": "右手在嘴前下方握柄，網頭斜向上對準嘴唇。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 19, "radius_cm": 2, "end_radius_cm": 3},
+    "description": "左前方平視，右腳略前、兩腳踩地，胸口挺起，下巴抬向前上方。左掌朝內，食指與中指指腹按住左耳的耳返，拇指靠耳下，其餘指收向掌心。右手在嘴前下方握麥克風，四指環扣、拇指扣柄，網頭朝嘴，仰臉張口唱高音。"
+  }
+}

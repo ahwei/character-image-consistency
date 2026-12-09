@@ -213,7 +213,7 @@ def make_blueprint(spec,out):
 
 POSE_ASPECTS = {'2:3': (1024, 1536), '3:2': (1536, 1024)}
 POSE_CATEGORIES = ('standing', 'walking', 'sitting', 'kneeling', 'prone', 'lying', 'sports', 'sports-props',
-    'fashion', 'daily', 'dance')
+    'fashion', 'daily', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
 POSE_SUPPORTS = ('none', 'seat', 'wall', 'mat')
 POSE_ID_RE = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 POSE_FIELDS = {'label', 'category', 'aspect', 'camera', 'body', 'joints', 'support', 'props', 'description'}
