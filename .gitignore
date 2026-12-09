@@ -3,3 +3,6 @@ __pycache__/
 .venv/
 project/
 .DS_Store
+.env
+.env.*
+!.env.example
