@@ -1,5 +1,6 @@
 Codex generated 13 images in the first end-to-end run. Twelve passed visual review.<br>
-The first final image lost the coffee cup, and a retry restored it. The head angle and front foot position shifted after the outfit swap.
+The first final image lost the coffee cup, and a retry restored it. The head angle and front foot position shifted after the outfit swap.<br>
+After the fix, a four-image check kept the cup in both outfits without any cup wording in the scene.
 
 # Codex 生圖實跑紀錄
 
@@ -28,3 +29,13 @@ The first final image lost the coffee cup, and a retry restored it. The head ang
 - 實跑時需要逐一確認工具如何接圖、指定畫幅和取回原圖。Skill 補上已驗證的工具用法及執行紀錄範例。
 - 原本的 `register` 缺少 job 結構複查。現在會重查階段、輸出種類、參考數、編號與角色順序。畫幅錯誤會列出預期比例、實際像素及偏差。若重試額度用完，保留原圖並註明未歸檔。
 - 本機找不到 `python`，系統 `python3` 也缺 Pillow。實跑用 uv 的本機快取完成，安裝說明已補上 `python3` 的虛擬環境與 uv 範例。
+
+## 修正後驗證
+
+修正後重跑姿態卡、融合卡和兩套成圖，共 4 張，沒有重試。三個階段都用同一段 `--props`，內容是右手在下胸前握住白色無品牌外帶杯。場景只寫晨光街景，沒有再補握杯的說明。
+
+![修正後的姿態卡、融合卡和兩套成圖](images/verify-run-contact-sheet.jpg)
+
+- 姿態卡和融合卡保留了灰色替代杯，兩套成圖都把它畫成真的外帶杯，位置在右手、下胸前，手指貼住杯身。
+- 兩套成圖的頭部和視線跟融合卡一樣朝畫面左側，不再轉向鏡頭，角度仍有小幅偏移。
+- 換衣版的前腳略往畫面內收，後腳接地點偏低。腳的落點還不夠穩定。

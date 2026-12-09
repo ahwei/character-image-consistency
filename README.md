@@ -16,6 +16,8 @@ python3 scripts/character_assets.py blueprint --spec examples/body_164.json --ou
 
 For rendering and outfit swaps, follow the [skill instructions](SKILL.md) or read the [Chinese guide below](#中文說明).
 
+The workflow is distilled from 弎水's article [給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548). The code, prompts and tests in this repository were written for it from scratch.
+
 ## 中文說明
 
 一套以四張獨立資產卡及三圖合成為核心的 AI 人物一致性生成工具。Skill 指引是可移植的 Agent 指令；Python CLI 負責可重現的二維比例底稿、依序建立生圖任務和資產歸檔。
@@ -106,7 +108,7 @@ python3 -m unittest discover -s tests -v
 
 - 這是模型無關的工作流原型，不含遠端 API adapter、Blender 腳本、人體關鍵點自動評分或完整 UI；這些可按實際使用平台擴充。
 - Codex 內建生圖已完成一次端到端測試。身份、體型、姿態與服裝仍需逐張檢查。
-- 人體底稿與提示詞依原方法重新編寫。示意人體參數和固定比例的做法參考弎水的文章，文中的測試結果尚未由本專案獨立重現。[給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
+- 整套流程整理自弎水的文章[給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)，包括分開建立臉、服裝、身材、姿勢四張卡，以及固定比例的人體底稿。本 repo 的程式、提示詞和測試是依這個方法重新寫的，文中的測試結果尚未由本專案獨立重現。
 
 ### 授權
 
