@@ -109,6 +109,89 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(exc.exception.code,2)
                 self.assertIn('invalid choice',error.getvalue())
                 self.assertFalse(out.exists())
+    def test_final_defaults(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        expected='生成 2:3 直幅真實人物全身圖。圖 1（融合白模）決定姿態、頭部轉向、俯仰、視線方向、相機位置與角度、透視、腳掌落點、身材比例、人物在畫面中的大小及接觸位置。目標體型為「以指定身材參考圖為準」。圖 2（服裝卡）提供衣服、鞋包、飾品、材質和印花。服裝細節為「以服裝卡可見單品為準」。圖 3（人臉卡）只提供可見的臉部特徵和髮型。臉部細節為「以人臉卡為準」。以自然膚質取代灰模材質，移除灰模的關節線與內搭。穿搭須完整，布料依實際材質自然垂墜。若有指定道具，依描述畫出實物，取代白模上的灰色替代物。維持指定的持物手、高度、握法和接觸面，讓手指自然接觸道具並避免穿模。道具與接觸設定為「未指定道具，維持圖 1 的手勢與接觸位置，不另外加入手持道具」。場景為「純白攝影棚、柔光、全身可見」。全身入鏡，臉部與鞋履清楚可辨。無文字、無浮水印。'
+        cases=(('default',{}),('photoreal',{'style':'photoreal','aspect':'2:3'}))
+        for name,options in cases:
+            with self.subTest(name=name):
+                out=self.p/f'{name}.json'
+                job=m.prepare('final',paths,out,**options)
+                self.assertEqual(job['style'],'photoreal')
+                self.assertEqual(job['aspect_ratio'],'2:3')
+                self.assertEqual(job['prompt'],expected)
+                self.assertEqual(job,m.load_json(out))
+    def test_final_keep(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        out=self.p/'final.json'
+        job=m.prepare('final',paths,out,style='keep')
+        self.assertEqual(job['style'],'keep')
+        self.assertTrue(job['prompt'].startswith('生成 2:3 直幅人物全身圖。'))
+        for phrase in ('遵循圖 3（人臉卡）的美術風格','插畫、動漫、像素畫或照片','皮膚、頭髮、布料與道具',
+                '取代灰模材質','移除灰模的關節線與內搭','取代白模上的灰色替代物'):
+            self.assertIn(phrase,job['prompt'])
+        for phrase in ('真實人物','自然膚質','布料依實際材質自然垂墜','只提供可見的臉部特徵和髮型'):
+            self.assertNotIn(phrase,job['prompt'])
+        self.assertEqual(job,m.load_json(out))
+    def test_final_cli_options(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        images=[arg for path in paths for arg in ('--image',str(path))]
+        for style in (None,'photoreal','keep'):
+            for aspect,orientation in (('2:3','直幅'),('3:2','橫幅'),('16:9','橫幅'),('1:1','方形')):
+                with self.subTest(style=style,aspect=aspect):
+                    out=self.p/f'{style}-{aspect.replace(":","-")}.json'
+                    options=['--style',style] if style else []
+                    with redirect_stdout(StringIO()):
+                        result=m.main(['prepare','--stage','final',*images,'--out',str(out),'--aspect',aspect,*options])
+                    self.assertEqual(result,0)
+                    job=m.load_json(out)
+                    self.assertEqual(job['style'],style or 'photoreal')
+                    self.assertEqual(job['aspect_ratio'],aspect)
+                    subject='人物' if style=='keep' else '真實人物'
+                    self.assertTrue(job['prompt'].startswith(f'生成 {aspect} {orientation}{subject}全身圖。'))
+                    if orientation=='橫幅':
+                        for phrase in ('保持圖 1 的人物姿勢、相機位置與角度及接觸位置','向兩側擴展畫面以呈現更多場景','不拉伸人物'):
+                            self.assertIn(phrase,job['prompt'])
+                        self.assertNotIn('人物在畫面中的大小',job['prompt'])
+                    if style=='keep':
+                        self.assertIn('遵循圖 3（人臉卡）的美術風格',job['prompt'])
+                        self.assertNotIn('真實人物',job['prompt'])
+                        self.assertNotIn('自然膚質',job['prompt'])
+        out=self.p/'default-cli.json'
+        with redirect_stdout(StringIO()):
+            result=m.main(['prepare','--stage','final',*images,'--out',str(out)])
+        self.assertEqual(result,0)
+        self.assertEqual(m.load_json(out)['style'],'photoreal')
+        self.assertEqual(m.load_json(out)['aspect_ratio'],'2:3')
+    def test_aspect_rejected_for_other_stages(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        for stage in ('face','clothing','body','pose','fuse'):
+            for aspect in ('2:3','3:2','16:9','1:1'):
+                with self.subTest(stage=stage,aspect=aspect):
+                    out=self.p/f'{stage}.json'; refs=paths[:len(m.ROLES[stage])]
+                    with self.assertRaisesRegex(ValueError,'--aspect is only supported for the final stage'):
+                        m.prepare(stage,refs,out,aspect=aspect)
+                    images=[arg for path in refs for arg in ('--image',str(path))]
+                    error=StringIO()
+                    with redirect_stderr(error),redirect_stdout(StringIO()):
+                        result=m.main(['prepare','--stage',stage,*images,'--out',str(out),'--aspect',aspect])
+                    self.assertEqual(result,2)
+                    self.assertEqual(error.getvalue(),'Error: --aspect is only supported for the final stage\n')
+                    self.assertFalse(out.exists())
+    def test_invalid_final_aspect(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        images=[arg for path in paths for arg in ('--image',str(path))]
+        out=self.p/'invalid.json'
+        for aspect in ('4:3','3/2',''):
+            with self.subTest(aspect=aspect):
+                with self.assertRaisesRegex(ValueError,'aspect must be 2:3, 3:2, 16:9, or 1:1'):
+                    m.prepare('final',paths,out,aspect=aspect)
+                error=StringIO()
+                with redirect_stderr(error),self.assertRaises(SystemExit) as exc:
+                    m.main(['prepare','--stage','final',*images,'--out',str(out),'--aspect',aspect])
+                self.assertEqual(exc.exception.code,2)
+                self.assertIn('invalid choice',error.getvalue())
+                self.assertFalse(out.exists())
     def test_props_in_pose_fuse_and_final(self):
         paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
         props='右手在下胸前握住直立的白色咖啡杯'
@@ -170,5 +253,28 @@ class WorkflowTests(unittest.TestCase):
         m.register(self.p/'workspace','face','tolerated',tolerated,job)
         self.img('source.png','green')
         with self.assertRaises(ValueError): m.register(self.p/'workspace','face','changed',good,job)
+    def test_register_landscape_aspects(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        for aspect,size,tolerated_size,too_wide_size in (
+                ('3:2',(1536,1024),(1612,1024),(1613,1024)),
+                ('16:9',(1536,864),(1612,864),(1613,864))):
+            with self.subTest(aspect=aspect):
+                name=aspect.replace(':','-'); job_path=self.p/f'{name}.json'
+                m.prepare('final',paths,job_path,style='keep',aspect=aspect)
+                workspace=self.p/name
+                portrait=self.img(f'{name}-portrait.png','yellow',size[::-1])
+                with self.assertRaisesRegex(ValueError,f'Expected aspect ratio {aspect}, got {size[1]} x {size[0]} px'):
+                    m.register(workspace,'final','portrait',portrait,job_path)
+                self.assertFalse(workspace.exists())
+                too_wide=self.img(f'{name}-too-wide.png','yellow',too_wide_size)
+                with self.assertRaisesRegex(ValueError,f'Expected aspect ratio {aspect}'):
+                    m.register(workspace,'final','too-wide',too_wide,job_path)
+                self.assertFalse(workspace.exists())
+                for asset_id,dimensions in (('exact',size),('tolerated',tolerated_size)):
+                    output=self.img(f'{name}-{asset_id}.png','yellow',dimensions)
+                    dst=m.register(workspace,'final',asset_id,output,job_path)
+                    self.assertEqual(m.sha(output),m.sha(dst))
+                    record=m.load_json(dst.parent/'asset.json')
+                    self.assertEqual(record['generation_job']['aspect_ratio'],aspect)
 
 if __name__=='__main__': unittest.main()

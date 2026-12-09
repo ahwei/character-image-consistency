@@ -45,7 +45,7 @@ uv run --with 'Pillow>=10.0,<13' python3 scripts/character_assets.py init ./proj
 | 身材 | body | Python 三視圖底稿 | body | 1:1 |
 | 姿勢 | pose | 全身姿勢照或 3D 姿勢圖 | pose | 2:3 |
 | 融合 | fuse | 姿態卡、身材卡 | fused | 2:3 |
-| 最終生成 | final | 融合卡、服裝卡、人臉卡 | final | 2:3 |
+| 最終生成 | final | 融合卡、服裝卡、人臉卡 | final | 2:3（可調） |
 
 ### 2.1 人臉及服裝
 
@@ -111,11 +111,13 @@ python3 scripts/character_assets.py prepare --stage fuse --image project/assets/
 
 ## 4. 最終生成
 
+最終階段預設為 `--style photoreal --aspect 2:3`。插畫或遊戲美術用 `--style keep`，讓圖 3 人臉卡決定皮膚、頭髮、布料與道具的風格。`--aspect` 僅限 `final`，可選 `2:3`（直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）。橫幅會擴展兩側場景，保留姿勢、機位與接觸點，不拉伸人物。
+
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/body164-walking-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --body-label '164cm' --outfit-details '米白洋裝、平底鞋' --face-details '自然髮型' --scene '純白攝影棚、自然柔光' --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/final-v1.json
 ```
 
-最終參考順序固定為**融合姿態白模 → 服裝卡 → 人臉卡**。圖 1 決定頭部轉向、俯仰、視線方向、機位和腳掌落點。圖 2 提供服裝，圖 3 只提供臉部特徵和髮型。沿用同一段 `--props`，讓成圖依描述畫出實物，取代灰色替代物並維持原來的握持位置。
+最終參考順序固定為**融合姿態白模 → 服裝卡 → 人臉卡**。圖 1 決定頭部轉向、俯仰、視線方向、機位和腳掌落點。圖 2 提供服裝，圖 3 提供臉部特徵和髮型，使用 `--style keep` 時也決定整體風格。沿用同一段 `--props`，讓成圖依描述畫出道具，取代灰色替代物並維持原來的握持位置。
 
 ### 4.1 將 job 送給生圖工具
 

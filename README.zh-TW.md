@@ -107,6 +107,12 @@ python3 scripts/character_assets.py prepare --stage face --image project/sources
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
 ```
 
+最終階段預設為 `--style photoreal`。插畫角色或遊戲美術用 `--style keep`，讓人臉卡（圖 3）決定成圖風格。`--aspect` 僅限 `final`，可選 `2:3`（預設直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）。橫幅會呈現更多場景，保留人物姿勢、機位與接觸點，不拉伸人物。
+
+```bash
+python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
+```
+
 生圖工具輸出 `project/outputs/face.png` 後，連同 job 一起歸檔。
 
 ```bash

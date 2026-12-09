@@ -107,6 +107,12 @@ For the face stage, `--style keep` is the default and keeps the source style. Us
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
 ```
 
+For the final stage, `--style photoreal` is the default. Use `--style keep` for illustrated characters or game art so the face card (Fig. 3) sets the rendering style. `--aspect` is only available for `final` and accepts `2:3` (default), `3:2`, `16:9` or `1:1`. Landscape frames show more scene while preserving the figure's pose, camera and contact points without stretching it.
+
+```bash
+python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
+```
+
 Once the image tool writes `project/outputs/face.png`, archive it with its job.
 
 ```bash
