@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 110 built-in poses, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 210 built-in poses, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -89,7 +89,7 @@ python3 scripts/character_assets.py prepare --stage pose --image project/sources
 
 #### 沒有姿勢照片時
 
-先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
+姿勢庫有 15 類共 210 個預設。先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -147,7 +147,7 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chai
 
 ### 4.1 將 job 送給生圖工具
 
-- **OpenAI Images API（2026-12-09 姿勢庫實跑已驗證）**。以 `multipart/form-data` 送 `POST /v1/images/edits`，欄位為 `model`、`prompt`、`size`，並依 `references[].index` 由小到大為每張參考圖各附一個 `image[]`。依 job 的畫幅設定 `size`，對應為 2:3 → `1024x1536`、3:2 → `1536x1024`、1:1 → `1024x1024`、16:9 → `1536x864`。解碼 `data[0].b64_json` 並保存原圖。紀錄請求送出的模型名稱及回應標頭 `x-request-id`。API 金鑰放在環境變數或 Git 忽略的 `.env`，不得印出金鑰。
+- **OpenAI Images API（2026-12-09 實跑涵蓋原有 110 個姿勢預設）**。以 `multipart/form-data` 送 `POST /v1/images/edits`，欄位為 `model`、`prompt`、`size`，並依 `references[].index` 由小到大為每張參考圖各附一個 `image[]`。依 job 的畫幅設定 `size`，對應為 2:3 → `1024x1536`、3:2 → `1536x1024`、1:1 → `1024x1024`、16:9 → `1536x864`。解碼 `data[0].b64_json` 並保存原圖。紀錄請求送出的模型名稱及回應標頭 `x-request-id`。API 金鑰放在環境變數或 Git 忽略的 `.env`，不得印出金鑰。
 - **Codex 內建生圖（本次實跑已驗證）**。將 `job.prompt` 傳入 `prompt`，依 `index` 升序取出 `references` 的 `path`，作為 `referenced_image_paths` 的圖檔清單。畫幅只寫在提示詞裡。工具會自行保存全尺寸 PNG，將該檔原樣複製到 `project/outputs/`。工具未揭露底層模型，執行紀錄填工具名 `image_gen__imagegen`。
 - **OpenRouter Chat Completions 搭配影像模型（2026-12-09 另行驗證）**。送出一則 user 訊息，`content` 先放提示詞文字，再依 `index` 升序放入各張參考圖的 `image_url` part。設 `modalities: ["image","text"]`，並將 job 的比例填入 `image_config.aspect_ratio`。從 `choices[0].message.images` 取出影像。
 - **其他工具（未驗證）**。確認工具能依序接收所有參考圖，查明畫幅如何指定，保存原始輸出，並記錄實際工具與它揭露的模型名稱。若工具接不了所需張數，先回報限制。
@@ -157,6 +157,8 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chai
 每一個階段先檢查再繼續。人臉卡須符合要求的風格與髮型：`photoreal` 應呈現成年真人、自然膚質與攝影光線，不殘留線稿、像素化或插畫陰影；`--hair` 須取代原髮型，保留髮色，且只出現描述中指定的帽子與髮飾。省略選項時，對照來源風格與髮型。若不符，先重建臉卡再供後續階段使用。
 
 姿勢庫實跑的姿態卡依草圖驗收。姿勢、左右肢體位置、接觸點和機位所在的那一側都要吻合。頭部角度相差約 30 度以內可接受，側臉只有人台雕塑般的鼻形輪廓也可接受。出現眼睛或頭髮即不通過。原本應露出臉的姿勢，如果臉貼地或埋在前臂間而看不到，也不通過。
+
+使用手勢預設時，對照預設的 `description`，確認姿態卡是哪一隻手做出手勢、手指的形狀，以及手勢的位置。
 
 最終圖片逐項驗收：
 

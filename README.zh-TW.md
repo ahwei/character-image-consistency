@@ -125,7 +125,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 ## 姿勢庫
 
-手邊沒有姿勢照片時，可從 110 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+手邊沒有姿勢照片時，可從 15 類共 210 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -150,12 +150,22 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 | `fashion`（時裝） | 14 | `lean-wall`、`runway-walk`、`look-back` |
 | `daily`（日常） | 8 | `umbrella`、`carry-shopping-bag`、`laptop-sit` |
 | `dance`（舞蹈） | 4 | `ballet-arabesque`、`dance-spin`、`hiphop-freeze` |
+| `idol-gesture`（手勢與自拍） | 25 | `finger-heart`、`v-sign-eye`、`mirror-selfie` |
+| `idol-stage`（舞台） | 25 | `ending-fairy`、`stage-bow`、`mic-sing` |
+| `idol-photo`（畫報與概念照） | 25 | `frame-face-hands`、`jacket-over-shoulder`、`photocard-beside-face` |
+| `idol-offstage`（場外日常） | 25 | `airport-wave`、`fansign-signing`、`practice-collapse` |
 
-![110 個內建姿勢的骨架草圖圖鑑](docs/images/pose-library-catalog.jpg)
+![原有 110 個姿勢的骨架草圖圖鑑](docs/images/pose-library-catalog.jpg)
 
-2026-12-09 用 OpenAI Images API 實跑，110 個預設都有採用的姿態卡。首試通過 78 個，重試後通過 10 個，複審採用 19 個，修正預設後採用 3 個。三條完整流程都把主要動作帶到成圖，也都漏掉 Mia 服裝卡上的棕色斜背包。[姿勢庫實跑紀錄](docs/test-run.md#2026-12-09-姿勢庫實跑)
+![100 個偶像姿勢的骨架草圖圖鑑，涵蓋手勢與自拍、舞台、畫報與概念照及場外日常](docs/images/pose-library-idol.jpg)
 
-![上方是三條從草圖到成圖的流程，下方每類各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
+草圖把每隻手畫成一個沒有手指的膠囊形，因此手指愛心、比 V、OK 手勢和手指槍等細節，由預設的 `description` 帶入提示詞。
+
+2026-12-09 的 OpenAI Images API 實跑只涵蓋原有的 110 個預設，每個都有採用的姿態卡。首試通過 78 個，重試後通過 10 個，複審採用 19 個，修正預設後採用 3 個。三條完整流程都把主要動作帶到成圖，也都漏掉服裝卡上的棕色斜背包。[姿勢庫實跑紀錄](docs/test-run.md#2026-12-09-姿勢庫實跑)
+
+新增的 100 個偶像預設只做過本機草圖檢查，尚未用影像模型實跑。
+
+![上方是三條從草圖到成圖的流程，下方原有類別各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 
 ## 測試
 

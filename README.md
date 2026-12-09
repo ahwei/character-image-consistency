@@ -125,7 +125,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ## Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. Each of the 110 presets defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 210 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -150,12 +150,22 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 | `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
 | `daily` | 8 | `umbrella`, `carry-shopping-bag`, `laptop-sit` |
 | `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
+| `idol-gesture` | 25 | `finger-heart`, `v-sign-eye`, `mirror-selfie` |
+| `idol-stage` | 25 | `ending-fairy`, `stage-bow`, `mic-sing` |
+| `idol-photo` | 25 | `frame-face-hands`, `jacket-over-shoulder`, `photocard-beside-face` |
+| `idol-offstage` | 25 | `airport-wave`, `fansign-signing`, `practice-collapse` |
 
-![Catalogue of the 110 built-in pose sketches](docs/images/pose-library-catalog.jpg)
+![Catalogue of the original 110 pose sketches](docs/images/pose-library-catalog.jpg)
 
-On 2026-12-09, the OpenAI Images API check accepted pose cards for all 110 presets. Of those, 78 passed on the first attempt, 10 passed after retries, 19 were accepted on review and 3 were accepted after preset fixes. The three full chains carried the main poses into the final images. All three dropped the brown crossbody bag from Mia's outfit card. [Pose library test record](docs/test-run.md#2026-12-09-姿勢庫實跑)
+![Catalogue of 100 idol pose sketches for gestures and selfies, stage, editorials and concept photos, and offstage activities](docs/images/pose-library-idol.jpg)
 
-![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per category](docs/images/pose-library-run.jpg)
+Each hand in the sketch is a single capsule without fingers, so gestures such as finger hearts, V signs, OK signs and finger guns are specified in the preset `description` passed into the prompt.
+
+On 2026-12-09, the OpenAI Images API run covered the original 110 presets, all of which had accepted pose cards. Of those, 78 passed on the first attempt, 10 passed after retries, 19 were accepted on review and 3 were accepted after preset fixes. The three full chains carried the main poses into the final images. All three dropped the brown crossbody bag from the outfit card. [Pose library test record](docs/test-run.md#2026-12-09-姿勢庫實跑)
+
+The 100 idol presets were checked only as local sketches and have yet to be run through an image model.
+
+![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 
 ## Tests
 
