@@ -54,6 +54,16 @@ python3 scripts/character_assets.py prepare --stage face --image project/sources
 python3 scripts/character_assets.py prepare --stage clothing --image project/sources/outfit.jpg --out project/jobs/clothing-v1.json
 ```
 
+人臉階段預設為 `--style keep`，沿用來源風格與髮型。若來源是動漫、像素畫或其他插畫，而最終目標是寫實人物，建臉卡時就加上 `--style photoreal`，要求呈現成年真人，保留身份特徵、眼型、妝容與髮色，改用自然膚質、真實人體結構與攝影光線。
+
+要換髮型時，用 `--hair` 自由描述新髮型。它會取代來源髮型並保留髮色；未在描述中點名的帽子與髮飾會移除。例如將插畫人像轉為寫實，並改成及肩層次短髮與八字瀏海：
+
+```bash
+python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
+```
+
+兩個選項可分開使用，也會記錄在 job 的 `style` 和 `hair`。省略 `--hair` 時保留來源髮型。
+
 人臉卡檢查身份特徵、髮型、正面光與乾淨背景；服裝卡檢查可見單品、材質、正背展示、鞋包飾品。未拍攝的背面及被遮住的單品是推測，請勿當作已確認的真實資訊。需要精確背面時，先取得額外來源，製成一張明確的服裝參考拼圖再進行此步。
 
 ### 2.2 人體幾何底稿與身材卡
@@ -115,11 +125,13 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 
 ## 5. 驗收及局部重試
 
-每一個階段先檢查再繼續。最終圖片逐項驗收：
+每一個階段先檢查再繼續。人臉卡須符合要求的風格與髮型：`photoreal` 應呈現成年真人、自然膚質與攝影光線，不殘留線稿、像素化或插畫陰影；`--hair` 須取代原髮型，保留髮色，且只出現描述中指定的帽子與髮飾。省略選項時，對照來源風格與髮型。若不符，先重建臉卡再供後續階段使用。
+
+最終圖片逐項驗收：
 
 | 檢查 | 要點 | 失敗處理 |
 |---|---|---|
-| 身份 | 臉型、五官、髮型與參考一致 | 強化身份限制，必要時重建臉卡 |
+| 身份 | 臉型、五官、髮型與已驗收人臉卡一致 | 強化身份限制，必要時重建臉卡 |
 | 服裝 | 所有已確認單品、印花、鞋包、配件 | 修正服裝卡或增加清楚參考 |
 | 身材 | 頭身比、肩腰臀、肢體比例符合 | 重建身材底稿或融合卡 |
 | 動作與機位 | 對照圖 1 的腳掌落點、相機位置與角度、頭部轉向、俯仰及視線 | 修正姿態卡或融合卡 |

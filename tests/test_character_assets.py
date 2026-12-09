@@ -2,6 +2,8 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from pathlib import Path
 from PIL import Image
 
@@ -44,6 +46,69 @@ class WorkflowTests(unittest.TestCase):
         p=self.img('a.png','red')
         with self.assertRaises(ValueError): m.prepare('final',[p],self.p/'wrong.json')
         with self.assertRaises(ValueError): m.prepare('fuse',[p,p],self.p/'duplicate.json')
+    def test_face_defaults(self):
+        p=self.img('source.png','red')
+        expected='生成 2:3 直幅人物身份參考卡。圖 1 是唯一身份來源。保留可見五官、面部輪廓、自然髮型與髮色；正面平視、自然表情、素色白 T 恤、均勻柔光及純白背景。移除原圖環境、帽子、眼鏡及非必要飾品。不美化到改變身份特徵，不擅自補造不可見細節。無字、無浮水印。'
+        for name,options in (('default',{}),('keep',{'style':'keep','hair':' '})):
+            with self.subTest(name=name):
+                out=self.p/f'{name}.json'
+                job=m.prepare('face',[p],out,**options)
+                self.assertEqual(job['style'],'keep')
+                self.assertEqual(job['hair'],'')
+                self.assertEqual(job['prompt'],expected)
+                self.assertEqual(job,m.load_json(out))
+    def test_face_photoreal(self):
+        p=self.img('source.png','red')
+        out=self.p/'face.json'
+        job=m.prepare('face',[p],out,style='photoreal')
+        self.assertEqual(job['style'],'photoreal')
+        self.assertEqual(job['hair'],'')
+        for phrase in ('寫實成年真人','動漫、像素畫、插畫','真實人體結構','自然皮膚紋理','攝影光線',
+                '移除線稿、像素化與風格化陰影','保留身份特徵、眼型、妝容與髮色','自然髮型與髮色'):
+            self.assertIn(phrase,job['prompt'])
+        self.assertEqual(job,m.load_json(out))
+    def test_face_hair_override(self):
+        p=self.img('source.png','red')
+        for style in ('keep','photoreal'):
+            for index,hair in enumerate(('a shoulder-length layered bob','a loose bun with a red ribbon')):
+                with self.subTest(style=style,hair=hair):
+                    out=self.p/f'{style}-{index}.json'
+                    job=m.prepare('face',[p],out,style=style,hair=f' {hair} ')
+                    self.assertEqual(job['hair'],hair)
+                    self.assertEqual(job['style'],style)
+                    self.assertIn(f'保留可見五官、面部輪廓、髮色；將來源髮型替換為「{hair}」',job['prompt'])
+                    self.assertIn('帽子與髮飾只有在髮型描述明確指定時才保留',job['prompt'])
+                    self.assertNotIn('自然髮型與髮色',job['prompt'])
+                    self.assertEqual(job,m.load_json(out))
+    def test_face_cli_options(self):
+        p=self.img('source.png','red'); hair='a shoulder-length layered bob'
+        cases=(('default',[],'keep',''),('keep',['--style','keep'],'keep',''),
+            ('style',['--style','photoreal'],'photoreal',''),('hair',['--hair',hair],'keep',hair),
+            ('both',['--style','photoreal','--hair',hair],'photoreal',hair))
+        for name,options,style,expected_hair in cases:
+            with self.subTest(name=name):
+                out=self.p/f'{name}.json'
+                with redirect_stdout(StringIO()):
+                    result=m.main(['prepare','--stage','face','--image',str(p),'--out',str(out),*options])
+                self.assertEqual(result,0)
+                job=m.load_json(out)
+                self.assertEqual(job['style'],style)
+                self.assertEqual(job['hair'],expected_hair)
+                self.assertEqual('寫實成年真人' in job['prompt'],style=='photoreal')
+                if expected_hair: self.assertIn(expected_hair,job['prompt'])
+                else: self.assertIn('自然髮型與髮色',job['prompt'])
+    def test_invalid_face_style(self):
+        p=self.img('source.png','red'); out=self.p/'invalid.json'
+        for style in ('invalid','Photoreal',''):
+            with self.subTest(style=style):
+                with self.assertRaisesRegex(ValueError,'style must be keep or photoreal'):
+                    m.prepare('face',[p],out,style=style)
+                error=StringIO()
+                with redirect_stderr(error),self.assertRaises(SystemExit) as exc:
+                    m.main(['prepare','--stage','face','--image',str(p),'--out',str(out),'--style',style])
+                self.assertEqual(exc.exception.code,2)
+                self.assertIn('invalid choice',error.getvalue())
+                self.assertFalse(out.exists())
     def test_props_in_pose_fuse_and_final(self):
         paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
         props='右手在下胸前握住直立的白色咖啡杯'
@@ -63,7 +128,7 @@ class WorkflowTests(unittest.TestCase):
         p=self.img('source.png','red'); generated=self.img('generated.png','blue'); job=self.p/'job.json'
         m.prepare('face',[p],job)
         old_job=m.load_json(job)
-        del old_job['props']
+        for field in ('props','style','hair'): del old_job[field]
         job.write_text(json.dumps(old_job),encoding='utf-8')
         dst=m.register(self.p/'workspace','face','alice-v1',generated,job)
         self.assertEqual(m.sha(generated),m.sha(dst))

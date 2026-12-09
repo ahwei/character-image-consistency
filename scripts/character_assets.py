@@ -212,18 +212,22 @@ def init_workspace(path):
     for k in ('jobs','sources','blueprints','outputs'): (root/k).mkdir(parents=True,exist_ok=True)
     return root
 
-def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props=''):
+def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props='',style='keep',hair=''):
+    if style not in ('keep','photoreal'): raise ValueError('style must be keep or photoreal')
     roles=ROLES[stage]
     if len(refs)!=len(roles): raise ValueError(f'{stage} requires {len(roles)} ordered images: {", ".join(roles)}')
     images=[{'index':i+1,'role':r,**inspect_image(p)} for i,(r,p) in enumerate(zip(roles,refs))]
     if len({x['sha256'] for x in images})!=len(images): raise ValueError('Duplicate input images; use distinct reference cards')
-    props=props.strip()
+    props=props.strip(); hair=hair.strip()
     prompt=load_json(ROOT/'references'/'prompts.json')[stage].format(
         body_label=body_label or '以指定身材參考圖為準',outfit_details=outfit_details or '以服裝卡可見單品為準',
         face_details=face_details or '以人臉卡為準',scene=scene or '純白攝影棚、柔光、全身可見',
-        props=props or '未指定道具，維持圖 1 的手勢與接觸位置，不另外加入手持道具')
+        props=props or '未指定道具，維持圖 1 的手勢與接觸位置，不另外加入手持道具',
+        style='' if style=='keep' else '將圖 1 的人物呈現為寫實成年真人，即使來源是動漫、像素畫、插畫或其他風格化圖像，也要使用真實人體結構、自然皮膚紋理與攝影光線，移除線稿、像素化與風格化陰影。保留身份特徵、眼型、妝容與髮色。',
+        hair=f'髮色；將來源髮型替換為「{hair}」' if hair else '自然髮型與髮色',
+        accessories='移除原圖環境、眼鏡及非必要飾品；帽子與髮飾只有在髮型描述明確指定時才保留。' if hair else '移除原圖環境、帽子、眼鏡及非必要飾品。')
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':ASPECT[stage],
-         'references':images,'prompt':prompt,'props':props,'status':'prepared_not_generated'}
+         'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,'status':'prepared_not_generated'}
     write_json(out,job); return job
 
 def register(workspace,kind,asset_id,source,job_path=None):
@@ -282,13 +286,15 @@ def main(argv=None):
     q=sub.add_parser('prepare',help='Build ordered model-agnostic image-generation job JSON'); q.add_argument('--stage',choices=ROLES,required=True); q.add_argument('--image',action='append',required=True); q.add_argument('--out',required=True)
     for opt in ('body-label','outfit-details','face-details','scene'): q.add_argument('--'+opt,default='')
     q.add_argument('--props',default='',help='Describe props, the holding hand, height, and contact for pose, fuse, or final')
+    q.add_argument('--style',choices=('keep','photoreal'),default='keep',help='Face style: keep the source style or render a photoreal adult person')
+    q.add_argument('--hair',default='',help='Replace the face hairstyle; keep hair color and only explicitly named hair accessories')
     q=sub.add_parser('register',help='Archive model output as a new versioned asset ID'); q.add_argument('--workspace',required=True); q.add_argument('--kind',choices=KINDS,required=True); q.add_argument('--id',required=True); q.add_argument('--file',required=True); q.add_argument('--job')
     a=p.parse_args(argv)
     try:
         if a.command=='init': result=init_workspace(a.workspace)
         elif a.command=='blueprint': result=make_blueprint(load_json(a.spec),a.out)
         elif a.command=='prepare':
-            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props); result=Path(a.out)
+            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props,a.style,a.hair); result=Path(a.out)
         else: result=register(a.workspace,a.kind,a.id,a.file,a.job)
         print(result)
     except (OSError,ValueError,TypeError,KeyError,ZeroDivisionError) as exc:
