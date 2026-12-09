@@ -150,3 +150,9 @@ In this second full run, Codex rendered 15 new images of a fictional adult man, 
 Getting from an original illustrated character to the final image took four generated images. The first face card stayed illustrated. One added sentence made it photoreal, and a second gave her a new hairstyle. The face stage now covers those two requests with `--style photoreal` and `--hair`. Her outfit became a clothing card, and the fused card from the first run was reused as is, so the walking pose and the coffee cup carried over.
 
 ![Face card, clothing card, the reused fused card and the final image in an airport concourse](docs/images/office-showcase.jpg)
+
+## Example: an illustrated character in a landscape CG
+
+An original adult woman was generated in detailed 16-bit pixel art, then built into face, clothing, body, pose and fused cards for a rainy bookstore street at dusk. The face card used `--style keep` to remove her beanie and wired earphones while retaining her hair, brown eyes and beauty mark below her right eye; the finals used `--style keep --aspect 2:3` and `--style keep --aspect 3:2`. The landscape CG keeps the right-hand cup, left-hand strap grip and full walking figure while showing more of the street. The pose card first became a smooth 3D mannequin, so one retry added a pixel-art clarification; body and fused jobs also used explicit pixel-art wording. Skirt length, head tilt and foot placement shift, and the two finals rebuild the storefront layout rather than preserve one background.
+
+![Pixel-art sources, a 164 cm blueprint, asset cards, the failed pose and retry, a portrait final and a wide landscape CG](docs/images/illustrated-cg-demo.jpg)
