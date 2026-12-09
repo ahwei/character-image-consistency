@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 110 built-in poses, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -43,9 +43,9 @@ uv run --with 'Pillow>=10.0,<13' python3 scripts/character_assets.py init ./proj
 | 人臉 | face | 人物照片 | face | 2:3 |
 | 服裝 | clothing | 穿搭照片 | clothing | 1:1 |
 | 身材 | body | Python 三視圖底稿 | body | 1:1 |
-| 姿勢 | pose | 全身姿勢照或 3D 姿勢圖 | pose | 2:3 |
-| 融合 | fuse | 姿態卡、身材卡 | fused | 2:3 |
-| 最終生成 | final | 融合卡、服裝卡、人臉卡 | final | 2:3（可調） |
+| 姿勢 | pose | 全身姿勢照、3D 姿勢圖或預設草圖 | pose | 依預設，未指定時 2:3 |
+| 融合 | fuse | 姿態卡、身材卡 | fused | 依預設，未指定時 2:3 |
+| 最終生成 | final | 融合卡、服裝卡、人臉卡 | final | 依預設或 2:3，可用 `--aspect` 覆寫 |
 
 ### 2.1 人臉及服裝
 
@@ -85,7 +85,21 @@ python3 scripts/character_assets.py prepare --stage pose --image project/sources
 
 姿勢來源可以是已獲授權的全身照片或 Blender 等工具產出的白模圖。此 Skill 不包含 Blender rig 或 Blender 自動化。來源須清楚顯示肢體、腳底及互動位置。
 
-動作有用到道具時，以 `--props` 描述實物、角色用哪一隻手、持物高度和接觸方式。姿態卡用素灰色無品牌替代物保留道具形狀和握持接觸面。省略 `--props` 時，提示詞會沿用圖 1 的手勢與接觸位置。
+動作有用到道具時，以 `--props` 描述實物、角色用哪一隻手、持物高度和接觸方式。姿態卡用素灰色無品牌替代物保留道具形狀和握持接觸面。省略 `--props` 時會使用預設附帶的道具描述。未指定預設或預設未附帶道具時，提示詞沿用圖 1 的手勢與接觸位置。
+
+#### 沒有姿勢照片時
+
+先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
+
+```bash
+python3 scripts/character_assets.py poses
+python3 scripts/character_assets.py poses --category sitting
+python3 scripts/character_assets.py pose-sheet --out project/blueprints/pose-library.png
+python3 scripts/character_assets.py pose-sketch --preset sit-chair --spec examples/body_164.json --out project/blueprints/sit-chair.png
+python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair --image project/blueprints/sit-chair.png --out project/jobs/pose-sit-chair.json
+```
+
+草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。趴姿和躺姿用 3:2 橫幅。
 
 ### 2.4 資產歸檔（範例）
 
@@ -107,11 +121,17 @@ python3 scripts/character_assets.py prepare --stage fuse --image project/assets/
 
 圖 1 決定動作、頭部轉向與俯仰、視線方向、機位和腳掌落點。圖 2 提供目標身材比例。沿用姿態階段的 `--props` 描述，讓融合卡保留同一件灰色替代物，以及持物的手、高度和接觸面。
 
+若姿態卡來自內建預設，融合時加上同一個 `--pose-preset`。融合 job 會沿用預設的畫幅，並要求保留灰色支撐物與接觸點。以下範例沿用 `sit-chair`，請先備妥已歸檔的姿態卡和身材卡。
+
+```bash
+python3 scripts/character_assets.py prepare --stage fuse --pose-preset sit-chair --image project/assets/pose/sit-chair-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-sit-chair.json
+```
+
 輸出須為單一人物的全身灰模。比對身材、姿勢及透視，確認後以 `--kind fused` 歸檔。若姿態卡已符合目標體型，可直接用它作為最終階段的圖 1，並記錄跳過融合的原因。
 
 ## 4. 最終生成
 
-最終階段預設為 `--style photoreal --aspect 2:3`。插畫或遊戲美術用 `--style keep`，讓圖 3 人臉卡決定皮膚、頭髮、布料與道具的風格。`--aspect` 僅限 `final`，可選 `2:3`（直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）。橫幅會擴展兩側場景，保留姿勢、機位與接觸點，不拉伸人物。
+最終階段預設為 `--style photoreal`。插畫或遊戲美術用 `--style keep`，讓圖 3 人臉卡決定皮膚、頭髮、布料與道具的風格。使用同一個 `--pose-preset` 時，畫幅沿用預設，未指定預設時用 2:3。`--aspect` 僅限 `final`，可用 `2:3`（直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）覆寫。橫幅會擴展兩側場景，保留姿勢、機位與接觸點，不拉伸人物。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/body164-walking-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --body-label '164cm' --outfit-details '米白洋裝、平底鞋' --face-details '自然髮型' --scene '純白攝影棚、自然柔光' --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/final-v1.json
@@ -119,8 +139,15 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 
 最終參考順序固定為**融合姿態白模 → 服裝卡 → 人臉卡**。圖 1 決定頭部轉向、俯仰、視線方向、機位和腳掌落點。圖 2 提供服裝，圖 3 提供臉部特徵和髮型，使用 `--style keep` 時也決定整體風格。沿用同一段 `--props`，讓成圖依描述畫出道具，取代灰色替代物並維持原來的握持位置。
 
+預設的灰色支撐物在成圖階段會改為符合場景的實物。例如 `sit-chair` 的灰色座塊可在咖啡店場景中畫成椅子，臀部仍要落在椅面上。
+
+```bash
+python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chair --image project/assets/fused/body164-sit-chair-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --scene '咖啡店靠窗座位' --out project/jobs/final-sit-chair.json
+```
+
 ### 4.1 將 job 送給生圖工具
 
+- **OpenAI Images API（2026-12-09 姿勢庫實跑已驗證）**。以 `multipart/form-data` 送 `POST /v1/images/edits`，欄位為 `model`、`prompt`、`size`，並依 `references[].index` 由小到大為每張參考圖各附一個 `image[]`。依 job 的畫幅設定 `size`，對應為 2:3 → `1024x1536`、3:2 → `1536x1024`、1:1 → `1024x1024`、16:9 → `1536x864`。解碼 `data[0].b64_json` 並保存原圖。紀錄請求送出的模型名稱及回應標頭 `x-request-id`。API 金鑰放在環境變數或 Git 忽略的 `.env`，不得印出金鑰。
 - **Codex 內建生圖（本次實跑已驗證）**。將 `job.prompt` 傳入 `prompt`，依 `index` 升序取出 `references` 的 `path`，作為 `referenced_image_paths` 的圖檔清單。畫幅只寫在提示詞裡。工具會自行保存全尺寸 PNG，將該檔原樣複製到 `project/outputs/`。工具未揭露底層模型，執行紀錄填工具名 `image_gen__imagegen`。
 - **OpenRouter Chat Completions 搭配影像模型（2026-12-09 另行驗證）**。送出一則 user 訊息，`content` 先放提示詞文字，再依 `index` 升序放入各張參考圖的 `image_url` part。設 `modalities: ["image","text"]`，並將 job 的比例填入 `image_config.aspect_ratio`。從 `choices[0].message.images` 取出影像。
 - **其他工具（未驗證）**。確認工具能依序接收所有參考圖，查明畫幅如何指定，保存原始輸出，並記錄實際工具與它揭露的模型名稱。若工具接不了所需張數，先回報限制。
@@ -128,6 +155,8 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 ## 5. 驗收及局部重試
 
 每一個階段先檢查再繼續。人臉卡須符合要求的風格與髮型：`photoreal` 應呈現成年真人、自然膚質與攝影光線，不殘留線稿、像素化或插畫陰影；`--hair` 須取代原髮型，保留髮色，且只出現描述中指定的帽子與髮飾。省略選項時，對照來源風格與髮型。若不符，先重建臉卡再供後續階段使用。
+
+姿勢庫實跑的姿態卡依草圖驗收。姿勢、左右肢體位置、接觸點和機位所在的那一側都要吻合。頭部角度相差約 30 度以內可接受，側臉只有人台雕塑般的鼻形輪廓也可接受。出現眼睛或頭髮即不通過。原本應露出臉的姿勢，如果臉貼地或埋在前臂間而看不到，也不通過。
 
 最終圖片逐項驗收：
 
@@ -138,6 +167,7 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 | 身材 | 頭身比、肩腰臀、肢體比例符合 | 重建身材底稿或融合卡 |
 | 動作與機位 | 對照圖 1 的腳掌落點、相機位置與角度、頭部轉向、俯仰及視線 | 修正姿態卡或融合卡 |
 | 道具 | 灰色替代物和最終實物都在指定的手上，維持持物高度、握法和手指接觸面 | 確認三階段使用同一段 `--props`，從接觸最早偏移的階段修正 |
+| 支撐物 | 姿態卡與融合卡保留灰色支撐物及原有接觸點，成圖換成符合場景的實物 | 檢查是否沿用同一個 `--pose-preset`，從支撐物或接觸最早偏移的階段修正 |
 | 畫面 | 全身可見、無多餘肢體、無白模材質 | 修正最終 Prompt 或局部編輯 |
 
 換衣後，將新舊成圖與圖 1 對照。檢查前後腳的落點和腳跟是否離地、相機位置與角度，以及頭部轉向、俯仰和視線。
@@ -149,7 +179,7 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 ## 6. 重用策略
 
 - 換衣服時沿用臉卡、融合姿態卡和 `--props`，換上新的服裝卡。生成後比對腳掌落點、機位和頭部角度。
-- 換動作：保留臉、衣、身材卡，建立新姿態卡，重新融合。
+- 換動作時保留臉、衣、身材卡。選另一個姿勢預設或換一張姿勢來源，建立新姿態卡後重新融合。
 - 換體型：保留臉、衣、姿態卡，建立新身材卡，重新融合。
 - 重生成同類場景時，沿用 `--scene` 可再次要求同類街景與光線，背景配置會重新生成。若要保持同一背景，應以原成圖為底做局部編輯，完成後逐處比對背景。
 - 換場景時沿用三張最終參考圖，更新 `--scene`。機位也要改時，重新建立姿態卡。
@@ -168,3 +198,13 @@ python3 scripts/character_assets.py prepare --stage final --image project/assets
 | 視覺判定 | 通過。右手握杯，兩隻鞋都入鏡，視線略朝相機。 |
 
 更多 CLI 指令見 `README.md`，Prompt 模板位於 `references/prompts.json`。
+
+## 8. 新增姿勢預設
+
+在 `references/poses/<category>.json` 加入新的 ID，沿用該檔緊湊的 JSON 格式。用 `poses --contacts` 檢查各部位最低點，再用 `pose-sheet` 檢查方向、機位與接觸位置。以下以趴姿類別為例。
+
+```bash
+python3 scripts/character_assets.py poses --category prone --contacts
+python3 scripts/character_assets.py pose-sheet --category prone --out project/blueprints/prone-review.png
+python3 -m unittest discover -s tests
+```

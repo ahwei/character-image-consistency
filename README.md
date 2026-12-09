@@ -107,7 +107,7 @@ For the face stage, `--style keep` is the default and keeps the source style. Us
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
 ```
 
-For the final stage, `--style photoreal` is the default. Use `--style keep` for illustrated characters or game art so the face card (Fig. 3) sets the rendering style. `--aspect` is only available for `final` and accepts `2:3` (default), `3:2`, `16:9` or `1:1`. Landscape frames show more scene while preserving the figure's pose, camera and contact points without stretching it.
+For the final stage, `--style photoreal` is the default. Use `--style keep` for illustrated characters or game art so the face card (Fig. 3) sets the rendering style. The frame follows the pose preset when one is set and defaults to `2:3` otherwise. Use `--aspect` on `final` to override it with `2:3`, `3:2`, `16:9` or `1:1`. Landscape frames show more scene while preserving the figure's pose, camera and contact points without stretching it.
 
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
@@ -122,6 +122,40 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` or `image.webp` according to the actual file format. The skill instructions use PNG in their examples. Adjust the paths to match your output. Jobs store absolute reference paths, so rerun `prepare` after moving a workspace.
 
 `prepare` checks the image format, reference count and duplicate inputs. When given a job, `register` checks the job's stage, output kind, reference count, indices, role order and hashes again, and checks the output aspect ratio. The agent still needs to verify that each image fits its assigned role and record the order the tool received. The default `review_status` is `pending_visual_review`.
+
+## Pose library
+
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. Each of the 110 presets defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+
+```bash
+python3 scripts/character_assets.py poses
+python3 scripts/character_assets.py poses --category sitting
+python3 scripts/character_assets.py pose-sheet --out project/blueprints/pose-library.png
+python3 scripts/character_assets.py pose-sketch --preset sit-chair --spec examples/body_164.json --out project/blueprints/sit-chair.png
+python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair --image project/blueprints/sit-chair.png --out project/jobs/pose-sit-chair.json
+```
+
+Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare --stage final` with the usual card references. Both jobs inherit the preset's aspect ratio. See the [skill instructions](SKILL.md) for the full commands.
+
+| Category | Presets | Example IDs |
+|---|---:|---|
+| `standing` | 12 | `stand-front`, `stand-hands-behind`, `stand-wave` |
+| `walking` | 6 | `walk`, `walk-side`, `stride-long` |
+| `sitting` | 14 | `sit-chair`, `sit-cross-legged`, `sit-high-stool` |
+| `kneeling` | 8 | `kneel-one`, `squat-deep`, `squat-tie-shoe` |
+| `prone` | 4 | `prone-elbows`, `prone-sleep`, `prone-book` |
+| `lying` | 6 | `lie-back`, `lie-side`, `lie-side-curl` |
+| `sports` | 18 | `run`, `sprint-start`, `yoga-warrior2` |
+| `sports-props` | 16 | `basketball-shoot`, `tennis-forehand`, `golf-address` |
+| `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
+| `daily` | 8 | `umbrella`, `carry-shopping-bag`, `laptop-sit` |
+| `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
+
+![Catalogue of the 110 built-in pose sketches](docs/images/pose-library-catalog.jpg)
+
+On 2026-12-09, the OpenAI Images API check accepted pose cards for all 110 presets. Of those, 78 passed on the first attempt, 10 passed after retries, 19 were accepted on review and 3 were accepted after preset fixes. The three full chains carried the main poses into the final images. All three dropped the brown crossbody bag from Mia's outfit card. [Pose library test record](docs/test-run.md#2026-12-09-姿勢庫實跑)
+
+![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per category](docs/images/pose-library-run.jpg)
 
 ## Tests
 
@@ -138,7 +172,7 @@ In this second full run, Codex rendered 15 new images of a fictional adult man, 
 ## Limitations and credit
 
 - This is a model-agnostic workflow prototype. A remote API adapter, Blender scripts, automated body landmark scoring and a full UI are possible extensions for specific platforms.
-- Codex's built-in image tool completed two full runs. Check identity, body shape, pose and clothing in every output.
+- Check identity, body shape, pose and clothing in every output.
 - The workflow is distilled from 弎水's article, including the four separate face, outfit, body and pose cards and the fixed-scale body blueprint. The code, prompts and tests were written from scratch. The project has yet to reproduce the article's test results independently. [給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
 
 ## Licence

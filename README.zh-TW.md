@@ -107,7 +107,7 @@ python3 scripts/character_assets.py prepare --stage face --image project/sources
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
 ```
 
-最終階段預設為 `--style photoreal`。插畫角色或遊戲美術用 `--style keep`，讓人臉卡（圖 3）決定成圖風格。`--aspect` 僅限 `final`，可選 `2:3`（預設直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）。橫幅會呈現更多場景，保留人物姿勢、機位與接觸點，不拉伸人物。
+最終階段預設為 `--style photoreal`。插畫角色或遊戲美術用 `--style keep`，讓人臉卡（圖 3）決定成圖風格。畫幅沿用姿勢預設，未指定預設時用 2:3。`--aspect` 僅限 `final`，可用 `2:3`（直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）覆寫。橫幅會呈現更多場景，保留人物姿勢、機位與接觸點，不拉伸人物。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
@@ -122,6 +122,40 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 支援 PNG、JPEG、WEBP，歸檔會依實際格式使用 `image.png`、`image.jpg` 或 `image.webp`。Skill 指引以 PNG 為例，請依輸出格式替換路徑。job 記錄絕對參考路徑，移動工作區後請重新執行 `prepare`。
 
 `prepare` 檢查圖片格式、張數與重複輸入。附上 job 時，`register` 會重查 job 的階段、輸出種類、參考圖數量、編號、角色順序和雜湊，並檢查輸出畫幅。Agent 仍須確認每張參考圖符合指定用途，並記下工具實際收到的順序。`review_status` 預設為 `pending_visual_review`（待視覺審查）。
+
+## 姿勢庫
+
+手邊沒有姿勢照片時，可從 110 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+
+```bash
+python3 scripts/character_assets.py poses
+python3 scripts/character_assets.py poses --category sitting
+python3 scripts/character_assets.py pose-sheet --out project/blueprints/pose-library.png
+python3 scripts/character_assets.py pose-sketch --preset sit-chair --spec examples/body_164.json --out project/blueprints/sit-chair.png
+python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair --image project/blueprints/sit-chair.png --out project/jobs/pose-sit-chair.json
+```
+
+準備融合卡和成圖時，照常傳入對應的資產卡，並加上同一個 `--pose-preset sit-chair`。兩個階段都會沿用預設畫幅。完整指令見 [Skill 指引](SKILL.md)。
+
+| 類別 | 預設數 | ID 範例 |
+|---|---:|---|
+| `standing`（站姿） | 12 | `stand-front`、`stand-hands-behind`、`stand-wave` |
+| `walking`（步態） | 6 | `walk`、`walk-side`、`stride-long` |
+| `sitting`（坐姿） | 14 | `sit-chair`、`sit-cross-legged`、`sit-high-stool` |
+| `kneeling`（跪蹲） | 8 | `kneel-one`、`squat-deep`、`squat-tie-shoe` |
+| `prone`（趴姿） | 4 | `prone-elbows`、`prone-sleep`、`prone-book` |
+| `lying`（躺姿） | 6 | `lie-back`、`lie-side`、`lie-side-curl` |
+| `sports`（運動） | 18 | `run`、`sprint-start`、`yoga-warrior2` |
+| `sports-props`（運動道具） | 16 | `basketball-shoot`、`tennis-forehand`、`golf-address` |
+| `fashion`（時裝） | 14 | `lean-wall`、`runway-walk`、`look-back` |
+| `daily`（日常） | 8 | `umbrella`、`carry-shopping-bag`、`laptop-sit` |
+| `dance`（舞蹈） | 4 | `ballet-arabesque`、`dance-spin`、`hiphop-freeze` |
+
+![110 個內建姿勢的骨架草圖圖鑑](docs/images/pose-library-catalog.jpg)
+
+2026-12-09 用 OpenAI Images API 實跑，110 個預設都有採用的姿態卡。首試通過 78 個，重試後通過 10 個，複審採用 19 個，修正預設後採用 3 個。三條完整流程都把主要動作帶到成圖，也都漏掉 Mia 服裝卡上的棕色斜背包。[姿勢庫實跑紀錄](docs/test-run.md#2026-12-09-姿勢庫實跑)
+
+![上方是三條從草圖到成圖的流程，下方每類各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 
 ## 測試
 
@@ -138,7 +172,7 @@ python3 -m unittest discover -s tests -v
 ## 限制與來源
 
 - 這是模型無關的工作流程原型。遠端 API 轉接、Blender 腳本、人體關鍵點自動評分和完整介面可依使用平台擴充。
-- Codex 內建生圖已完成兩輪完整實跑。身分、體型、姿態與服裝仍需逐張檢查。
+- 身分、體型、姿態與服裝仍需逐張檢查。
 - 整套流程整理自弎水的文章，包括分開建立臉、服裝、身材、姿勢四張卡，以及固定比例的人體底稿。本 repo 的程式、提示詞和測試都是從頭寫的。本專案尚未獨立重現文章中的測試結果。[給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
 
 ## 授權
