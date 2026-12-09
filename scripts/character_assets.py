@@ -212,16 +212,18 @@ def init_workspace(path):
     for k in ('jobs','sources','blueprints','outputs'): (root/k).mkdir(parents=True,exist_ok=True)
     return root
 
-def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene=''):
+def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props=''):
     roles=ROLES[stage]
     if len(refs)!=len(roles): raise ValueError(f'{stage} requires {len(roles)} ordered images: {", ".join(roles)}')
     images=[{'index':i+1,'role':r,**inspect_image(p)} for i,(r,p) in enumerate(zip(roles,refs))]
     if len({x['sha256'] for x in images})!=len(images): raise ValueError('Duplicate input images; use distinct reference cards')
+    props=props.strip()
     prompt=load_json(ROOT/'references'/'prompts.json')[stage].format(
         body_label=body_label or '以指定身材參考圖為準',outfit_details=outfit_details or '以服裝卡可見單品為準',
-        face_details=face_details or '以人臉卡為準',scene=scene or '純白攝影棚、柔光、全身可見')
+        face_details=face_details or '以人臉卡為準',scene=scene or '純白攝影棚、柔光、全身可見',
+        props=props or '未指定道具，維持圖 1 的手勢與接觸位置，不另外加入手持道具')
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':ASPECT[stage],
-         'references':images,'prompt':prompt,'status':'prepared_not_generated'}
+         'references':images,'prompt':prompt,'props':props,'status':'prepared_not_generated'}
     write_json(out,job); return job
 
 def register(workspace,kind,asset_id,source,job_path=None):
@@ -230,13 +232,35 @@ def register(workspace,kind,asset_id,source,job_path=None):
     data=inspect_image(source); job=None
     if job_path:
         job=load_json(job_path)
-        if job.get('output_kind')!=kind: raise ValueError('Job output kind does not match asset kind')
-        for ref in job['references']:
+        if not isinstance(job,dict): raise ValueError('Job must be a JSON object')
+        stage=job.get('stage')
+        if not isinstance(stage,str) or stage not in ROLES:
+            raise ValueError(f'Unknown job stage: {stage!r}')
+        output_kind=job.get('output_kind')
+        if output_kind!=STAGE_KIND[stage]:
+            raise ValueError(f'Job output kind for stage {stage!r} must be {STAGE_KIND[stage]!r}, got {output_kind!r}')
+        if output_kind!=kind: raise ValueError('Job output kind does not match asset kind')
+        roles=ROLES[stage]; refs=job.get('references')
+        if not isinstance(refs,list) or len(refs)!=len(roles):
+            raise ValueError(f'Job stage {stage!r} requires {len(roles)} ordered references')
+        for index,(ref,role) in enumerate(zip(refs,roles),1):
+            if not isinstance(ref,dict):
+                raise ValueError(f'Job reference {index} must be a JSON object')
+            ref_index=ref.get('index')
+            if type(ref_index) is not int or ref_index!=index:
+                raise ValueError(f'Job reference {index} must have index {index}, got {ref_index!r}')
+            if ref.get('role')!=role:
+                raise ValueError(f'Job reference {index} must have role {role!r}, got {ref.get("role")!r}')
+        for ref in refs:
             if sha(ref['path'])!=ref['sha256']: raise ValueError(f'Reference changed since preparation: {ref["path"]}')
         # Provider may round its output size, so allow a small aspect-ratio tolerance.
-        aw,ah=map(int,job['aspect_ratio'].split(':'))
-        if abs((data['width']/data['height'])/(aw/ah)-1)>.05:
-            raise ValueError('Generated image aspect ratio differs from job by more than 5%')
+        aspect_ratio=job['aspect_ratio']
+        aw,ah=map(int,aspect_ratio.split(':'))
+        width,height=data['width'],data['height']
+        deviation=abs(width*ah-height*aw)/abs(height*aw)
+        if deviation>.05:
+            raise ValueError(f'Expected aspect ratio {aspect_ratio}, got {width} x {height} px '
+                f'({deviation:.2%} deviation, maximum 5%)')
     root=init_workspace(workspace); dest=root/'assets'/kind/asset_id
     dest.mkdir(exist_ok=False)
     ext={'PNG':'.png','JPEG':'.jpg','WEBP':'.webp'}[data['format']]
@@ -257,13 +281,14 @@ def main(argv=None):
     q=sub.add_parser('blueprint',help='Generate schematic front/side/back PNG + metadata'); q.add_argument('--spec',required=True); q.add_argument('--out',required=True)
     q=sub.add_parser('prepare',help='Build ordered model-agnostic image-generation job JSON'); q.add_argument('--stage',choices=ROLES,required=True); q.add_argument('--image',action='append',required=True); q.add_argument('--out',required=True)
     for opt in ('body-label','outfit-details','face-details','scene'): q.add_argument('--'+opt,default='')
+    q.add_argument('--props',default='',help='Describe props, the holding hand, height, and contact for pose, fuse, or final')
     q=sub.add_parser('register',help='Archive model output as a new versioned asset ID'); q.add_argument('--workspace',required=True); q.add_argument('--kind',choices=KINDS,required=True); q.add_argument('--id',required=True); q.add_argument('--file',required=True); q.add_argument('--job')
     a=p.parse_args(argv)
     try:
         if a.command=='init': result=init_workspace(a.workspace)
         elif a.command=='blueprint': result=make_blueprint(load_json(a.spec),a.out)
         elif a.command=='prepare':
-            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene); result=Path(a.out)
+            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props); result=Path(a.out)
         else: result=register(a.workspace,a.kind,a.id,a.file,a.job)
         print(result)
     except (OSError,ValueError,TypeError,KeyError,ZeroDivisionError) as exc:
