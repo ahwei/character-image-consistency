@@ -1,34 +1,58 @@
 # Character Image Consistency Skill
 
-一套以四張獨立資產卡及三圖合成為核心的 AI 人物一致性生成工具。Skill 指引是可移植的 Agent 指令；Python CLI 負責可重現的二維比例底稿、依序建立生圖任務和資產歸檔。
+Build reusable face, outfit, body and pose cards for full-body character images. The Python CLI draws a body blueprint, prepares ordered reference jobs and archives the output. Rendering requires an image tool that accepts multiple references.
 
-## 安裝
+Clone this repository into your agent's skills folder as `character-image-consistency`. Use `~/.claude/skills/character-image-consistency` for Claude Code, `~/.agents/skills/character-image-consistency` for Codex, or the skills folder of any agent that reads `SKILL.md`.
 
-需要 Python 3.10+。
+From the cloned folder, run these commands with Python 3.10 or later to create a workspace and draw the sample body blueprint.
 
 ```bash
-python -m venv .venv
-# macOS / Linux
+python3 -m venv .venv
 source .venv/bin/activate
-# Windows PowerShell（擇一）： .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
+python3 scripts/character_assets.py init ./project
+python3 scripts/character_assets.py blueprint --spec examples/body_164.json --out project/blueprints/body164.png
 ```
 
-將整個資料夾放到所用 Agent 可讀取的 Skill 或專案目錄（實際安裝位置取決於 Agent 版本與設定），或直接在 Agent 的工作區開啟 `SKILL.md`，請它按內容執行。不要只搬 SKILL.md，CLI 依賴同資料夾的 references。需另外提供支援有序多圖參考的生圖工具/API。此版本不綁模型、不含 API key、不需網路即可執行 CLI，不會自行送出照片。
+For rendering and outfit swaps, follow the [skill instructions](SKILL.md) or read the [Chinese guide below](#中文說明).
 
-## 立即產生人體幾何三視圖
+## 中文說明
+
+一套以四張獨立資產卡及三圖合成為核心的 AI 人物一致性生成工具。Skill 指引是可移植的 Agent 指令；Python CLI 負責可重現的二維比例底稿、依序建立生圖任務和資產歸檔。
+
+### 安裝
+
+將整個 repo clone 到 Agent 的 skills 資料夾，子資料夾名稱固定為 `character-image-consistency`。Claude Code 使用 `~/.claude/skills/character-image-consistency`，Codex 使用 `~/.agents/skills/character-image-consistency`。其他能讀取 `SKILL.md` 的 Agent 可放到各自的 skills 資料夾。你也可以在 Agent 的工作區直接開啟 `SKILL.md`。CLI 會讀取同一份 repo 內的 `references/`，請保留完整目錄。
+
+需要 Python 3.10 以上。進入 clone 後的目錄，在 macOS 或 Linux 執行以下指令。
 
 ```bash
-python scripts/character_assets.py init ./project
-python scripts/character_assets.py blueprint --spec examples/body_164.json --out project/blueprints/body164.png
-python scripts/character_assets.py blueprint --spec examples/body_175.json --out project/blueprints/body175.png
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+```
+
+Windows PowerShell 改用 `.\.venv\Scripts\Activate.ps1` 啟用環境。若習慣用 uv，也可以用以下前綴執行各子指令。
+
+```bash
+uv run --with 'Pillow>=10.0,<13' python3 scripts/character_assets.py init ./project
+```
+
+安裝好依賴後，CLI 可離線執行。生圖時另由 Agent 將參考圖傳給能依序接收多張圖的工具，模型與憑證由該工具管理。
+
+### 立即產生人體幾何三視圖
+
+```bash
+python3 scripts/character_assets.py init ./project
+python3 scripts/character_assets.py blueprint --spec examples/body_164.json --out project/blueprints/body164.png
+python3 scripts/character_assets.py blueprint --spec examples/body_175.json --out project/blueprints/body175.png
 ```
 
 輸出為 PNG 和同名 JSON；JSON 記錄有效規格、頭身比、幾何座標、比例尺、檔案雜湊。既有輸出不會被默默覆蓋。`examples/` 內已附這兩套生成結果。
 
 固定畫布 1254×1254，腳底 y=1192 px，1 cm=6.15 px。三視圖的頭頂位置由 `1192 − height_cm × 6.15` 決定。例如 164 cm = 1008.6 px、175 cm = 1076.25 px；這是底稿設定的幾何長度，不是成品真實身高測量。
 
-### 人體參數（示意，不是人體統計或醫療標準）
+#### 人體參數（示意，不是人體統計或醫療標準）
 
 | 欄位 | 定義 |
 |---|---|
@@ -46,29 +70,44 @@ python scripts/character_assets.py blueprint --spec examples/body_175.json --out
 
 未提供欄位採 CLI 內的示意預設。修改身高時宜同時調整相關尺寸，而非把高度直接當作完整體型設定。此處寬、深度不等於圍度，側面厚度需要另行提供。程式拒絕不合理數值與超出三視圖欄位的圖形；沒有完整的人體測量或三維解剖約束。
 
-## 生圖工作流程
+### 生圖工作流程
 
-1. 使用 `prepare` 建立 JSON（Prompt、圖序、比例、來源 SHA-256）。
-2. Agent 調用實際生圖工具；輸入圖片依 job references 的 index 排序，傳入 prompt 和可支援的畫幅。
-3. 檢查輸出圖，使用 `register` 歸檔；須使用新 ID（例如 `character-v2`）才能建立新版本。
-4. 依 `SKILL.md` 先融合身材與姿態，再生成最終圖片。
-
-```bash
-python scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
-# 外部工具實際生成 project/outputs/face.png 後：
-python scripts/character_assets.py register --workspace project --kind face --id alice-v1 --file project/outputs/face.png --job project/jobs/face-v1.json
-```
-
-支援 PNG、JPEG、WEBP；歸檔會按照真實格式使用副檔名（image.png / image.jpg / image.webp）。SKILL.md 指令中的路徑是 PNG 示範，請依實際輸出替換。job 記錄絕對參考路徑，因此若移動工作區，建議重新 prepare。程式可檢查圖片格式、重複輸入、順序欄位、雜湊和輸出畫幅，無法自動判斷一張圖片到底是人臉、服裝或姿態；Agent 必須在輸入前核對。`review_status` 預設待視覺審查。
-
-## 測試
+1. 使用 `prepare` 建立 job JSON，保存提示詞、圖序、比例和來源 SHA-256。動作有用到道具時，在 pose、fuse 和 final 使用同一段 `--props`。
+2. Agent 將提示詞和參考圖傳給生圖工具。圖序依 `references[].index`，畫幅依工具支援的方式指定。依 `SKILL.md` 先建立資產卡及融合卡，再生成最終圖片。
+3. 檢查每個階段的輸出，用 `register` 歸檔。建立新版本時使用新 ID，例如 `character-v2`。
 
 ```bash
-python -m unittest discover -s tests -v
+python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
 ```
 
-## 限制與來源
+生圖工具輸出 `project/outputs/face.png` 後，再執行歸檔。
+
+```bash
+python3 scripts/character_assets.py register --workspace project --kind face --id alice-v1 --file project/outputs/face.png --job project/jobs/face-v1.json
+```
+
+支援 PNG、JPEG、WEBP，歸檔會依實際格式使用 `image.png`、`image.jpg` 或 `image.webp`。SKILL.md 以 PNG 為例，請依輸出格式替換路徑。job 記錄絕對參考路徑，移動工作區後請重新執行 `prepare`。
+
+`prepare` 檢查圖片格式、張數與重複輸入。`register` 會重查 job 的階段、輸出種類、參考數、編號、角色順序和雜湊，並檢查輸出畫幅。Agent 仍須確認每張圖符合它的角色，並記下工具實際收到的順序。`review_status` 預設為待視覺審查。
+
+### 測試
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+### Codex 實跑
+
+以同一張臉卡和融合姿態卡生成兩套穿搭。第一張成圖漏了咖啡杯，補上握持描述後重試成功。換衣版保留角色與杯子，頭部角度、前腳落點與街景有所變化。[實跑紀錄與修正](docs/test-run.md)
+
+![Codex 實跑總覽，含來源圖、各階段資產卡、兩次成圖和換衣結果](docs/images/test-run-contact-sheet.jpg)
+
+### 限制與來源
 
 - 這是模型無關的工作流原型，不含遠端 API adapter、Blender 腳本、人體關鍵點自動評分或完整 UI；這些可按實際使用平台擴充。
-- 已測試本地 Python 流程，不代表在任何特定 Agent 或生圖模型上完成端到端測試。模型輸出的身份、體型、姿態與服裝仍需視覺檢查。
-- 人體底稿與 Prompt 為根據方法重新編寫；示意人體參數與固定比例概念參考弎水的文章 [給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)。作者測試結果未經本專案獨立重現。
+- Codex 內建生圖已完成一次端到端測試。身份、體型、姿態與服裝仍需逐張檢查。
+- 人體底稿與提示詞依原方法重新編寫。示意人體參數和固定比例的做法參考弎水的文章，文中的測試結果尚未由本專案獨立重現。[給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
+
+### 授權
+
+[MIT](LICENSE)

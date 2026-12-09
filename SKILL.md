@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Create reusable character face, outfit, body and pose assets and generate consistent full-body images using a three-reference workflow. Use for AI characters, virtual models, outfit swaps, pose changes, character sheets and pre-production for video. Includes a Python geometry and asset CLI; requires an external reference-image-capable generation tool for rendered assets.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -20,8 +20,16 @@ description: Create reusable character face, outfit, body and pose assets and ge
 ## 1. 建立工作區
 
 ```bash
-python -m pip install -r requirements.txt
-python scripts/character_assets.py init ./project
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements.txt
+python3 scripts/character_assets.py init ./project
+```
+
+也可用 uv 執行。其餘 CLI 指令可沿用同一個前綴。
+
+```bash
+uv run --with 'Pillow>=10.0,<13' python3 scripts/character_assets.py init ./project
 ```
 
 工作區保存原始參考資料、幾何底稿、生成任務及獨立資產。每張資產具有唯一 ID（例：`alice-v1`），以新 ID 迭代，不覆蓋既有資產。
@@ -42,8 +50,8 @@ python scripts/character_assets.py init ./project
 ### 2.1 人臉及服裝
 
 ```bash
-python scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
-python scripts/character_assets.py prepare --stage clothing --image project/sources/outfit.jpg --out project/jobs/clothing-v1.json
+python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --out project/jobs/face-v1.json
+python3 scripts/character_assets.py prepare --stage clothing --image project/sources/outfit.jpg --out project/jobs/clothing-v1.json
 ```
 
 人臉卡檢查身份特徵、髮型、正面光與乾淨背景；服裝卡檢查可見單品、材質、正背展示、鞋包飾品。未拍攝的背面及被遮住的單品是推測，請勿當作已確認的真實資訊。需要精確背面時，先取得額外來源，製成一張明確的服裝參考拼圖再進行此步。
@@ -53,8 +61,8 @@ python scripts/character_assets.py prepare --stage clothing --image project/sour
 複製 `examples/body_164.json` 或 `examples/body_175.json` 後，根據使用者提供的實際參數調整。所有 `*_w` 欄位為正面寬度、`*_d` 為側面厚度（單位 cm），不是圍度；不得直接把三圍數字當作寬度。未提供者使用示意預設值，需告知使用者。
 
 ```bash
-python scripts/character_assets.py blueprint --spec examples/body_164.json --out project/blueprints/body164.png
-python scripts/character_assets.py prepare --stage body --image project/blueprints/body164.png --body-label '164cm，依三視圖' --out project/jobs/body-v1.json
+python3 scripts/character_assets.py blueprint --spec examples/body_164.json --out project/blueprints/body164.png
+python3 scripts/character_assets.py prepare --stage body --image project/blueprints/body164.png --body-label '164cm，依三視圖' --out project/jobs/body-v1.json
 ```
 
 Python 會產生 1254×1254 PNG 與同名 JSON；三視圖共用 6.15 px/cm 與 y=1192 腳底線。這只是標準化二維幾何，不是可保證準確的三維人體模型。生圖後仍須檢查三視圖高度、頭身比、肩腰臀、腿長及側面厚度；像素比例不能證明輸出真人的絕對身高。
@@ -62,40 +70,48 @@ Python 會產生 1254×1254 PNG 與同名 JSON；三視圖共用 6.15 px/cm 與 
 ### 2.3 姿態卡
 
 ```bash
-python scripts/character_assets.py prepare --stage pose --image project/sources/pose.jpg --out project/jobs/pose-v1.json
+python3 scripts/character_assets.py prepare --stage pose --image project/sources/pose.jpg --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/pose-v1.json
 ```
 
 姿勢來源可以是已獲授權的全身照片或 Blender 等工具產出的白模圖。此 Skill 不包含 Blender rig 或 Blender 自動化。來源須清楚顯示肢體、腳底及互動位置。
+
+動作有用到道具時，以 `--props` 描述實物、角色用哪一隻手、持物高度和接觸方式。姿態卡用素灰色無品牌替代物保留道具形狀和握持接觸面。省略 `--props` 時，提示詞會沿用圖 1 的手勢與接觸位置。
 
 ### 2.4 資產歸檔（範例）
 
 以下指令必須等對應的生圖工具實際輸出 `project/outputs/face.png` 才能執行。其餘階段同理。
 
 ```bash
-python scripts/character_assets.py register --workspace project --kind face --id alice-v1 --file project/outputs/face.png --job project/jobs/face-v1.json
+python3 scripts/character_assets.py register --workspace project --kind face --id alice-v1 --file project/outputs/face.png --job project/jobs/face-v1.json
 ```
 
-`register` 驗證圖片格式、比例（若有 job）、參考圖雜湊，複製圖檔與保存 metadata。不會自動證明人物一致。`review_status` 預設為 `pending_visual_review`；Agent 應在外部審查紀錄中保留合格/不合格結論，而非把歸檔當作視覺通過。
+`register` 驗證圖片格式。附上 job 時，也會檢查階段、資產種類、參考圖數量、編號、角色順序、雜湊和輸出畫幅。歸檔後的 `review_status` 預設為 `pending_visual_review`，視覺判定另記在第 7 節的執行紀錄。
 
 ## 3. 身材＋姿態融合
 
 不要將四張資產卡直接一同輸入最終生成。先執行：
 
 ```bash
-python scripts/character_assets.py prepare --stage fuse --image project/assets/pose/standing-v1/image.png --image project/assets/body/body164-v1/image.png --body-label '164cm' --out project/jobs/fuse-v1.json
+python3 scripts/character_assets.py prepare --stage fuse --image project/assets/pose/walking-v1/image.png --image project/assets/body/body164-v1/image.png --body-label '164cm' --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/fuse-v1.json
 ```
 
-圖 1 = 動作與相機；圖 2 = 目標身材。輸出須為單一人物全身灰模，不保留三視圖排版。比對身材、姿勢及透視，確認後以 `--kind fused` 歸檔。若原姿態卡已明確符合目標體型，可跳過融合並在最終階段把該姿態卡作為圖 1；記錄跳過原因。
+圖 1 決定動作、頭部轉向與俯仰、視線方向、機位和腳掌落點。圖 2 提供目標身材比例。沿用姿態階段的 `--props` 描述，讓融合卡保留同一件灰色替代物，以及持物的手、高度和接觸面。
+
+輸出須為單一人物的全身灰模。比對身材、姿勢及透視，確認後以 `--kind fused` 歸檔。若姿態卡已符合目標體型，可直接用它作為最終階段的圖 1，並記錄跳過融合的原因。
 
 ## 4. 最終生成
 
 ```bash
-python scripts/character_assets.py prepare --stage final --image project/assets/fused/body164-standing-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --body-label '164cm' --outfit-details '米白洋裝、平底鞋' --face-details '自然髮型' --scene '純白攝影棚、自然柔光' --out project/jobs/final-v1.json
+python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/body164-walking-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --body-label '164cm' --outfit-details '米白洋裝、平底鞋' --face-details '自然髮型' --scene '純白攝影棚、自然柔光' --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/final-v1.json
 ```
 
-最終參考順序固定：**融合姿態白模 → 服裝卡 → 人臉卡**。服裝內容不得由姿勢卡帶入、人臉內容不得由服裝卡帶入。可改場景，但不保證場景或多鏡頭一致性。
+最終參考順序固定為**融合姿態白模 → 服裝卡 → 人臉卡**。圖 1 決定頭部轉向、俯仰、視線方向、機位和腳掌落點。圖 2 提供服裝，圖 3 只提供臉部特徵和髮型。沿用同一段 `--props`，讓成圖依描述畫出實物，取代灰色替代物並維持原來的握持位置。
 
-將 job 送給具備多圖參考能力的模型，依實際工具的參數映射，不假設所有工具都支援 seed、參考權重或指定輸出尺寸。若工具無法接收三張圖，告知限制，不默默丟棄其中一張。
+### 4.1 將 job 送給生圖工具
+
+- **Codex 內建生圖（本次實跑已驗證）**。將 `job.prompt` 傳入 `prompt`，依 `index` 升序取出 `references` 的 `path`，作為 `referenced_image_paths` 的圖檔清單。畫幅只寫在提示詞裡。工具會自行保存全尺寸 PNG，將該檔原樣複製到 `project/outputs/`。工具未揭露底層模型，執行紀錄填工具名 `image_gen__imagegen`。
+- **OpenRouter Chat Completions 搭配影像模型（2026-12-09 另行驗證）**。送出一則 user 訊息，`content` 先放提示詞文字，再依 `index` 升序放入各張參考圖的 `image_url` part。設 `modalities: ["image","text"]`，並將 job 的比例填入 `image_config.aspect_ratio`。從 `choices[0].message.images` 取出影像。
+- **其他工具（未驗證）**。確認工具能依序接收所有參考圖，查明畫幅如何指定，保存原始輸出，並記錄實際工具與它揭露的模型名稱。若工具接不了所需張數，先回報限制。
 
 ## 5. 驗收及局部重試
 
@@ -106,20 +122,35 @@ python scripts/character_assets.py prepare --stage final --image project/assets/
 | 身份 | 臉型、五官、髮型與參考一致 | 強化身份限制，必要時重建臉卡 |
 | 服裝 | 所有已確認單品、印花、鞋包、配件 | 修正服裝卡或增加清楚參考 |
 | 身材 | 頭身比、肩腰臀、肢體比例符合 | 重建身材底稿或融合卡 |
-| 動作 | 角度、關節、腳底、手與道具接觸 | 修正姿態卡或融合卡 |
+| 動作與機位 | 對照圖 1 的腳掌落點、相機位置與角度、頭部轉向、俯仰及視線 | 修正姿態卡或融合卡 |
+| 道具 | 灰色替代物和最終實物都在指定的手上，維持持物高度、握法和手指接觸面 | 確認三階段使用同一段 `--props`，從接觸最早偏移的階段修正 |
 | 畫面 | 全身可見、無多餘肢體、無白模材質 | 修正最終 Prompt 或局部編輯 |
 
-先修改有問題的資產，保留其餘資產。一般單階段最多嘗試 2 次額外生成；有額外成本時依使用者授權。仍不合格則輸出現有結果、說明差異並請使用者決定。不要在缺乏證據時輸出虛構的百分比、身份相似度或精確身高。若有人體關鍵點工具，可比較相同機位的比例，但透視及遮擋會影響結果。
+換衣後，將新舊成圖與圖 1 對照。檢查前後腳的落點和腳跟是否離地、相機位置與角度，以及頭部轉向、俯仰和視線。
+
+先修正有問題的資產。一般單階段最多嘗試 2 次額外生成，有額外成本時依使用者授權。`register` 若因畫幅不符而拒收，保留原始輸出，在剩餘次數內重試。額度用完後，將該檔留在 `outputs/`，並在交付時註明畫幅不符、未歸檔。
+
+視覺驗收仍不合格時，交付現有結果、說明差異並請使用者決定。身份相似度或身高只能在有證據時報數值。若有人體關鍵點工具，可比較相同機位的比例，並註明透視與遮擋的影響。
 
 ## 6. 重用策略
 
-- 換衣服：保留臉卡及融合姿態卡，只更新服裝卡，再生成。
+- 換衣服時沿用臉卡、融合姿態卡和 `--props`，換上新的服裝卡。生成後比對腳掌落點、機位和頭部角度。
 - 換動作：保留臉、衣、身材卡，建立新姿態卡，重新融合。
 - 換體型：保留臉、衣、姿態卡，建立新身材卡，重新融合。
-- 換場景：保留三張最終參考圖，只改 `--scene`；若機位也變，重新建立姿態卡。
+- 重生成同類場景時，沿用 `--scene` 可再次要求同類街景與光線，背景配置會重新生成。若要保持同一背景，應以原成圖為底做局部編輯，完成後逐處比對背景。
+- 換場景時沿用三張最終參考圖，更新 `--scene`。機位也要改時，重新建立姿態卡。
 
 ## 7. 交付
 
-交付已完成的資產、job JSON、原始或幾何參數、最終圖、模型名稱（實際使用時）與檢查結果。標註仍需審查的圖、缺失資料及未執行的模型階段。不要把 `prepared_not_generated` 的 job 當作圖片成果。
+交付已完成的資產、job JSON、原始或幾何參數、最終圖和執行紀錄。模型名稱以工具揭露的資訊為準。標註待審查的圖、缺失資料及未執行的階段。`prepared_not_generated` 表示 job 已備妥、尚未生圖。
+
+執行紀錄範例（路徑相對於 `project/`）
+
+| 項目 | 紀錄 |
+|---|---|
+| 工具 | Codex `image_gen__imagegen` |
+| 實際傳入順序 | 1. `assets/fused/mia-fused-v1/image.png` → 2. `assets/clothing/mia-clothing-v1/image.png` → 3. `assets/face/mia-face-v1/image.png` |
+| 輸出 | `outputs/final.png` |
+| 視覺判定 | 通過。右手握杯，兩隻鞋都入鏡，視線略朝相機。 |
 
 更多 CLI 指令見 `README.md`，Prompt 模板位於 `references/prompts.json`。
