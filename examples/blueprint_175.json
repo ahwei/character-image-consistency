@@ -1,0 +1,84 @@
+{
+  "type": "schematic_orthographic_blueprint",
+  "scale_px_per_cm": 6.15,
+  "canvas_px": [
+    1254,
+    1254
+  ],
+  "floor_y_px": 1192,
+  "head_to_body_ratio": 7.5107,
+  "height_px": 1076.25,
+  "landmarks_y_px": {
+    "top": 115.75,
+    "chin": 259.0450000000001,
+    "neck": 299.1676,
+    "shoulder": 327.8266,
+    "chest": 411.71875,
+    "waist": 513.9625,
+    "hip": 634.5024999999999,
+    "crotch": 670.01875,
+    "knee": 896.03125,
+    "ankle": 1145.875,
+    "floor": 1192
+  },
+  "silhouette_boxes_px": {
+    "front": [
+      51,
+      113,
+      367,
+      1195
+    ],
+    "side": [
+      537,
+      113,
+      757,
+      1195
+    ],
+    "back": [
+      887,
+      113,
+      1203,
+      1195
+    ]
+  },
+  "view_order": [
+    "front",
+    "right-facing side",
+    "back"
+  ],
+  "spec": {
+    "height_cm": 175.0,
+    "head_h_cm": 23.3,
+    "head_w_cm": 15.1,
+    "head_d_cm": 18.5,
+    "neck_w": 9.4,
+    "neck_d": 10.0,
+    "shoulder_w": 39.0,
+    "shoulder_d": 17.5,
+    "chest_w": 29.5,
+    "chest_d": 22.0,
+    "waist_w": 22.0,
+    "waist_d": 18.5,
+    "hip_w": 33.0,
+    "hip_d": 23.5,
+    "upper_arm_w": 9.4,
+    "forearm_w": 7.2,
+    "wrist_w": 5.2,
+    "hand_w": 7.2,
+    "thigh_w": 15.6,
+    "thigh_d": 19.0,
+    "knee_w": 10.2,
+    "knee_d": 12.0,
+    "calf_w": 10.6,
+    "calf_d": 13.0,
+    "ankle_w": 6.6,
+    "ankle_d": 8.0,
+    "foot_length": 25.0,
+    "foot_w": 9.0,
+    "waist_pct": 0.63,
+    "hip_pct": 0.518,
+    "crotch_pct": 0.485,
+    "knee_pct": 0.275
+  },
+  "sha256": "9b8d0e477461c8cdf3bf49e14dc340ccdc746b926d98b096f460093d454ab054"
+}

@@ -1,0 +1,19 @@
+{
+  "height_cm": 175.0,
+  "head_h_cm": 23.3,
+  "head_w_cm": 15.1,
+  "head_d_cm": 18.5,
+  "shoulder_w": 39.0,
+  "shoulder_d": 17.5,
+  "chest_w": 29.5,
+  "chest_d": 22.0,
+  "waist_w": 22.0,
+  "waist_d": 18.5,
+  "hip_w": 33.0,
+  "hip_d": 23.5,
+  "thigh_w": 15.6,
+  "thigh_d": 19.0,
+  "crotch_pct": 0.485,
+  "knee_pct": 0.275,
+  "foot_length": 25.0
+}
