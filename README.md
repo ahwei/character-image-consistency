@@ -97,14 +97,14 @@ python3 -m unittest discover -s tests -v
 
 ## Codex test run
 
-This contact sheet shows the current workflow from start to finish. Codex rendered two outfits from the same face card and fused card, and `--props` carried the coffee cup through the pose and fused cards as a grey stand-in. Both final images keep the cup in her right hand, and the scene text never mentions it. Foot placement still shifts a little after the outfit swap. The first run, made before these fixes and including its failed attempt, is in [docs/test-run.md](docs/test-run.md).
+In this second full run, Codex rendered 15 new images of a fictional adult man, including one retry, using a local 175 cm blueprint. The three selected finals cover two outfits and a hairstyle change. The face cards removed the beanie and headphones, and every final keeps the closed umbrella in his left hand with its tip on the ground. The outfit swap first put his right hand in his jeans pocket; a prompt clarification restored the bomber pocket and was reused for the hairstyle version. Head angles, foot placement and scar visibility still drift, and the rainy street lacks a clear crosswalk. The first run, including its failed attempt, and the second run's stage verdicts are in [docs/test-run.md](docs/test-run.md).
 
-![Contact sheet of the current workflow: sources, blueprint, face, clothing, body, pose and fused cards, and both outfits holding the cup](docs/images/pipeline-contact-sheet.jpg)
+![Second full run: four new sources, a 175 cm blueprint, asset cards, two outfits with a grounded umbrella, and a hairstyle change](docs/images/pipeline-contact-sheet.jpg)
 
 ## Limitations and credit
 
 - This is a model-agnostic workflow prototype. A remote API adapter, Blender scripts, automated body landmark scoring and a full UI are possible extensions for specific platforms.
-- Codex's built-in image tool completed one end-to-end test. Check identity, body shape, pose and clothing in every output.
+- Codex's built-in image tool completed two full runs. Check identity, body shape, pose and clothing in every output.
 - The workflow is distilled from 弎水's article, including the four separate face, outfit, body and pose cards and the fixed-scale body blueprint. The code, prompts and tests were written from scratch. The project has yet to reproduce the article's test results independently. [給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
 
 ## Licence
@@ -113,6 +113,6 @@ This contact sheet shows the current workflow from start to finish. Codex render
 
 ## Example: an illustrated character as a photoreal model
 
-Getting from an original illustrated character to the final image took four generated images. The first face card stayed illustrated. One added sentence made it photoreal, and a second gave her a new hairstyle. The face stage now covers those two requests with `--style photoreal` and `--hair`. Her outfit became a clothing card, and the fused card from the test run above was reused as is, so the walking pose and the coffee cup carried over.
+Getting from an original illustrated character to the final image took four generated images. The first face card stayed illustrated. One added sentence made it photoreal, and a second gave her a new hairstyle. The face stage now covers those two requests with `--style photoreal` and `--hair`. Her outfit became a clothing card, and the fused card from the first run was reused as is, so the walking pose and the coffee cup carried over.
 
 ![Face card, clothing card, the reused fused card and the final image in an airport concourse](docs/images/office-showcase.jpg)

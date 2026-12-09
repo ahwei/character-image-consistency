@@ -1,6 +1,7 @@
 Codex generated 13 images in the first end-to-end run. Twelve passed visual review.<br>
 The first final image lost the coffee cup, and a retry restored it. The head angle and front foot position shifted after the outfit swap.<br>
 After the fix, a four-image check kept the cup in both outfits without any cup wording in the scene.
+<br>In the second full run, 15 new renders tested a fictional man, two outfits and a hairstyle change. Umbrella contact survived, but the bomber pocket needed a prompt clarification; head angles, foot placement and scar visibility drifted, and the rainy street lacked a clear crosswalk.
 
 # Codex 生圖實跑紀錄
 
@@ -39,3 +40,32 @@ After the fix, a four-image check kept the cup in both outfits without any cup w
 - 姿態卡和融合卡保留了灰色替代杯，兩套成圖都把它畫成真的外帶杯，位置在右手、下胸前，手指貼住杯身。
 - 兩套成圖的頭部和視線跟融合卡一樣朝畫面左側，不再轉向鏡頭，角度仍有小幅偏移。
 - 換衣版的前腳略往畫面內收，後腳接地點偏低。腳的落點還不夠穩定。
+
+## 第二輪：目前版本完整實跑
+
+2026-12-09 以 `dff0744` 的 Skill、CLI 與提示詞開始第二輪，來源與資產全部重建。角色是約三十歲、中等膚色且偏暖色調、黑色短捲髮、粗直眉、本人左眉有小疤痕且帶鬍渣的虛構成年男性。身高設定採 `examples/body_175.json`，其餘尺寸沿用範例與 CLI 的示意預設。這些參數無法證明成圖人物的實際身高。
+
+內建工具 `image_gen__imagegen` 共生成 15 張圖，包含換衣版的一次重試；另有一張本機幾何底稿。每張原圖均以完整尺寸檢視。工具未揭露底層模型名稱。所有資產均以 `m-` 開頭的 ID 歸檔，11 張有 job 的輸出通過畫幅與參考圖檢查。歸檔成功只代表結構驗證通過，視覺判定如下。
+
+![第二輪來源、底稿、資產卡與三張採用成圖；換衣版顯示重試結果](images/pipeline-contact-sheet.jpg)
+
+| 階段 | 生圖張數 | 判定 |
+|---|---:|---|
+| 四張來源圖 | 4 | 通過。男性在月台戴毛帽、頸掛耳機；兩套平拍單品完整；紅短髮女性穿黃雨衣示範持傘姿勢 |
+| 175 cm 底稿 | 0 | 幾何檢查通過，本機繪製；不代表真人身高 |
+| 預設臉卡 | 1 | 通過。毛帽、耳機移除，左眉疤痕與可見五官保留；帽子遮住的頭頂髮型是重建 |
+| 服裝卡 1 | 1 | 可見單品通過；風衣背面擋片、開衩與腰帶配置是推測 |
+| 身材卡 | 1 | 三視圖等高、體型纖瘦；腰臀曲線與側面厚度僅近似底稿 |
+| 姿態卡 | 1 | 左手握灰傘、傘尖接地；右手改插短褲口袋，頭部比來源更朝畫面左側 |
+| 融合卡 | 1 | 保留傘與插袋動作；身材套用幅度不易憑目視確認，未宣稱精確符合底稿 |
+| 成圖 1：風衣 | 1 | 身分、穿搭、手錶與雙手接觸通過；雨天黃昏和反光符合，斑馬線不清楚，場景部分通過 |
+| 服裝卡 2 | 1 | 五件單品齊全，背面細節與帆布袋肩背方式是推測 |
+| 成圖 2：換衣 | 2 | 首張右手插牛仔褲口袋，未通過；一次重試補寫外套口袋位置後恢復，疤痕較淡，頭角與腳位仍偏移 |
+| 新髮型臉卡 | 1 | 通過。從同一張月台來源生成，改為兩側短削、頂髮向後梳，髮色與左眉疤痕保留 |
+| 成圖 3：換髮 | 1 | 新髮型、第二套穿搭與持傘接觸通過；沿用換衣重試的口袋補充限制，頭部與軀幹更朝正面 |
+
+三張採用成圖可辨識為同一名男性，眉形、鼻形、嘴形與鬍渣大致延續，左眉疤痕在全身圖中較淡。三張的左手都握住收起的黑色長柄傘，傘尖接地；第一套傘柄變成棕色，後兩張為黑色。風衣版右手在風衣口袋；換衣首張掉到牛仔褲口袋，重試版與換髮版才在飛行外套口袋。換衣時沒有把第一套手錶帶進第二套。
+
+這輪驗證了重新建卡、換衣與 `--hair` 的完整流程，也暴露口袋接觸的限制。姿態與融合模板要求移除外套、改穿背心短褲，灰模因此用短褲口袋表示右手遮擋；最終模板即使收到相同 `--props`，仍曾把手放進褲袋。換衣重試另外補上「手腕位於外套下擺上方、由外套斜插口袋遮住」的限制，換髮版沿用這段文字，所以兩張的成功不能算成預設模板直接通過。建議未來在灰模保留來源口袋位置的中性遮擋面，並逐張檢查手腕與外套口袋的接觸；本輪沒有修改 Skill、模板或程式。
+
+本機逐圖參考順序、判定理由與修正提案保存在 `project/run2/RESULT.md`，提示詞及實際傳入路徑另存於同目錄的 `render-log.json`。這個工作區依 repo 設定受 Git 忽略，README 使用的總覽則存於 `docs/images/pipeline-contact-sheet.jpg`。
