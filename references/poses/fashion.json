@@ -1,0 +1,207 @@
+{
+  "runway-walk": {
+    "label": "走秀台步",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 2},
+    "joints": {
+      "head": {"pitch": 3},
+      "left_arm": {"raise": 10, "dir": 180, "elbow": 10},
+      "right_arm": {"raise": 12, "dir": 20, "elbow": 15},
+      "left_leg": {"raise": 20, "dir": -30, "knee": 6, "ankle": -8},
+      "right_leg": {"raise": 14, "dir": 173, "knee": 25, "ankle": -15.3}
+    },
+    "description": "正面走秀台步，左腳在前並向身體中線交叉踩出，右腳在後腳跟抬起，雙臂自然小幅擺動，下巴微收、直視鏡頭。"
+  },
+  "look-back": {
+    "label": "回眸",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 148, "pitch": 2},
+    "joints": {
+      "spine": {"twist": -40},
+      "head": {"yaw": -88},
+      "left_arm": {"raise": 6, "dir": 90, "elbow": 10},
+      "right_arm": {"raise": 8, "dir": 90, "elbow": 15},
+      "right_leg": {"raise": 12, "dir": 175, "knee": 25, "ankle": -10.7},
+      "left_leg": {"raise": 15, "knee": 5, "ankle": -8}
+    },
+    "description": "背對鏡頭向前走時回頭，上身向右後方轉，臉轉過右肩看向鏡頭，雙臂自然垂放，右腳在後、腳跟微抬。"
+  },
+  "lean-wall": {
+    "label": "靠牆站",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": -24, "pitch": 4},
+    "joints": {
+      "head": {"yaw": 17, "roll": -4},
+      "left_arm": {"raise": 11, "dir": 105, "elbow": 15, "wrist": -4},
+      "right_arm": {"raise": 11, "dir": 105, "elbow": 15, "wrist": -4},
+      "right_leg": {"raise": 51.8, "knee": 127.3, "ankle": 14.5}
+    },
+    "support": "wall",
+    "description": "背靠牆站立，右膝彎起、右腳掌踩在牆上，左腳站直支撐，雙臂自然垂放身側，頭微側看向鏡頭。"
+  },
+  "hands-in-pockets": {
+    "label": "雙手插口袋",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 17, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -8},
+      "left_arm": {"raise": 27.4, "dir": 137.5, "twist": -26.2, "elbow": 82.6, "wrist": -8},
+      "right_arm": {"raise": 27.4, "dir": 137.5, "twist": -26.2, "elbow": 82.6, "wrist": -8},
+      "right_leg": {"raise": 10, "dir": 25, "knee": 15}
+    },
+    "description": "三分之四側身站立，雙手插在褲子或外套口袋，重心在左腳，右腳放鬆微彎向前，肩膀放鬆，視線看向鏡頭。"
+  },
+  "hair-touch": {
+    "label": "撥頭髮",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": -24, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -5, "roll": 7},
+      "left_arm": {"raise": 8, "dir": 92, "elbow": 7},
+      "right_arm": {"raise": 125.4, "dir": 19.1, "twist": 15.9, "elbow": 149.1, "wrist": -75},
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 64, "ankle": 2.2}
+    },
+    "description": "左前三分之四視角，右手沿右側髮際往上撥，右肘朝外，左手自然垂放。左腳在身下踩地、右腳略往側前方踩地，頭稍往右手傾。"
+  },
+  "hat-brim": {
+    "label": "手扶帽簷",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 36, "pitch": 4},
+    "joints": {
+      "head": {"yaw": -16, "pitch": 9},
+      "left_arm": {"raise": 10, "dir": 107, "elbow": 12},
+      "right_arm": {"raise": 119.5, "dir": 48.9, "twist": 9.8, "elbow": 97.6, "wrist": 41.8},
+      "left_leg": {"raise": 5, "dir": 145, "ankle": -4.1},
+      "right_leg": {"raise": 5, "dir": 35, "ankle": 4.1}
+    },
+    "description": "右前三分之四視角，右手抬至額頭前上方做扶帽簷的手勢，下巴略收，左臂垂放；右腳略在前、左腳稍靠後，兩腳踩地。"
+  },
+  "over-shoulder": {
+    "label": "側身轉頭",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 148, "pitch": 4},
+    "joints": {
+      "spine": {"twist": -60},
+      "head": {"yaw": -88, "pitch": -4},
+      "left_arm": {"raise": 9, "dir": 105, "elbow": 8},
+      "right_arm": {"raise": 11, "dir": 95, "elbow": 19},
+      "left_leg": {"raise": 7, "dir": 157, "ankle": -6.5},
+      "right_leg": {"raise": 7, "dir": 23, "ankle": 6.5}
+    },
+    "description": "右後三分之四視角，右腳略在前、左腳略在後，雙腳掌踩地，左右手臂垂在身側。骨盆朝前，胸口向右扭轉，頭再往右轉，越過右肩直視鏡頭。"
+  },
+  "hands-on-hips": {
+    "label": "雙手叉腰",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 2},
+    "joints": {
+      "spine": {"flex": -4},
+      "head": {"pitch": 4},
+      "left_arm": {"raise": 57.5, "dir": 129.3, "twist": -47.8, "elbow": 139.5, "wrist": -44.7},
+      "right_arm": {"raise": 57.5, "dir": 129.3, "twist": -47.8, "elbow": 139.5, "wrist": -44.7},
+      "left_leg": {"raise": 11, "dir": 90},
+      "right_leg": {"raise": 11, "dir": 90}
+    },
+    "description": "正面視角，雙腳比肩略寬並踩地，左右手各叉在同側腰間、雙肘往外撐開，胸口挺起，視線看向鏡頭。"
+  },
+  "crossed-ankles": {
+    "label": "交叉腳站姿",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 19, "pitch": 3},
+    "body": {"roll": -4},
+    "joints": {
+      "spine": {"side": -4},
+      "head": {"yaw": -16, "roll": -5},
+      "left_arm": {"raise": 11, "dir": 75, "elbow": 14},
+      "right_arm": {"raise": 7, "dir": 95, "elbow": 9},
+      "left_leg": {"raise": 23, "dir": -37, "knee": 7, "ankle": 31},
+      "right_leg": {"raise": 4, "dir": -85, "ankle": -0.35}
+    },
+    "description": "右前方視角，右腳掌踩地承重，左腿斜伸到右腳前方、左腳尖點地，兩腳踝在視線中交叉；左右手鬆鬆垂在身側。"
+  },
+  "collar-pull": {
+    "label": "雙手拉衣領",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 18, "pitch": 4},
+    "joints": {
+      "spine": {"twist": -5},
+      "head": {"yaw": -10},
+      "left_arm": {"raise": 45.9, "dir": 51.9, "twist": -59.9, "elbow": 129.5, "wrist": 72.5},
+      "right_arm": {"raise": 42.4, "dir": 57.1, "twist": -58.2, "elbow": 126.6, "wrist": 74.6},
+      "left_leg": {"raise": 4, "dir": 145, "ankle": -3.3},
+      "right_leg": {"raise": 4, "dir": 35, "ankle": 3.3}
+    },
+    "description": "右前方視角，雙手握拳放在胸前、各自在同側鎖骨下方，往外拉，像握住衣領或翻領向兩側扯開。兩肘朝外下方，右腳稍向前、左腳稍向後，兩腳踩地，臉看向鏡頭。"
+  },
+  "step-forward-freeze": {
+    "label": "跨步定格",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 50, "pitch": 2},
+    "joints": {
+      "spine": {"side": 6, "twist": -8},
+      "head": {"yaw": -26, "pitch": -6},
+      "left_arm": {"raise": 11, "dir": 144, "elbow": 7},
+      "right_arm": {"raise": 12, "dir": 79, "elbow": 10},
+      "left_leg": {"raise": 31, "dir": 173, "knee": 7, "ankle": -25},
+      "right_leg": {"raise": 31, "dir": 12, "knee": 1, "ankle": 13}
+    },
+    "description": "右前三分之四視角，右腿打直向前、右腳跟停在地面，左腿在後、左腳尖踩地。雙臂鬆垂，右手略往外、左手略靠後，下巴微抬。"
+  },
+  "lean-forward-camera": {
+    "label": "前傾看鏡頭",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 21, "pitch": 5},
+    "body": {"pitch": 14},
+    "joints": {
+      "spine": {"flex": 15, "side": -5},
+      "head": {"yaw": -12, "pitch": -25},
+      "left_arm": {"raise": 16.0, "dir": -34.2, "twist": 40.5, "elbow": 26.7, "wrist": 10.4},
+      "right_arm": {"raise": 21.8, "dir": -11.9, "twist": -178.5, "wrist": -19.4},
+      "left_leg": {"raise": 27, "dir": 30, "knee": 25, "ankle": -13.7},
+      "right_leg": {"raise": 27, "dir": 30, "knee": 25, "ankle": -13.7}
+    },
+    "description": "右前接近正面視角，雙腳分開平踩地、膝蓋微彎，上身朝鏡頭前傾，左手放在左大腿前側、右手放在右大腿前側，抬眼看向鏡頭。"
+  },
+  "arms-up-hair": {
+    "label": "雙手整理頭髮",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": -25, "pitch": 5},
+    "joints": {
+      "head": {"yaw": 19, "pitch": 3},
+      "left_arm": {"raise": 115.8, "dir": 91.1, "twist": 107.2, "elbow": 139.7, "wrist": -7.9},
+      "right_arm": {"raise": 119.2, "dir": 95.7, "twist": 115.2, "elbow": 133.5, "wrist": -4.3},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90}
+    },
+    "description": "左前三分之四視角，雙腳分開踩地，左右手抬到後腦兩側整理頭髮，雙肘向外打開，臉稍轉向鏡頭。"
+  },
+  "profile-chin-up": {
+    "label": "側臉抬下巴",
+    "category": "fashion",
+    "aspect": "2:3",
+    "camera": {"yaw": 78, "pitch": 2},
+    "joints": {
+      "spine": {"flex": -5, "twist": -7},
+      "head": {"yaw": -20, "pitch": -15},
+      "left_arm": {"raise": 8, "dir": 116, "elbow": 9},
+      "right_arm": {"raise": 30.6, "dir": 80.2, "twist": -12.3, "elbow": 146.7, "wrist": 44.7},
+      "left_leg": {"raise": 5, "dir": 150, "ankle": -4.3},
+      "right_leg": {"raise": 5, "dir": 30, "ankle": 4.3}
+    },
+    "description": "右前近側面視角，右手指尖輕搭在右鎖骨，左臂自然下垂，右腳稍在前、左腳稍在後，雙腳踩地，下巴抬高並略朝鏡頭。"
+  }
+}

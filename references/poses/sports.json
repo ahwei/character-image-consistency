@@ -1,0 +1,284 @@
+{
+  "run": {
+    "label": "跑步",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 80, "pitch": 3},
+    "body": {"pitch": 8},
+    "joints": {
+      "spine": {"flex": 4},
+      "head": {"pitch": -8},
+      "left_arm": {"raise": 50, "elbow": 95},
+      "right_arm": {"raise": 35, "dir": 180, "elbow": 75},
+      "left_leg": {"raise": 25, "dir": 180, "knee": 95, "ankle": 30},
+      "right_leg": {"raise": 55, "knee": 60, "ankle": -5}
+    },
+    "description": "側面跑步，右腳在前、膝蓋微彎、腳掌著地，左腳在後屈膝向上收起，左臂向前彎肘約 90 度，右臂向後擺，上身微微前傾。"
+  },
+  "jump-star": {
+    "label": "開合跳騰空",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 7},
+    "body": {"airborne_cm": 30},
+    "joints": {
+      "head": {"pitch": -8},
+      "left_arm": {"raise": 145, "dir": 90, "elbow": 5},
+      "right_arm": {"raise": 145, "dir": 90, "elbow": 5},
+      "left_leg": {"raise": 28, "dir": 90, "knee": 5, "ankle": 45},
+      "right_leg": {"raise": 28, "dir": 90, "knee": 5, "ankle": 45}
+    },
+    "description": "正面騰空開合跳，雙腳離地約 30 公分並向兩側張開、腳尖下壓，雙臂向斜上方伸展成 X 字形，地面留有影子。"
+  },
+  "lunge": {
+    "label": "弓箭步",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 67, "pitch": 3},
+    "joints": {
+      "left_arm": {"raise": 55.8, "dir": 100.4, "twist": -65.1, "elbow": 138.3, "wrist": -73.4},
+      "right_arm": {"raise": 55.8, "dir": 100.4, "twist": -65.1, "elbow": 138.3, "wrist": -73.4},
+      "left_leg": {"raise": 85, "knee": 85},
+      "right_leg": {"raise": 29, "dir": 180, "knee": 73.8, "ankle": -30.6}
+    },
+    "description": "側面弓箭步，左腳在前、大腿接近水平、膝蓋在腳踝正上方，右腳在後、膝蓋接近地面、腳尖撐地，雙手叉腰，上身挺直。"
+  },
+  "push-up": {
+    "label": "伏地挺身",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 70, "pitch": 8},
+    "body": {"pitch": 72.0},
+    "joints": {
+      "head": {"pitch": -26},
+      "left_arm": {"raise": 80, "wrist": 80},
+      "right_arm": {"raise": 80, "wrist": 80},
+      "left_leg": {"ankle": -10},
+      "right_leg": {"ankle": -10}
+    },
+    "description": "側面伏地挺身的撐起位置，雙手掌在肩膀正下方撐地、手臂伸直，身體從頭到腳跟成一直線，腳尖撐地，視線看向前下方。"
+  },
+  "yoga-tree": {
+    "label": "瑜伽樹式",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 5, "pitch": 3},
+    "joints": {
+      "left_arm": {"raise": 162.8, "dir": 34.5, "twist": -9.3, "elbow": 57.7, "wrist": -40},
+      "right_arm": {"raise": 162.8, "dir": 34.5, "twist": -9.3, "elbow": 57.7, "wrist": -40},
+      "right_leg": {"raise": 75.3, "dir": 75.7, "twist": 83.1, "knee": 163.7, "ankle": -0.3},
+      "head": {"yaw": -5},
+      "left_leg": {"raise": 8, "dir": -90}
+    },
+    "description": "正面瑜伽樹式，左腳單腳站立，右膝向右側打開、右腳掌貼在左大腿內側，雙手在頭頂上方合掌。"
+  },
+  "sprint-start": {
+    "label": "起跑預備",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 63, "pitch": 12},
+    "body": {"pitch": 83},
+    "joints": {
+      "spine": {"flex": 2},
+      "head": {"pitch": -58, "yaw": -18},
+      "left_arm": {"raise": 85.24, "dir": 0.87, "twist": -2.07, "elbow": 6.4, "wrist": 80},
+      "right_arm": {"raise": 85.24, "dir": 0.87, "twist": -2.07, "elbow": 6.4, "wrist": 80},
+      "left_leg": {"raise": 146.77, "dir": 6.74, "twist": 11.11, "knee": 100.62, "ankle": -36.64},
+      "right_leg": {"raise": 70.21, "dir": 3.61, "twist": 0.25, "knee": 84.04, "ankle": -12}
+    },
+    "description": "右前側視角，雙掌在肩膀下方撐地，左腳掌在前踩地，右腳在後以腳尖蹬地、膝蓋離地，臀部抬高，視線朝跑道前下方。"
+  },
+  "jump-tuck": {
+    "label": "抱膝跳",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 42, "pitch": 7},
+    "body": {"pitch": -13, "airborne_cm": 55},
+    "joints": {
+      "spine": {"flex": 31},
+      "head": {"pitch": -16, "yaw": -16},
+      "left_leg": {"raise": 150, "dir": 9, "twist": 9, "knee": 137, "ankle": 30},
+      "right_leg": {"raise": 145, "dir": 11, "twist": 10, "knee": 130, "ankle": 27},
+      "left_arm": {"raise": 129.45, "dir": 64.16, "twist": -78.74, "elbow": 141.35, "wrist": 30.94},
+      "right_arm": {"raise": 128.97, "dir": 62.97, "twist": -78.18, "elbow": 132.72, "wrist": 38.63}
+    },
+    "description": "右前側視角，雙腳騰空，左右膝蓋一起收向胸口，小腿折向臀部，雙臂向下環抱小腿，視線朝前。"
+  },
+  "high-kick": {
+    "label": "高踢腿",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 57, "pitch": 5},
+    "body": {"pitch": -13, "roll": -5},
+    "joints": {
+      "spine": {"flex": 4},
+      "head": {"pitch": -1, "yaw": -15},
+      "left_leg": {"raise": 13, "dir": -20, "knee": 3, "ankle": 22.45},
+      "right_leg": {"raise": 124, "dir": 6, "twist": 7, "knee": 4, "ankle": 12},
+      "left_arm": {"raise": 28.07, "dir": 55.52, "twist": -55.25, "elbow": 151.74, "wrist": 28.54},
+      "right_arm": {"raise": 35.66, "dir": 87.56, "twist": -32.64, "elbow": 137.44, "wrist": 57.12}
+    },
+    "description": "右前側視角，左腳踩地支撐，右腿伸直踢向前上方，右腳尖抬高，雙手屈肘護在下巴兩側。"
+  },
+  "boxing-guard": {
+    "label": "拳擊預備",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 29, "pitch": 8},
+    "body": {"pitch": 9},
+    "joints": {
+      "spine": {"twist": -19, "flex": 5},
+      "head": {"yaw": 12, "pitch": 4},
+      "left_leg": {"raise": 41.94, "dir": 7.27, "twist": -1.26, "knee": 25.63, "ankle": 6.95},
+      "right_leg": {"raise": 24.72, "dir": 20.76, "twist": -0.4, "knee": 69.27, "ankle": -13},
+      "left_arm": {"raise": 40.57, "dir": 50.24, "twist": -21.92, "elbow": 160, "wrist": 9.67},
+      "right_arm": {"raise": 45.87, "dir": 22.82, "twist": -50.56, "elbow": 142.09, "wrist": 36.27}
+    },
+    "description": "右前側視角，左腳掌在前踩地、右腳在後以前腳掌撐地，雙膝微彎，左右拳抬到下巴兩側，手肘收在肋骨前。"
+  },
+  "boxing-punch": {
+    "label": "出拳",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 55, "pitch": 5},
+    "body": {"yaw": 15, "pitch": 12},
+    "joints": {
+      "spine": {"twist": 31, "flex": 3},
+      "head": {"yaw": -30, "pitch": -5},
+      "left_leg": {"raise": 45.69, "dir": -1.44, "twist": -17.66, "knee": 20.8, "ankle": 11.9},
+      "right_leg": {"raise": 23.06, "dir": 36.49, "twist": 15.44, "knee": 69.2, "ankle": -10},
+      "left_arm": {"raise": 28.59, "dir": -35.58, "twist": -72.39, "elbow": 130.57, "wrist": 27.29},
+      "right_arm": {"raise": 100.39, "dir": 39.47, "twist": 42.75, "elbow": 14.32, "wrist": -8.03}
+    },
+    "description": "右前側視角，右拳向前打出直拳，左拳收在下巴前防守，左腳在前踩地，右腳以前腳掌蹬地，臀部與肩膀跟著轉向左前方。"
+  },
+  "stretch-hamstring": {
+    "label": "坐姿前彎拉筋",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 61, "pitch": 16},
+    "body": {"pitch": -30},
+    "joints": {
+      "spine": {"flex": 103},
+      "head": {"pitch": -40, "yaw": -12},
+      "left_leg": {"raise": 58, "dir": -1, "ankle": 2},
+      "right_leg": {"raise": 58, "dir": -1, "ankle": 2},
+      "left_arm": {"raise": 137.72, "dir": 42.32, "twist": -16.76, "elbow": 83.65, "wrist": -57.89},
+      "right_arm": {"raise": 137.72, "dir": 42.32, "twist": -16.76, "elbow": 83.65, "wrist": -57.89}
+    },
+    "support": "mat",
+    "description": "右前側視角，臀部坐在瑜伽墊上，雙腿向前伸直，雙腳跟貼墊、腳尖朝上。上身向前折，左右手伸向各自的腳尖。"
+  },
+  "stretch-quad": {
+    "label": "站姿拉大腿",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 73, "pitch": 6},
+    "body": {"pitch": 4, "roll": -5},
+    "joints": {
+      "spine": {"flex": 3},
+      "head": {"yaw": -28},
+      "left_arm": {"raise": 79, "dir": 25, "twist": 15, "elbow": 9},
+      "left_leg": {"raise": 6, "dir": -39, "twist": 2, "knee": 4, "ankle": -5},
+      "right_leg": {"raise": 13, "dir": 164, "twist": -9, "knee": 144, "ankle": 12},
+      "right_arm": {"raise": 23.9, "dir": 94.83, "twist": -147.17, "elbow": 73.39, "wrist": -15.17}
+    },
+    "description": "右側略偏正面，左腳掌踩地，右膝朝下彎曲、右腳跟往臀部收，右手從背後握住右腳背，左臂向前伸展保持平衡。"
+  },
+  "yoga-warrior2": {
+    "label": "瑜伽戰士二式",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": -28, "pitch": 10},
+    "joints": {
+      "head": {"yaw": 76},
+      "left_arm": {"raise": 90, "dir": 90},
+      "right_arm": {"raise": 90, "dir": 90},
+      "left_leg": {"raise": 64.45, "dir": 85.44, "twist": 92.86, "knee": 53.95, "ankle": 10.31},
+      "right_leg": {"raise": 44.47, "dir": 92.88, "twist": 0.82, "knee": 0.6, "ankle": -2.62}
+    },
+    "support": "mat",
+    "description": "左前側視角，左腳向左跨出、左膝彎曲並朝左腳尖方向打開，右腿向右伸展，雙腳踩在瑜伽墊上，左右臂向兩側平舉，視線越過左手。"
+  },
+  "yoga-cobra": {
+    "label": "瑜伽眼鏡蛇式",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 56, "pitch": 12},
+    "body": {"pitch": 90},
+    "joints": {
+      "spine": {"flex": -60},
+      "head": {"pitch": -26, "yaw": -15},
+      "left_leg": {"raise": 6, "ankle": 70},
+      "right_leg": {"raise": 6, "ankle": 70},
+      "left_arm": {"raise": 9.99, "dir": 165.11, "twist": -1.82, "elbow": 90.08, "wrist": 39.6},
+      "right_arm": {"raise": 9.99, "dir": 165.11, "twist": -1.82, "elbow": 90.08, "wrist": 39.6}
+    },
+    "support": "mat",
+    "description": "右前側視角，骨盆、大腿前側與雙腳腳背貼著瑜伽墊，雙掌在胸口兩側往下推、手肘向後彎，胸口抬起，視線朝前。"
+  },
+  "plank-side": {
+    "label": "側棒式",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 20, "pitch": 17},
+    "body": {"roll": 71.96},
+    "joints": {
+      "head": {"roll": -14, "yaw": -20},
+      "left_leg": {"raise": 8, "dir": -90},
+      "right_leg": {"ankle": 3},
+      "right_arm": {"raise": 71.96, "dir": 90.0, "elbow": 87.26, "wrist": 2.74},
+      "left_arm": {"raise": 108.04, "dir": 90, "twist": 8}
+    },
+    "description": "右前側視角，右肘在右肩下方，右前臂與手朝前貼地，雙腿伸直、左腳疊在右腳上，右腳外側撐地，左臂向上伸直，骨盆離地。"
+  },
+  "sit-up": {
+    "label": "仰臥起坐",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 54, "pitch": 12},
+    "body": {"pitch": -69},
+    "joints": {
+      "spine": {"flex": 40},
+      "head": {"pitch": 11, "yaw": -18},
+      "left_leg": {"raise": 62.48, "dir": 3.77, "twist": -0.92, "knee": 96.72, "ankle": 34.62},
+      "left_arm": {"raise": 109.5, "dir": 152.05, "twist": 178.29, "elbow": 109.54, "wrist": 15.33},
+      "right_leg": {"raise": 62.48, "dir": 3.77, "twist": -0.92, "knee": 96.72, "ankle": 34.62},
+      "right_arm": {"raise": 109.5, "dir": 152.05, "twist": 178.29, "elbow": 109.54, "wrist": 15.33}
+    },
+    "support": "mat",
+    "description": "右前側視角，坐骨留在瑜伽墊上，雙膝彎起、雙腳掌踩墊，上身抬離墊面，左右手扶在後腦兩側、手肘向外。"
+  },
+  "jump-reach": {
+    "label": "起跳摸高",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 33, "pitch": -3},
+    "body": {"pitch": -5, "airborne_cm": 28, "roll": 3},
+    "joints": {
+      "spine": {"side": -7},
+      "head": {"pitch": -29, "yaw": -20},
+      "left_arm": {"raise": 22, "dir": 154, "twist": 10, "elbow": 13},
+      "right_arm": {"raise": 173, "dir": 49, "twist": 10, "elbow": 5},
+      "left_leg": {"raise": 43, "dir": 9, "twist": 9, "knee": 41, "ankle": 15},
+      "right_leg": {"raise": 16, "dir": 156, "twist": 2, "knee": 9, "ankle": 36}
+    },
+    "description": "略從下方看的右前側視角，右手向上伸直摸高，左臂往下擺，左膝向前收、右腿伸向下方，雙腳都離地，視線看向右手。"
+  },
+  "plank": {
+    "label": "平板支撐",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 72, "pitch": 12},
+    "body": {"pitch": 83.41},
+    "joints": {
+      "head": {"pitch": -27, "yaw": -14},
+      "left_leg": {"ankle": -3},
+      "right_leg": {"ankle": -3},
+      "left_arm": {"raise": 83.41, "elbow": 87.26, "wrist": 2.74},
+      "right_arm": {"raise": 83.41, "elbow": 87.26, "wrist": 2.74}
+    },
+    "support": "mat",
+    "description": "右側略偏正面，左右手肘在肩膀正下方，前臂和手都平放在瑜伽墊上，雙腳尖撐墊，頭、背、骨盆到腳跟大致成一直線。"
+  }
+}

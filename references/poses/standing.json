@@ -1,0 +1,176 @@
+{
+  "stand-front": {
+    "label": "正面自然站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 3},
+    "joints": {
+      "left_arm": {"raise": 8, "dir": 90, "elbow": 8},
+      "right_arm": {"raise": 8, "dir": 90, "elbow": 8},
+      "left_leg": {"raise": 3, "dir": 90},
+      "right_leg": {"raise": 3, "dir": 90}
+    },
+    "description": "正面自然站立，重心平均落在雙腳，雙腳與髖同寬，雙臂自然垂放身側、手肘微彎，視線看向鏡頭。"
+  },
+  "stand-hand-hip": {
+    "label": "單手叉腰站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 15, "pitch": 3},
+    "joints": {
+      "spine": {"side": 4},
+      "head": {"yaw": -14, "roll": 4},
+      "left_arm": {"raise": 6, "dir": 90, "elbow": 10},
+      "right_arm": {"raise": 54.4, "dir": 99.6, "twist": -65.2, "elbow": 141.2, "wrist": -80},
+      "right_leg": {"raise": 12, "dir": 30, "knee": 18}
+    },
+    "description": "三分之四側身站立，重心在左腳，右腳放鬆微彎，右手叉在右腰、手肘向外，左手自然垂放，頭微側看向鏡頭。"
+  },
+  "stand-arms-crossed": {
+    "label": "雙手抱胸站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 32, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -22},
+      "left_arm": {"raise": 39.4, "dir": 12.4, "twist": -79.3, "elbow": 76.5, "wrist": 38.0},
+      "right_arm": {"raise": 51.4, "dir": 17.8, "twist": -80.1, "elbow": 112.3, "wrist": 9.5},
+      "left_leg": {"raise": 6, "dir": 90},
+      "right_leg": {"raise": 6, "dir": 90}
+    },
+    "description": "右前三分之四視角，雙腳分開踩地，右前臂在上、右手搭在左上臂，左前臂在下、左手搭在右上臂，雙臂在胸前交疊，臉略轉向鏡頭。"
+  },
+  "stand-hands-behind": {
+    "label": "雙手背在身後",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 58, "pitch": 3},
+    "joints": {
+      "spine": {"flex": -6},
+      "head": {"yaw": -34},
+      "left_arm": {"raise": 22.1, "dir": 145.2, "twist": -125.0, "elbow": 73.6, "wrist": -16.6},
+      "right_arm": {"raise": 22.1, "dir": 145.2, "twist": -131.4, "elbow": 68.8, "wrist": -22.4},
+      "left_leg": {"raise": 4, "dir": 27, "ankle": 3.6},
+      "right_leg": {"raise": 4, "dir": 153, "ankle": -3.6}
+    },
+    "description": "從右側前方約六十度看，可見胸口與臉，臉略轉向鏡頭。雙肩向後打開，雙肘微彎，雙手在後腰下方交握，從右側髖部後方露出。左腳略在前、右腳略靠後，雙腳掌踩地。"
+  },
+  "stand-contrapposto": {
+    "label": "三七步站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 28, "pitch": 3},
+    "body": {"roll": 8},
+    "joints": {
+      "spine": {"side": -16, "twist": -5},
+      "head": {"yaw": -19, "roll": 6},
+      "left_arm": {"raise": 6, "dir": 85, "elbow": 8},
+      "right_arm": {"raise": 11, "dir": 108, "elbow": 12},
+      "left_leg": {"raise": 8, "dir": -90},
+      "right_leg": {"raise": 30, "dir": 16, "knee": 42, "ankle": -2}
+    },
+    "description": "右前三分之四視角，左腳掌踩地承重、左腿站直，右膝鬆鬆地往前彎、右腳尖輕點地。骨盆左高右低、肩線反向傾斜，雙臂自然垂下，臉看向鏡頭。"
+  },
+  "stand-side-profile": {
+    "label": "側面站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 90, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -25},
+      "left_arm": {"raise": 7, "dir": 157, "elbow": 8},
+      "right_arm": {"raise": 9, "dir": 35, "elbow": 14},
+      "left_leg": {"raise": 4, "dir": 162, "knee": 3, "ankle": -6.8},
+      "right_leg": {"raise": 6, "dir": 14, "knee": 5, "ankle": 0.8}
+    },
+    "description": "純右側面視角，右腳略往前、左腳略往後，兩腳掌踩地、膝蓋放鬆。右臂稍在身前、左臂垂在身側稍後方，頭微向右轉向鏡頭。"
+  },
+  "stand-back-view": {
+    "label": "背面站姿",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 180, "pitch": 2},
+    "joints": {
+      "head": {"yaw": 37, "roll": -4},
+      "left_arm": {"raise": 8, "dir": 77, "elbow": 7},
+      "right_arm": {"raise": 13, "dir": 98, "elbow": 22},
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90}
+    },
+    "description": "正後方視角，雙腳與髖同寬踩地，左手垂在身側、右肘略彎，頭稍向左肩回望。"
+  },
+  "stand-wave": {
+    "label": "揮手打招呼",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 13, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -12, "roll": -6},
+      "left_arm": {"raise": 8, "dir": 100, "elbow": 7},
+      "right_arm": {"raise": 83.4, "dir": 82.2, "twist": 65.0, "elbow": 131.8, "wrist": -45.2},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90}
+    },
+    "description": "右前方視角，雙腳分開踩地，右手在頭右側抬起揮手、掌面朝前，左臂垂在身側，臉朝鏡頭。"
+  },
+  "stand-point": {
+    "label": "手指遠方",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": -21, "pitch": 4},
+    "joints": {
+      "spine": {"twist": -9},
+      "head": {"yaw": -47, "pitch": -3},
+      "left_arm": {"raise": 10, "dir": 102, "elbow": 11},
+      "right_arm": {"raise": 92, "dir": 62, "twist": 20, "elbow": 3, "wrist": -3},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90}
+    },
+    "description": "左前方視角，雙腳分開踩地，右臂伸直指向右前方，頭跟著轉向右手指的方向，左手自然下垂。"
+  },
+  "stand-stretch-up": {
+    "label": "伸懶腰",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 37, "pitch": 1},
+    "joints": {
+      "spine": {"flex": -14},
+      "head": {"yaw": -28, "pitch": 5},
+      "left_arm": {"raise": 169, "dir": 44, "twist": 17, "elbow": 6, "wrist": 8},
+      "right_arm": {"raise": 170, "dir": 44, "twist": -17, "elbow": 5, "wrist": -5},
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90}
+    },
+    "description": "右前三分之四視角，雙腳與髖同寬踩地，左右手臂向頭頂伸長、雙手微分，胸口抬起、背微微後弓，臉稍抬並轉向鏡頭。"
+  },
+  "stand-hands-on-knees": {
+    "label": "彎腰雙手扶膝",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 55, "pitch": 5},
+    "body": {"pitch": 18},
+    "joints": {
+      "spine": {"flex": 38},
+      "head": {"yaw": -32, "pitch": -38},
+      "left_arm": {"raise": 32.2, "twist": 5.7, "elbow": 34.5, "wrist": -1.7},
+      "right_arm": {"raise": 32.2, "twist": 5.7, "elbow": 34.5, "wrist": -1.7},
+      "left_leg": {"raise": 47, "dir": 15, "knee": 48, "ankle": -21},
+      "right_leg": {"raise": 47, "dir": 15, "knee": 48, "ankle": -21}
+    },
+    "description": "右前偏側視角，雙腳分開平踩地、雙膝微彎，臀部往後、上身彎向前，左手扶左膝、右手扶右膝，頭稍抬起喘氣。"
+  },
+  "stand-thinking": {
+    "label": "托下巴思考",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 26, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -15, "pitch": 8, "roll": 6},
+      "left_arm": {"raise": 32.6, "dir": 41.8, "twist": -84.5, "elbow": 92.9, "wrist": 20.9},
+      "right_arm": {"raise": 32.2, "dir": -13.5, "twist": -53.1, "elbow": 147.4, "wrist": 7.3},
+      "left_leg": {"raise": 4, "dir": 45, "ankle": 2.8},
+      "right_leg": {"raise": 4, "dir": 135, "ankle": -2.8}
+    },
+    "description": "右前三分之四視角，左腳在前、右腳稍靠後，雙腳踩地。左前臂橫過腰前、左手托住右手肘，右手在下巴旁輕托，頭向右手微低。"
+  }
+}

@@ -1,0 +1,229 @@
+{
+  "sit-chair": {
+    "label": "坐在椅子上",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 35, "pitch": 5},
+    "joints": {
+      "spine": {"flex": 4},
+      "head": {"yaw": -15},
+      "left_arm": {"raise": 12, "dir": -12, "elbow": 45, "wrist": 30},
+      "right_arm": {"raise": 12, "dir": -12, "elbow": 45, "wrist": 30},
+      "left_leg": {"raise": 80, "dir": 6, "knee": 80},
+      "right_leg": {"raise": 80, "dir": 6, "knee": 80}
+    },
+    "support": "seat",
+    "description": "坐在無扶手方凳前半段，背部挺直，大腿略向前下傾，膝蓋約 90 度，雙腳平放地面，雙手輕放在大腿上，頭部略轉向鏡頭。"
+  },
+  "sit-cross-legged": {
+    "label": "盤腿坐地",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 20, "pitch": 20},
+    "body": {"pitch": -35},
+    "joints": {
+      "spine": {"flex": 41},
+      "left_arm": {"raise": 54.2, "dir": 67.2, "twist": -41, "elbow": 78.8, "wrist": -33.3},
+      "right_arm": {"raise": 53.6, "dir": 69.8, "twist": -40.9, "elbow": 76, "wrist": -28.6},
+      "left_leg": {"raise": 64, "dir": 43.7, "twist": 104.4, "knee": 106.3, "ankle": 33.7},
+      "right_leg": {"raise": 64.6, "dir": 47.3, "twist": 108.6, "knee": 121.8, "ankle": 17.2}
+    },
+    "description": "盤腿坐在地上，臀部貼地，兩邊膝蓋向外打開，小腿在身前交疊，背部挺直，雙手輕放在膝蓋上。"
+  },
+  "sit-hug-knees": {
+    "label": "坐地抱膝",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 57, "pitch": 8},
+    "body": {"pitch": -43},
+    "joints": {
+      "spine": {"flex": 61},
+      "head": {"pitch": 2, "yaw": -44},
+      "left_arm": {"raise": 78.7, "dir": 16.1, "twist": -77.5, "elbow": 62.9, "wrist": -12.2},
+      "right_arm": {"raise": 77, "dir": 16.1, "twist": -77.5, "elbow": 62.9, "wrist": -12.2},
+      "left_leg": {"raise": 99.3, "dir": 6, "twist": 6.7, "knee": 122.3, "ankle": 19.9},
+      "right_leg": {"raise": 99.3, "dir": 6, "twist": 6.7, "knee": 122.3, "ankle": 19.9}
+    },
+    "description": "坐在地上，雙膝彎起靠近胸口，雙腳腳掌平放地面，雙臂環抱小腿，上身微微前傾，頭稍微轉向鏡頭。"
+  },
+  "sit-legs-crossed": {
+    "label": "坐椅子翹腳",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 31, "pitch": 16},
+    "joints": {
+      "spine": {"flex": 7},
+      "head": {"yaw": -22},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"raise": 115.9, "dir": -10.3, "twist": 37.7, "knee": 73.5, "ankle": 30},
+      "right_arm": {"raise": 25.8, "dir": 49.7, "twist": -36.6, "elbow": 113.7, "wrist": -23.5},
+      "left_arm": {"raise": 22.4, "dir": 18.1, "twist": -42.4, "elbow": 116.6, "wrist": -45.1}
+    },
+    "support": "seat",
+    "description": "右前方略俯視，臀部坐在方凳上，左腳掌平貼地面，右腿跨在左膝上，右腳懸空，右手搭在右膝上、左手輕疊在右手上，臉轉向鏡頭。"
+  },
+  "sit-high-stool": {
+    "label": "坐高腳椅",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 56, "pitch": -2},
+    "body": {"pitch": 0, "roll": 0},
+    "joints": {
+      "spine": {"flex": 4},
+      "head": {"yaw": -47},
+      "left_arm": {"raise": 14.7, "dir": 127.6, "twist": -30.9, "elbow": 76.0, "wrist": -45.1},
+      "right_arm": {"raise": 15.2, "dir": 126.5, "twist": -19.3, "elbow": 20.0, "wrist": 52.8},
+      "left_leg": {"raise": 45.0, "dir": 9.0, "twist": 11.4, "knee": 36.1, "ankle": 60},
+      "right_leg": {"raise": 75.8, "dir": 27.6, "twist": 21.2, "knee": 81.8, "ankle": -4.7}
+    },
+    "support": "seat",
+    "description": "右前方稍低角度，臀部靠坐在高凳前緣。左大腿向前下斜，左腿伸向地面、腳尖點地。右膝彎起，右腳掌踩在高凳的腳踏或踏階上。左手放在左大腿上，右手扶著凳緣，臉轉向鏡頭。"
+  },
+  "sit-step": {
+    "label": "坐台階",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 39, "pitch": 12},
+    "body": {"pitch": -21},
+    "joints": {
+      "spine": {"flex": 39},
+      "head": {"yaw": -25, "pitch": -11},
+      "left_leg": {"raise": 94.4, "dir": 13.0, "twist": 8.6, "knee": 123.0, "ankle": -8.2},
+      "right_leg": {"raise": 94.4, "dir": 13.0, "twist": 8.6, "knee": 123.0, "ankle": -8.2},
+      "left_arm": {"raise": 56.7, "dir": 7.1, "twist": -4.8, "elbow": 71.8, "wrist": -30},
+      "right_arm": {"raise": 56.7, "dir": 7.1, "twist": -4.8, "elbow": 71.8, "wrist": -30}
+    },
+    "support": "seat",
+    "description": "右前方略俯視，臀部坐在低台階前緣，左右腳掌踩地，雙膝高過髖部並略向外打開，兩側前臂分別靠在同側膝上，雙手朝前放鬆。"
+  },
+  "sit-side-saddle": {
+    "label": "側坐地上",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": -29, "pitch": 24},
+    "body": {"pitch": -29, "roll": -14},
+    "joints": {
+      "spine": {"flex": 17, "side": 4},
+      "head": {"yaw": 22},
+      "left_leg": {"raise": 62.6, "dir": 16.3, "twist": 79.9, "knee": 97.7, "ankle": 63.0},
+      "right_leg": {"raise": 47.8, "dir": 36.2, "twist": -55.1, "knee": 110.6, "ankle": 32.2},
+      "left_arm": {"raise": 55.2, "dir": 165.8, "twist": 8.0, "elbow": 40.0, "wrist": 80},
+      "right_arm": {"raise": 44.4, "dir": 39.8, "twist": -103.2, "elbow": 62.1, "wrist": -77.6}
+    },
+    "description": "左前方俯視，臀部貼地，兩腿屈膝收向右側，右膝和右小腿、左腳外緣靠地，左手掌撐在左後方地面，右手輕放在右大腿，臉轉向鏡頭。"
+  },
+  "sit-lean-back": {
+    "label": "坐地雙手後撐",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": 59, "pitch": 13},
+    "body": {"pitch": -40},
+    "joints": {
+      "spine": {"flex": 11},
+      "head": {"yaw": -35, "pitch": 24},
+      "right_leg": {"raise": 50.5, "dir": 5, "twist": 2, "knee": 3, "ankle": 21},
+      "left_leg": {"raise": 109.6, "dir": 16.1, "twist": 14.7, "knee": 143.5, "ankle": 4.4},
+      "left_arm": {"raise": 78.0, "dir": 166.4, "twist": -11.6, "elbow": 47.3, "wrist": 80},
+      "right_arm": {"raise": 78.8, "dir": 166.1, "twist": -12.5, "elbow": 46.8, "wrist": 80}
+    },
+    "description": "右前方略俯視，臀部貼地，上身向後靠，左右手掌分別撐在臀部後方。右腿向前伸直、腳跟貼地，左膝彎起、左腳掌踩地，臉轉向鏡頭。"
+  },
+  "sit-chair-forward": {
+    "label": "坐椅子前傾",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": -44, "pitch": 9},
+    "body": {"pitch": 9},
+    "joints": {
+      "spine": {"flex": 40},
+      "head": {"yaw": 28, "pitch": -28},
+      "left_leg": {"raise": 96, "dir": 12, "twist": 5, "knee": 90},
+      "right_leg": {"raise": 96, "dir": 12, "twist": 5, "knee": 90},
+      "left_arm": {"raise": 63.2, "dir": -1.7, "twist": -22.4, "elbow": 95.9, "wrist": -51.4},
+      "right_arm": {"raise": 63.2, "dir": -1.7, "twist": -22.4, "elbow": 95.9, "wrist": -51.4}
+    },
+    "support": "seat",
+    "description": "左前方平視，臀部坐在方凳前緣，左右腳掌踩地，腰背前傾，左右手肘分別靠在同側膝蓋內上方，雙手在膝前自然合攏。"
+  },
+  "sit-chair-arms-crossed": {
+    "label": "坐椅子抱胸",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 27, "pitch": 8},
+    "joints": {
+      "spine": {"flex": 1, "twist": -5},
+      "head": {"yaw": -18},
+      "left_leg": {"raise": 86, "dir": 4, "twist": 3, "knee": 90, "ankle": -4},
+      "right_leg": {"raise": 85.6, "dir": 6, "knee": 67, "ankle": -16},
+      "left_arm": {"raise": 31.0, "dir": 12.8, "twist": -73.8, "elbow": 90.9, "wrist": 26.7},
+      "right_arm": {"raise": 37.5, "dir": 1.0, "twist": -81.1, "elbow": 96.8, "wrist": 19.6}
+    },
+    "support": "seat",
+    "description": "右前方平視，臀部坐在方凳上，上身挺直，左右前臂在胸前交疊，右手搭左上臂、左手收在右上臂旁，右腳跟在前著地，左腳掌在後踩地。"
+  },
+  "sit-floor-legs-straight": {
+    "label": "坐地伸直雙腿",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": 67, "pitch": 17},
+    "body": {"pitch": -40},
+    "joints": {
+      "spine": {"flex": 47},
+      "head": {"yaw": -40},
+      "left_leg": {"raise": 49.9, "dir": 3, "twist": 1, "knee": 2, "ankle": 20},
+      "right_leg": {"raise": 49.9, "dir": 3, "twist": 1, "knee": 2, "ankle": 20},
+      "left_arm": {"raise": 5.1, "dir": 68.5, "twist": -13.2, "elbow": 91.0, "wrist": -9.2},
+      "right_arm": {"raise": 5.1, "dir": 68.5, "twist": -13.2, "elbow": 91.0, "wrist": -9.2}
+    },
+    "description": "右前方略俯視，臀部貼地，左右腿並排向前伸直，雙腳跟貼地、腳尖朝上，左右手分別放在同側大腿上，背部挺直，臉轉向鏡頭。"
+  },
+  "sit-one-knee-up": {
+    "label": "坐地單膝立起",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": 48, "pitch": 14},
+    "body": {"pitch": -41},
+    "joints": {
+      "spine": {"flex": 39},
+      "head": {"yaw": -30, "pitch": -5},
+      "left_leg": {"raise": 49.3, "dir": 10, "twist": 1, "knee": 2, "ankle": 22},
+      "right_leg": {"raise": 107.7, "dir": 5.6, "twist": 0.1, "knee": 140.8, "ankle": 7.1},
+      "right_arm": {"raise": 82.4, "dir": -7.9, "twist": 93.3, "elbow": 31.1, "wrist": -52},
+      "left_arm": {"raise": 10.3, "dir": 48.7, "twist": -14.2, "elbow": 86.2, "wrist": -31.5}
+    },
+    "description": "右前方略俯視，臀部貼地，右膝立起、右腳掌踩地，右前臂搭在右膝上，右手放鬆伸到膝前。左腿向前平伸、腳跟貼地，左手輕放左大腿。"
+  },
+  "sit-chin-rest": {
+    "label": "坐著托腮",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 44, "pitch": 11},
+    "body": {"pitch": -6},
+    "joints": {
+      "spine": {"flex": 48, "side": 6, "twist": -4},
+      "head": {"yaw": -26, "pitch": -13, "roll": 7},
+      "left_leg": {"raise": 92, "dir": 9, "twist": 3, "knee": 88, "ankle": 9},
+      "right_leg": {"raise": 92, "dir": 9, "twist": 3, "knee": 88, "ankle": 9},
+      "right_arm": {"raise": 78.8, "dir": -9.9, "twist": -41.4, "elbow": 150.0, "wrist": -31.7},
+      "left_arm": {"raise": 15.4, "dir": 156.6, "twist": 3.2, "elbow": 113.3, "wrist": 48}
+    },
+    "support": "seat",
+    "description": "右前方略俯視，臀部坐在方凳前緣，左右腳掌踩地。右手肘抵在右膝上，右手托住下巴，左手放在左大腿前端，上身向前靠。"
+  },
+  "sit-butterfly": {
+    "label": "蝴蝶坐",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": 12, "pitch": 24},
+    "body": {"pitch": -36},
+    "joints": {
+      "spine": {"flex": 62},
+      "head": {"yaw": -9, "pitch": -16},
+      "left_leg": {"raise": 66.7, "dir": 66.9, "twist": 115.4, "knee": 126.8, "ankle": 20.3},
+      "right_leg": {"raise": 66.7, "dir": 66.9, "twist": 115.4, "knee": 126.8, "ankle": 20.3},
+      "left_arm": {"raise": 57.1, "dir": 4.9, "twist": -51.3, "elbow": 30.9, "wrist": 4.7},
+      "right_arm": {"raise": 57.1, "dir": 4.9, "twist": -51.3, "elbow": 30.9, "wrist": 4.7}
+    },
+    "description": "接近正面俯視，臀部貼地，左右膝向兩側打開，雙腳腳底在身前相貼，雙手各握住同側前腳掌，背部微微前傾。"
+  }
+}

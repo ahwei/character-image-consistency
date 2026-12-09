@@ -1,0 +1,67 @@
+{
+  "prone-elbows": {
+    "label": "趴著用手肘撐起上身",
+    "category": "prone",
+    "aspect": "3:2",
+    "camera": {"yaw": 55, "pitch": 12},
+    "body": {"pitch": 90},
+    "joints": {
+      "spine": {"flex": -45},
+      "head": {"yaw": -35, "pitch": -40},
+      "left_arm": {"raise": 45, "dir": -8, "elbow": 95},
+      "right_arm": {"raise": 45, "dir": -8, "elbow": 95},
+      "left_leg": {"knee": 70, "ankle": 50},
+      "right_leg": {"knee": 100, "ankle": 50}
+    },
+    "description": "趴在地上，骨盆與大腿貼地，雙手肘撐在肩膀正下方，前臂平放向前，上身抬起約 45 度，臉朝鏡頭，兩條小腿向上彎起。"
+  },
+  "prone-chin-hands": {
+    "label": "趴著托下巴",
+    "category": "prone",
+    "aspect": "3:2",
+    "camera": {"yaw": 52, "pitch": 19},
+    "body": {"pitch": 90},
+    "joints": {
+      "spine": {"flex": -34},
+      "head": {"pitch": -40, "yaw": -22},
+      "left_arm": {"raise": 87.9, "dir": -0.9, "twist": -27.1, "elbow": 124.5, "wrist": 27.9},
+      "right_arm": {"raise": 87.9, "dir": -0.9, "twist": -27.1, "elbow": 124.5, "wrist": 27.9},
+      "left_leg": {"raise": 8.4, "dir": 17.6, "twist": 18.5, "knee": 95.3, "ankle": 53.6},
+      "right_leg": {"raise": 7.1, "dir": 18.3, "twist": 17.1, "knee": 101.4, "ankle": 60.9}
+    },
+    "description": "從右前方略往下看，骨盆與雙側大腿前側貼地，左右手肘撐地，雙手掌托住下巴。兩膝彎曲，小腿抬離地面，右腳踝疊過左腳踝，臉朝右前方。"
+  },
+  "prone-sleep": {
+    "label": "趴睡",
+    "category": "prone",
+    "aspect": "3:2",
+    "camera": {"yaw": 80, "pitch": 13},
+    "body": {"pitch": 90},
+    "joints": {
+      "head": {"yaw": 0, "pitch": -5},
+      "left_leg": {"raise": 8, "knee": 10, "ankle": 56},
+      "right_leg": {"raise": 8, "knee": 10, "ankle": 56},
+      "left_arm": {"raise": 144.3, "dir": 32.4, "twist": -21.4, "elbow": 113.1, "wrist": -12.4},
+      "right_arm": {"raise": 145.1, "dir": 29.4, "twist": -35.1, "elbow": 101.4, "wrist": 5.1},
+      "spine": {"flex": -7}
+    },
+    "description": "從右側略往下看，胸口、骨盆與大腿前側貼地，雙腿向後伸展、腳尖貼地。雙肘貼地，左前臂疊在右前臂上，額頭與臉朝下枕在交疊的前臂上，從鏡頭看不到臉。"
+  },
+  "prone-book": {
+    "label": "趴著看書",
+    "category": "prone",
+    "aspect": "3:2",
+    "camera": {"yaw": 72, "pitch": 22},
+    "body": {"pitch": 90},
+    "joints": {
+      "spine": {"flex": -39},
+      "head": {"pitch": -20, "yaw": -13},
+      "left_leg": {"raise": 8, "knee": 10, "ankle": 56},
+      "right_leg": {"raise": 8, "knee": 10, "ankle": 56},
+      "left_arm": {"raise": 52.5, "dir": -19.4, "twist": -20.9, "elbow": 122.0, "wrist": 14.7},
+      "right_arm": {"raise": 52.5, "dir": -19.4, "twist": -20.9, "elbow": 122.0, "wrist": 14.7}
+    },
+    "props": {"description": "左右手在胸前各扶住攤開的平裝書一側，拇指壓著書頁下緣。", "shape": "box", "hand": "both", "width_cm": 13, "height_cm": 20, "depth_cm": 3},
+    "description": "從右前方略往下看，骨盆與大腿前側貼地，雙肘撐地抬起胸口，雙腿向後伸展、腳尖貼地。左右手在胸前各扶住攤開的書一側，頭稍微轉向右側，視線落在書頁上。"
+  }
+}

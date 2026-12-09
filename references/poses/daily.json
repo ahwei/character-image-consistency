@@ -1,0 +1,126 @@
+{
+  "phone-look": {
+    "label": "低頭看手機",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -29, "pitch": 15},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "head": {"pitch": 43},
+      "left_arm": {"raise": 13.1, "dir": -8.8, "twist": -22.6, "elbow": 105.2, "wrist": 37.7},
+      "right_arm": {"raise": 13.1, "dir": -8.8, "twist": -22.6, "elbow": 105.2, "wrist": 37.7}
+    },
+    "props": {"description": "雙手在胸口前捏握直立手機的左右兩側，螢幕朝向臉，拇指靠在螢幕前。", "shape": "box", "hand": "both", "width_cm": 7, "height_cm": 15, "depth_cm": 0.8},
+    "description": "從左前方略往下看，雙腳腳掌平放地面。左右手在胸前握住直立手機的兩側，拇指朝螢幕，雙肘彎曲垂在身前，下巴微收，視線落在手機上。"
+  },
+  "phone-call": {
+    "label": "講電話",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 18, "pitch": 5},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "head": {"yaw": -13, "roll": 7},
+      "left_arm": {"raise": 8, "dir": 97, "elbow": 11},
+      "right_arm": {"raise": 112.3, "dir": 27.8, "twist": 17.4, "elbow": 145.5, "wrist": -55}
+    },
+    "props": {"description": "右手在耳朵高度握住直立手機，手指扣住機身外側，手機內側貼住右耳。", "shape": "box", "hand": "right", "width_cm": 7, "height_cm": 15, "depth_cm": 0.8},
+    "description": "從右前方看，雙腳腳掌踩地，右手彎肘把直立手機貼在右耳，手指扣住機身外側。左臂自然垂在身側，頭輕輕偏向右手，眼睛望向前方。"
+  },
+  "coffee-hold": {
+    "label": "雙手捧咖啡杯",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 18, "pitch": 12},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "spine": {"twist": -7},
+      "head": {"yaw": -13, "pitch": 10},
+      "left_arm": {"raise": 18.6, "dir": 21.0, "twist": -25.8, "elbow": 105.0, "wrist": 54.1},
+      "right_arm": {"raise": 21.9, "dir": 8.5, "twist": -30.4, "elbow": 98.8, "wrist": 60.1}
+    },
+    "props": {"description": "左右手在胸口前包住直立咖啡杯的兩側，拇指靠著杯緣。", "shape": "box", "hand": "both", "width_cm": 8, "height_cm": 10, "depth_cm": 8},
+    "description": "從右前方看，雙腳踩地，左右手在胸口前由兩側包住直立的咖啡杯，雙肘微微朝外，頭轉向右前方。"
+  },
+  "read-book-standing": {
+    "label": "站著看書",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -34, "pitch": 31},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "head": {"pitch": 28, "yaw": 4},
+      "left_arm": {"raise": 13.2, "dir": -37.0, "twist": -12.6, "elbow": 113.4, "wrist": -12.9},
+      "right_arm": {"raise": 13.2, "dir": -37.0, "twist": -12.6, "elbow": 113.4, "wrist": -12.9}
+    },
+    "props": {"description": "左右手在胸口前托住攤開的平裝書兩側，拇指壓在書頁下緣，書頁斜朝上。", "shape": "box", "hand": "both", "width_cm": 13, "height_cm": 20, "depth_cm": 3},
+    "description": "從左前方略往下看，雙腳腳掌平踩地面，雙肘放在身體兩側。左右手各托住攤開的書一側，把書舉在胸前，頭微微前傾，視線落在書頁上。"
+  },
+  "carry-shopping-bag": {
+    "label": "提購物袋走路",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 61, "pitch": 6},
+    "joints": {
+      "head": {"yaw": -15},
+      "spine": {"twist": 4},
+      "left_arm": {"raise": 25, "elbow": 15},
+      "right_arm": {"raise": 19, "dir": 99, "twist": 65, "elbow": 8, "wrist": -18},
+      "left_leg": {"raise": 18, "dir": 180, "knee": 22, "ankle": -12.5},
+      "right_leg": {"raise": 22, "knee": 6, "ankle": -12}
+    },
+    "props": {"description": "右手在右大腿外側握住購物袋的提把，袋身從握處向下垂。", "shape": "box", "hand": "right", "width_cm": 32, "height_cm": 28, "depth_cm": 12},
+    "description": "從右前方看，靠鏡頭的右腿往前跨、右腳跟著地，左腿在後、左腳尖推地。左臂往前擺，右手在右大腿外側握住購物袋提把，袋身從手下方垂落，頭朝行進方向。"
+  },
+  "umbrella": {
+    "label": "撐傘",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 34, "pitch": 4},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "head": {"yaw": -14},
+      "left_arm": {"raise": 8, "dir": 97, "elbow": 11},
+      "right_arm": {"raise": 110.1, "dir": 32.4, "twist": 27.0, "elbow": 96.2, "wrist": -19.2}
+    },
+    "props": {"description": "右手在頭頂右前方握住直立傘柄，傘桿越過頭頂，張開的傘面在桿頂。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 37, "radius_cm": 0.6, "end_radius_cm": 30},
+    "description": "從右前方看，雙腳踩地，右手彎肘在頭頂右前方握住直立的傘柄，傘面張開在上方。左臂自然垂放，頭微微轉向右前方。"
+  },
+  "selfie": {
+    "label": "自拍",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -20, "pitch": -6},
+    "joints": {
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90},
+      "head": {"yaw": -27, "pitch": -8, "roll": 13},
+      "left_arm": {"raise": 8, "dir": 97, "elbow": 11},
+      "right_arm": {"raise": 109.5, "dir": 17.9, "twist": 15.3, "elbow": 8, "wrist": 62.1}
+    },
+    "props": {"description": "右手在臉部右前上方、約一臂遠處握住直立手機的下半部，螢幕朝自己。", "shape": "box", "hand": "right", "width_cm": 7, "height_cm": 15, "depth_cm": 0.8},
+    "description": "從左前方略往上看，雙腳平踩地面，左臂放鬆垂在身側，右臂朝右前上方伸出，右手握住直立的手機，頭微微向右歪，望向螢幕。"
+  },
+  "laptop-sit": {
+    "label": "坐著用筆電",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 28, "pitch": 29},
+    "joints": {
+      "spine": {"flex": 12},
+      "head": {"pitch": 18, "yaw": -9},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"raise": 90, "knee": 90},
+      "left_arm": {"dir": -5.0, "twist": -7.9, "elbow": 87.2, "wrist": 15.5},
+      "right_arm": {"dir": -5.0, "twist": -7.9, "elbow": 87.2, "wrist": 15.5}
+    },
+    "support": "seat",
+    "props": {"description": "筆電底座橫放在左右大腿上，左右手從兩側上方搭在鍵盤上。", "shape": "box", "hand": "both", "width_cm": 32, "height_cm": 22, "depth_cm": 2},
+    "description": "從右前方略往下看，臀部坐在方凳上，左右大腿朝前，雙腳腳掌踩地。筆電底座平放在大腿上，左右手在腿上方搭著鍵盤打字，視線向下看著螢幕。"
+  }
+}

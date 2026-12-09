@@ -1,0 +1,92 @@
+{
+  "walk": {
+    "label": "行走",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 35, "pitch": 3},
+    "joints": {
+      "left_arm": {"raise": 15, "dir": 180, "elbow": 10},
+      "right_arm": {"raise": 18, "elbow": 20},
+      "left_leg": {"raise": 22, "knee": 6, "ankle": -12},
+      "right_leg": {"raise": 18, "dir": 180, "knee": 22, "ankle": -12.5}
+    },
+    "description": "三分之四側面行走，左腳在前、腳跟著地，右腳在後、腳尖推地，右手向前擺、左手向後擺，視線看向前方。"
+  },
+  "walk-side": {
+    "label": "側面行走",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 90, "pitch": 2},
+    "body": {"pitch": 2},
+    "joints": {
+      "left_arm": {"raise": 22, "dir": 3, "elbow": 22},
+      "right_arm": {"raise": 20, "dir": 177, "elbow": 14},
+      "left_leg": {"raise": 23, "dir": 180, "knee": 14, "ankle": -10},
+      "right_leg": {"raise": 25, "knee": 4, "ankle": 10}
+    },
+    "description": "純右側面視角，右腳向前以腳跟著地，左腳在後以腳尖推地，左臂向前、右臂向後擺，頭看向前方。"
+  },
+  "walk-away": {
+    "label": "背面走遠",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 162, "pitch": 7},
+    "body": {"pitch": 2},
+    "joints": {
+      "spine": {"twist": 9},
+      "left_arm": {"raise": 18, "dir": 15, "elbow": 24},
+      "right_arm": {"raise": 25, "dir": 167, "elbow": 15},
+      "left_leg": {"raise": 21, "dir": 177, "knee": 41, "ankle": -2},
+      "right_leg": {"raise": 13, "dir": 11, "knee": 6, "ankle": 5}
+    },
+    "description": "右後接近正後方視角，身體朝遠處行走，右腳在前踩地承重，左腿在後屈膝、左腳跟抬起離地，左手向前擺、右手向後擺。"
+  },
+  "jog-light": {
+    "label": "小跑步",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 72, "pitch": 3},
+    "body": {"pitch": 6, "airborne_cm": 4},
+    "joints": {
+      "spine": {"twist": 7},
+      "head": {"pitch": -5, "yaw": -13},
+      "left_arm": {"raise": 15, "dir": 10, "elbow": 65},
+      "right_arm": {"raise": 26, "dir": 173, "elbow": 65},
+      "left_leg": {"raise": 10, "dir": 172, "knee": 49, "ankle": -14},
+      "right_leg": {"raise": 29, "dir": 4, "knee": 31, "ankle": -2}
+    },
+    "description": "右前偏側視角，右腳在前低低抬起、左腳屈膝在後，兩腳都離地。左肘彎起往前、右肘彎起往後，雙臂小幅擺動，身體微微前傾。"
+  },
+  "stride-long": {
+    "label": "大步跨越",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 75, "pitch": 6},
+    "body": {"pitch": 7},
+    "joints": {
+      "spine": {"twist": 7, "flex": -4},
+      "head": {"pitch": 10, "yaw": -16},
+      "left_arm": {"raise": 70, "dir": 148, "elbow": 11},
+      "right_arm": {"raise": 87, "dir": 43, "elbow": 9},
+      "left_leg": {"raise": 62, "dir": 3, "knee": 21, "ankle": 27},
+      "right_leg": {"raise": 32, "dir": 176, "knee": 5, "ankle": -13}
+    },
+    "description": "右前偏側視角，左腿向前跨出、左腳抬高越過地面，右腿向後伸直、右腳尖撐地。左臂往左後方、右臂往右前方張開維持平衡，視線看向前下方。"
+  },
+  "walk-look-camera": {
+    "label": "邊走邊回頭",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 113, "pitch": 3},
+    "body": {"pitch": 3},
+    "joints": {
+      "spine": {"twist": -32},
+      "head": {"yaw": -74},
+      "left_arm": {"raise": 20, "dir": -2, "elbow": 26},
+      "right_arm": {"raise": 18, "dir": 151, "elbow": 12},
+      "left_leg": {"raise": 8, "dir": 9, "knee": 10, "ankle": -5},
+      "right_leg": {"raise": 40, "dir": 7, "knee": 42, "ankle": 3}
+    },
+    "description": "右後偏側視角，左腳在身下踩地承重，右腳離地往前擺、右膝微彎，左臂向前、右臂向後擺，上身和臉向右後方轉看鏡頭。"
+  }
+}

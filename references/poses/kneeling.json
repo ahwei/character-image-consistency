@@ -1,0 +1,128 @@
+{
+  "kneel-one": {
+    "label": "單膝跪地",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 45, "pitch": 3},
+    "joints": {
+      "spine": {"flex": 10},
+      "head": {"yaw": -15},
+      "left_arm": {"raise": 16.3, "dir": -22.3, "twist": 6.9, "elbow": 66.9, "wrist": 10},
+      "right_arm": {"raise": 10, "dir": 60, "elbow": 10},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"knee": 102, "ankle": 24.6}
+    },
+    "description": "右膝跪地、右腳尖撐地，左腳在前踩地、膝蓋約 90 度，左手前臂輕靠在左膝上，右手自然垂放，上身微微前傾。"
+  },
+  "squat-deep": {
+    "label": "深蹲",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 60, "pitch": 5},
+    "body": {"pitch": 28},
+    "joints": {
+      "spine": {"flex": 9},
+      "head": {"pitch": -25},
+      "left_arm": {"raise": 124.9, "dir": 7, "twist": -105.7, "elbow": 6.4},
+      "right_arm": {"raise": 124.9, "dir": 7, "twist": -105.7, "elbow": 6.4},
+      "left_leg": {"raise": 114, "dir": 16.6, "twist": 13.4, "knee": 117.7, "ankle": -30.7},
+      "right_leg": {"raise": 114, "dir": 16.6, "twist": 13.4, "knee": 117.7, "ankle": -30.7}
+    },
+    "description": "側面深蹲，雙腳腳掌平貼地面，膝蓋向前彎、臀部向後坐低到接近膝蓋高度，上身前傾，雙臂向前平舉保持平衡。"
+  },
+  "crouch": {
+    "label": "蹲坐",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 18, "pitch": 11},
+    "body": {"pitch": 15},
+    "joints": {
+      "spine": {"flex": 19},
+      "head": {"pitch": -20, "yaw": -10},
+      "left_arm": {"raise": 53.6, "dir": 63.4, "twist": -25.4, "elbow": 115.9, "wrist": 6},
+      "right_arm": {"raise": 53.6, "dir": 63.4, "twist": -25.4, "elbow": 115.9, "wrist": 6},
+      "left_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2},
+      "right_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2}
+    },
+    "description": "蹲低，腳跟抬起以前腳掌著地，膝蓋向兩側打開，雙手前臂輕靠在膝蓋上，上身微微前傾，頭稍微轉向鏡頭。"
+  },
+  "kneel-both": {
+    "label": "雙膝跪地",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 50, "pitch": 8},
+    "joints": {
+      "spine": {"flex": 3},
+      "head": {"yaw": -36},
+      "left_leg": {"raise": 2, "dir": 12, "knee": 92, "ankle": 63},
+      "right_leg": {"raise": 2, "dir": 12, "knee": 92, "ankle": 63},
+      "left_arm": {"raise": 13.1, "dir": -19.5, "twist": -156.2, "elbow": 3.1, "wrist": 2.9},
+      "right_arm": {"raise": 13.1, "dir": -19.5, "twist": -156.2, "elbow": 3.1, "wrist": 2.9}
+    },
+    "description": "右前方接近平視，左右膝並排跪地，雙小腿向後平放，腳背貼地，臀部抬在膝蓋上方，上身挺直，左右手分別放在同側大腿前側。"
+  },
+  "seiza": {
+    "label": "跪坐",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 36, "pitch": 18},
+    "body": {"pitch": -16},
+    "joints": {
+      "spine": {"flex": 16},
+      "head": {"yaw": -29},
+      "left_arm": {"raise": 6.2, "dir": 79.7, "twist": -23.4, "elbow": 82.9, "wrist": -46},
+      "right_arm": {"raise": 6.2, "dir": 79.7, "twist": -23.4, "elbow": 82.9, "wrist": -46},
+      "left_leg": {"raise": 48.1, "dir": -4.7, "twist": 3.4, "knee": 153.5, "ankle": 64.7},
+      "right_leg": {"raise": 48.1, "dir": -4.7, "twist": 3.4, "knee": 153.5, "ankle": 64.7}
+    },
+    "description": "右前方略俯視，左右膝靠攏朝前跪地，兩條小腿並排向正後方平貼地面，左右腳背貼地。臀部坐在雙腳跟上，背部挺直，左右手分別放在同側大腿上。"
+  },
+  "squat-tie-shoe": {
+    "label": "蹲下綁鞋帶",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 64, "pitch": 18},
+    "body": {"pitch": 23},
+    "joints": {
+      "spine": {"flex": 54, "twist": -10, "side": -4},
+      "head": {"yaw": -13, "pitch": -7},
+      "left_leg": {"raise": 16, "dir": 1, "knee": 106, "ankle": -20.0},
+      "right_leg": {"raise": 110.7, "dir": 12.7, "twist": 13.4, "knee": 100.0, "ankle": -11.9},
+      "left_arm": {"raise": 72.4, "dir": 6.7, "twist": -71.1, "elbow": 53.0, "wrist": -5.9},
+      "right_arm": {"raise": 101.4, "dir": 10.1, "twist": -139.2, "elbow": 63.8, "wrist": -52}
+    },
+    "description": "右前方俯視，左膝跪地、左腳尖撐地，右腳在前踩地。上身朝右腳彎下，左手從內側、右手從外側伸向右腳鞋面，低頭看著鞋帶。"
+  },
+  "half-squat": {
+    "label": "半蹲",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": 42, "pitch": 7},
+    "body": {"pitch": 20},
+    "joints": {
+      "spine": {"flex": 29},
+      "head": {"yaw": -34, "pitch": -43},
+      "left_leg": {"raise": 48, "dir": 16, "twist": 7, "knee": 46, "ankle": -18},
+      "right_leg": {"raise": 48, "dir": 16, "twist": 7, "knee": 46, "ankle": -18},
+      "left_arm": {"raise": 39.7, "dir": 15.3, "twist": -57.3, "elbow": 19.8, "wrist": -2.1},
+      "right_arm": {"raise": 39.7, "dir": 15.3, "twist": -57.3, "elbow": 19.8, "wrist": -2.1}
+    },
+    "description": "右前方平視，雙腳與肩同寬、腳掌踩地，臀部向後，左右膝微彎。上身前傾，兩手各扶同側膝蓋，抬頭看向鏡頭。"
+  },
+  "kneel-reach": {
+    "label": "跪地向前伸手",
+    "category": "kneeling",
+    "aspect": "3:2",
+    "camera": {"yaw": 53, "pitch": 14},
+    "body": {"pitch": 12},
+    "joints": {
+      "spine": {"flex": 38, "twist": -9},
+      "head": {"yaw": -26, "pitch": -19},
+      "left_leg": {"raise": 24, "dir": 6, "knee": 103, "ankle": 59},
+      "right_leg": {"raise": 24, "dir": 6, "knee": 103, "ankle": 59},
+      "right_arm": {"raise": 91, "dir": 5, "twist": -12, "elbow": 7, "wrist": 3},
+      "left_arm": {"raise": 9.8, "dir": 35.9, "twist": -16.6, "elbow": 55.5, "wrist": -12.0}
+    },
+    "description": "右前方略俯視，左右膝同時跪地，兩條小腿向後平放，腳背貼地。上身前傾，左手靠在左大腿上，右臂向身前斜下方伸出，右手離地。"
+  }
+}

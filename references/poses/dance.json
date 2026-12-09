@@ -1,0 +1,65 @@
+{
+  "ballet-arabesque": {
+    "label": "芭蕾阿拉貝斯克",
+    "category": "dance",
+    "aspect": "3:2",
+    "camera": {"yaw": 72, "pitch": 7},
+    "body": {"pitch": 20},
+    "joints": {
+      "spine": {"flex": -11, "twist": -7},
+      "head": {"pitch": -9, "yaw": -34},
+      "left_arm": {"raise": 105, "dir": 9, "elbow": 5},
+      "right_arm": {"raise": 95, "dir": 102, "elbow": 6},
+      "left_leg": {"raise": 20, "dir": -12, "twist": 11},
+      "right_leg": {"raise": 69, "dir": 177, "ankle": 55}
+    },
+    "description": "從右前方看，左腳腳掌踩地，左膝伸直，右腿往正後方伸直抬起、腳尖繃直。左臂向前伸、右臂向右側展開，上身稍微前傾，臉朝左手方向。"
+  },
+  "dance-spin": {
+    "label": "單腳旋轉",
+    "category": "dance",
+    "aspect": "2:3",
+    "camera": {"yaw": -24, "pitch": 7},
+    "joints": {
+      "spine": {"twist": 7, "flex": 5},
+      "head": {"yaw": 13, "pitch": -4},
+      "left_leg": {"raise": 8, "dir": -90, "ankle": 45},
+      "left_arm": {"raise": 80.7, "dir": 32.3, "twist": -61.1, "elbow": 81.6, "wrist": 44.5},
+      "right_arm": {"raise": 79.8, "dir": 51.3, "twist": -43.2, "elbow": 93.3, "wrist": 37.5},
+      "right_leg": {"raise": 74.5, "dir": 61.9, "twist": 67.6, "knee": 148.5, "ankle": 14.2}
+    },
+    "description": "從左前方看，左腳踮起以腳尖支地，右膝朝右側打開，右腳尖點在左膝內側。左臂與右臂在胸前彎成圓弧，兩手指尖相向，頭轉向左前方定點。"
+  },
+  "hiphop-freeze": {
+    "label": "街舞定格",
+    "category": "dance",
+    "aspect": "3:2",
+    "camera": {"yaw": 65, "pitch": 16},
+    "body": {"pitch": 37, "roll": 49},
+    "joints": {
+      "spine": {"flex": -5, "twist": -16, "side": 7},
+      "head": {"yaw": -29, "pitch": -22, "roll": -14},
+      "left_arm": {"raise": 149, "dir": 110, "elbow": 19},
+      "right_leg": {"raise": 120.9, "dir": 64.9, "twist": -22.7, "knee": 113.7, "ankle": 37.0},
+      "left_leg": {"raise": 86.2, "dir": 32.7, "twist": 54.3, "knee": 103.1, "ankle": -29.7},
+      "right_arm": {"raise": 62.3, "dir": 47.7, "twist": -30.6, "elbow": 47.9, "wrist": 51.6}
+    },
+    "description": "從右前方略往下看，右手掌撐地、左臂斜抬保持平衡。左腳踩地，左膝彎曲在身前，右腿從身側收起、屈膝離地。臀部懸空，上身向右傾，臉轉向鏡頭。"
+  },
+  "dance-arms-open": {
+    "label": "現代舞展臂",
+    "category": "dance",
+    "aspect": "3:2",
+    "camera": {"yaw": -14, "pitch": 6},
+    "body": {"roll": -4},
+    "joints": {
+      "spine": {"flex": -8, "side": -7, "twist": 11},
+      "head": {"yaw": 20, "pitch": -7},
+      "left_arm": {"raise": 126, "dir": 91, "elbow": 10},
+      "right_arm": {"raise": 84, "dir": 98, "elbow": 9},
+      "left_leg": {"raise": 59.8, "dir": 58.3, "twist": 68.8, "knee": 39.9, "ankle": 16.2},
+      "right_leg": {"raise": 32.0, "dir": 90.9, "twist": -62.5, "knee": 8, "ankle": -40}
+    },
+    "description": "從左前方看，左腿向左跨出並彎膝，左腳掌貼地；右腿向右伸直、右腳掌貼地。胸口抬起，左臂向左上方、右臂向右側伸展，視線朝左手上方。"
+  }
+}

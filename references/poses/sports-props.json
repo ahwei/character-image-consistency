@@ -1,0 +1,266 @@
+{
+  "basketball-shoot": {
+    "label": "投籃",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 43, "pitch": 2},
+    "joints": {
+      "head": {"pitch": -12, "yaw": -12},
+      "left_arm": {"raise": 94.6, "dir": -5.1, "twist": -7.7, "elbow": 84.5, "wrist": -7.4},
+      "right_arm": {"raise": 104, "dir": 11.5, "twist": -7.6, "elbow": 111.6, "wrist": -80},
+      "left_leg": {"raise": 18, "dir": 30, "knee": 30, "ankle": -12},
+      "right_leg": {"raise": 18, "dir": 30, "knee": 30, "ankle": -12}
+    },
+    "props": {"description": "雙手在額頭前上方托住一顆籃球，右手掌在球後下方，左手扶在球的側面。", "shape": "sphere", "hand": "both", "radius_cm": 12},
+    "description": "雙腳與肩同寬、膝蓋微彎準備起跳，雙手舉到額頭前上方托著籃球，視線看向前上方的籃框。"
+  },
+  "tennis-forehand": {
+    "label": "網球正手",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 8, "pitch": 4},
+    "joints": {
+      "spine": {"twist": 16, "flex": 5},
+      "head": {"yaw": 5},
+      "right_arm": {"raise": 85.8, "dir": 74.6, "twist": 27.9, "elbow": 9.4, "wrist": 6},
+      "left_arm": {"raise": 77.8, "dir": 5.9, "twist": -12.6, "elbow": 23.2},
+      "left_leg": {"raise": 11, "dir": 30, "knee": 26, "ankle": -14.2},
+      "right_leg": {"raise": 12, "dir": 60, "knee": 20, "ankle": -10}
+    },
+    "props": {"description": "右手握住網球拍握把，球拍沿手臂方向向右前方伸出，拍面在身體右前方。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 50, "radius_cm": 1.5, "end_radius_cm": 13},
+    "description": "網球正手擊球，雙膝微蹲，上身向左轉，右手握拍向右前方揮出、手臂接近伸直，左手向前伸出保持平衡。"
+  },
+  "dumbbell-curl": {
+    "label": "啞鈴彎舉",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 30, "pitch": 3},
+    "joints": {
+      "right_arm": {"raise": 8, "elbow": 125},
+      "left_arm": {"raise": 6, "dir": 90, "elbow": 8},
+      "left_leg": {"raise": 3, "dir": 90},
+      "right_leg": {"raise": 3, "dir": 90}
+    },
+    "props": {"description": "右手握住一支啞鈴的握把，啞鈴橫向位於胸前。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 30, "radius_cm": 1.6, "end_radius_cm": 5.5},
+    "description": "站姿啞鈴彎舉，雙腳與髖同寬，右上臂貼近身體，右手握啞鈴彎舉到胸前，左手自然垂放。"
+  },
+  "yoga-downdog": {
+    "label": "瑜伽下犬式",
+    "category": "sports-props",
+    "aspect": "3:2",
+    "camera": {"yaw": 77, "pitch": 8},
+    "body": {"pitch": 125},
+    "joints": {
+      "head": {"pitch": -4},
+      "left_arm": {"raise": 175, "wrist": 40},
+      "right_arm": {"raise": 175, "wrist": 40},
+      "left_leg": {"raise": 84.8, "knee": 3, "ankle": -39.6},
+      "right_leg": {"raise": 84.8, "knee": 3, "ankle": -39.6}
+    },
+    "support": "mat",
+    "description": "側面瑜伽下犬式，雙手掌與雙腳掌撐在瑜伽墊上，臀部抬到最高點，身體呈倒 V 字形，手臂與背部成一直線，頭在雙臂之間。"
+  },
+  "basketball-dribble": {
+    "label": "運球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 36, "pitch": 12},
+    "body": {"pitch": 34},
+    "joints": {
+      "spine": {"flex": 15, "twist": -8, "side": 7},
+      "head": {"pitch": -40, "yaw": -8},
+      "left_leg": {"raise": 86.78, "dir": 7.21, "twist": -2.56, "knee": 68.89, "ankle": -16.73},
+      "right_leg": {"raise": 75.31, "dir": 14.57, "twist": -1.08, "knee": 72.07, "ankle": -32.7},
+      "left_arm": {"raise": 45.4, "dir": 86.72, "twist": 16.3, "elbow": 94.61, "wrist": 4.99},
+      "right_arm": {"raise": 37.12, "dir": 38.29, "twist": -9.79, "elbow": 46.61, "wrist": 29.22}
+    },
+    "props": {"description": "右手在右膝前外側，手指向前下方控制籃球，球在膝蓋上緣附近。", "shape": "sphere", "hand": "right", "radius_cm": 12},
+    "description": "右前側視角，雙腳踩地、屈膝壓低重心，右手往右膝前方壓球，左臂向左前方張開護球，視線朝前。"
+  },
+  "soccer-throw-in": {
+    "label": "足球擲界外球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 37, "pitch": 6},
+    "body": {"pitch": -6},
+    "joints": {
+      "spine": {"flex": -12},
+      "head": {"pitch": 3, "yaw": -14},
+      "left_leg": {"raise": 20.97, "dir": 14.15, "twist": -1.58, "knee": 34.28, "ankle": -8.0},
+      "right_leg": {"raise": 6.38, "dir": 60.08, "twist": -0.74, "knee": 35.89, "ankle": -26.74},
+      "left_arm": {"raise": 149.59, "dir": 0.96, "twist": -19.38, "elbow": 83.54, "wrist": -62.97},
+      "right_arm": {"raise": 149.59, "dir": 0.96, "twist": -19.38, "elbow": 83.54, "wrist": -62.97}
+    },
+    "props": {"description": "左右手在頭頂略後方分別扶住足球兩側，手指朝上。", "shape": "sphere", "hand": "both", "radius_cm": 11},
+    "description": "右前側視角，雙腳踩地，左腳略在前，背部微拱，雙手在頭頂略後方從球的兩側扶住足球，雙肘彎曲，視線朝前。"
+  },
+  "baseball-swing": {
+    "label": "棒球揮棒",
+    "category": "sports-props",
+    "aspect": "3:2",
+    "camera": {"yaw": 28, "pitch": 9},
+    "body": {"yaw": 32, "pitch": 4},
+    "joints": {
+      "spine": {"twist": 31, "flex": 2},
+      "head": {"yaw": -41},
+      "left_leg": {"raise": 34.83, "dir": -12.95, "twist": -34.97, "knee": 12.26, "ankle": 17.09},
+      "right_leg": {"raise": 24.6, "dir": 71.93, "twist": 30.35, "knee": 63.17, "ankle": -12},
+      "left_arm": {"raise": 80.31, "dir": -60.81, "twist": 15.34, "elbow": 67.29, "wrist": 3.34},
+      "right_arm": {"raise": 39.52, "dir": -17.93, "twist": -6.13, "elbow": 111.84, "wrist": -51.05}
+    },
+    "props": {"description": "雙手在胸前相鄰握住球棒握把，棒頭橫掃向左前方。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 84, "radius_cm": 2.6},
+    "description": "右前側視角，雙手在胸前疊握球棒握把，棒頭向左前方掃出，肩膀與髖部朝左轉，左腳踩地，右腳以腳尖轉動。"
+  },
+  "baseball-pitch": {
+    "label": "投球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 28, "pitch": 7},
+    "body": {"pitch": -2, "roll": 1},
+    "joints": {
+      "spine": {"twist": -17},
+      "head": {"yaw": 9},
+      "left_leg": {"raise": 97, "dir": 13, "knee": 101, "ankle": 19},
+      "right_leg": {"raise": 4, "dir": -12, "knee": 4, "ankle": 1.91},
+      "left_arm": {"raise": 60.56, "dir": 45.99, "twist": -6.76, "elbow": 65.61, "wrist": -26.73},
+      "right_arm": {"raise": 93.08, "dir": 117.14, "twist": 74.97, "elbow": 99.95, "wrist": -11.25}
+    },
+    "props": {"description": "右手在右肩後上方，以手指扣住棒球，球舉到耳朵旁。", "shape": "sphere", "hand": "right", "radius_cm": 3.7},
+    "description": "右前側視角，右腳踩地支撐，左膝抬到髖前；右手在右肩後上方以手指扣住棒球，右肘彎起蓄力，左臂向前伸出引導投球方向。"
+  },
+  "badminton-smash": {
+    "label": "羽球殺球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 43, "pitch": 7},
+    "body": {"pitch": -9, "roll": -4, "airborne_cm": 23},
+    "joints": {
+      "spine": {"twist": -14, "side": -7},
+      "head": {"pitch": -27, "yaw": -10},
+      "left_leg": {"raise": 28, "dir": 5, "knee": 27, "ankle": 21},
+      "right_leg": {"raise": 21, "dir": 161, "knee": 60, "ankle": 34},
+      "left_arm": {"raise": 143.73, "dir": 33.63, "twist": -47.04, "elbow": 25.48, "wrist": -15.32},
+      "right_arm": {"raise": 146.24, "dir": 86.53, "twist": 6.7, "elbow": 20.17, "wrist": 31.91}
+    },
+    "props": {"description": "右手握住羽球拍握把，手在頭頂右上方，拍頭指向前上方。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 45, "radius_cm": 1.1, "end_radius_cm": 11},
+    "description": "右前側視角，雙腳騰空，右膝往後彎、左腿往前抬。右手在頭頂右上方握拍，準備向前下方殺球，左臂斜舉指向來球，視線向上。"
+  },
+  "golf-swing-finish": {
+    "label": "高爾夫收桿",
+    "category": "sports-props",
+    "aspect": "3:2",
+    "camera": {"yaw": -60, "pitch": 8},
+    "body": {"yaw": 51, "pitch": 4, "roll": -3},
+    "joints": {
+      "spine": {"twist": 46, "flex": -2, "side": -3},
+      "head": {"yaw": -11, "pitch": -4},
+      "left_leg": {"raise": 14.46, "dir": 52.49, "twist": 50.23, "knee": 16.06, "ankle": -6.47},
+      "right_leg": {"raise": 15.88, "dir": -84.46, "twist": -79.26, "knee": 43.86, "ankle": -8},
+      "left_arm": {"raise": 130.25, "dir": 40.25, "twist": 57.34, "elbow": 123.69, "wrist": 40.88},
+      "right_arm": {"raise": 119.79, "dir": -45.69, "twist": -114.14, "elbow": 75.54, "wrist": 52.9}
+    },
+    "props": {"description": "雙手在左耳旁疊握球桿，桿身越過左肩、從頭頸後方斜向下，桿頭落在背後。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 105, "radius_cm": 1, "end_radius_cm": 4},
+    "description": "右前側視角，骨盆朝目標方向轉，胸口跟著轉向目標。左腳掌踩地承重，右膝彎向左膝，右腳跟抬起、腳尖撐地。雙手在左耳旁疊握，桿身越過左肩、沿頭頸後方向下收。"
+  },
+  "golf-address": {
+    "label": "高爾夫準備擊球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 29, "pitch": 8},
+    "body": {"pitch": 31},
+    "joints": {
+      "spine": {"flex": 6},
+      "head": {"pitch": 20, "yaw": -13},
+      "left_leg": {"raise": 55.8, "dir": 7.96, "twist": 0.47, "knee": 35.37, "ankle": -11.0},
+      "right_leg": {"raise": 55.8, "dir": 7.96, "twist": 0.47, "knee": 35.37, "ankle": -11.0},
+      "left_arm": {"raise": 72.16, "dir": 9.05, "twist": -51.68, "elbow": 87.38, "wrist": -77.22},
+      "right_arm": {"raise": 75.28, "dir": 3.69, "twist": -55.76, "elbow": 61.55, "wrist": -57.4}
+    },
+    "props": {"description": "雙手在大腿前疊握高爾夫球桿握把，桿身向前下方傾斜、桿頭貼地。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 105, "radius_cm": 1, "end_radius_cm": 4},
+    "description": "右前側視角，雙腳腳掌踩地、膝蓋微彎，髖部後移、上身從髖部前傾，雙手在大腿前疊握球桿握把，桿頭貼地，目光朝向桿頭。"
+  },
+  "kettlebell-swing": {
+    "label": "壺鈴擺盪",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 55, "pitch": 9},
+    "body": {"pitch": 2},
+    "joints": {
+      "head": {"yaw": -20},
+      "left_leg": {"raise": 9, "dir": 77, "knee": 4, "ankle": -3.98},
+      "right_leg": {"raise": 9, "dir": 77, "knee": 4, "ankle": -3.98},
+      "left_arm": {"raise": 75.72, "dir": -2.11, "twist": -34.3, "elbow": 41.58, "wrist": -45.25},
+      "right_arm": {"raise": 75.72, "dir": -2.11, "twist": -34.3, "elbow": 41.58, "wrist": -45.25}
+    },
+    "props": {"description": "雙手並握在胸口高度的壺鈴把手，鈴身在手的前下方。", "shape": "sphere", "hand": "both", "radius_cm": 10},
+    "description": "右前側視角，雙腳分開踩地，髖部和膝蓋伸展，雙臂往胸前擺到水平附近，兩手並握壺鈴把手，壺鈴在胸口高度。"
+  },
+  "barbell-squat": {
+    "label": "槓鈴深蹲",
+    "category": "sports-props",
+    "aspect": "3:2",
+    "camera": {"yaw": 41, "pitch": 11},
+    "body": {"pitch": 30},
+    "joints": {
+      "spine": {"flex": 4},
+      "head": {"pitch": -24, "yaw": -14},
+      "left_leg": {"raise": 111, "dir": 20, "twist": 15, "knee": 118, "ankle": -35.62},
+      "right_leg": {"raise": 111, "dir": 20, "twist": 15, "knee": 118, "ankle": -35.62},
+      "left_arm": {"raise": 8.31, "twist": 180.0, "elbow": 151.32, "wrist": 21.06},
+      "right_arm": {"raise": 8.31, "twist": -180.0, "elbow": 151.32, "wrist": 21.06}
+    },
+    "props": {"description": "左右手在肩旁握住槓身，槓鈴橫跨上背、位於雙肩後方，兩端各有槓片。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 150, "radius_cm": 1.5, "end_radius_cm": 22},
+    "description": "右前側視角，雙腳分開踩穩地面，雙膝向前並略往外打開、臀部向後下坐，上身微前傾，槓鈴橫放在上背靠近肩膀的位置，雙手在肩旁握槓。"
+  },
+  "volleyball-bump": {
+    "label": "排球低手接球",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 40, "pitch": 11},
+    "body": {"pitch": 24},
+    "joints": {
+      "spine": {"flex": 9},
+      "head": {"pitch": -16, "yaw": -12},
+      "left_leg": {"raise": 74.97, "dir": 7.12, "twist": -3.11, "knee": 72.61, "ankle": -22.26},
+      "right_leg": {"raise": 63.75, "dir": 12.8, "twist": -2.13, "knee": 75.68, "ankle": -37.43},
+      "left_arm": {"raise": 97.19, "dir": -2.37, "twist": -63.14, "elbow": 17.09, "wrist": 65.36},
+      "right_arm": {"raise": 97.19, "dir": -2.37, "twist": -63.14, "elbow": 17.09, "wrist": 65.36}
+    },
+    "props": {"description": "雙手在腰前扣握，排球落在兩側前臂靠手腕處。", "shape": "sphere", "hand": "both", "radius_cm": 10.5},
+    "description": "右前側視角，雙腳踩地、屈膝壓低重心，左右手在腰前相扣，雙肘向前伸、前臂併成接球面，排球落在靠近手腕的前臂上。"
+  },
+  "tennis-ready": {
+    "label": "網球準備姿勢",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": 26, "pitch": 9},
+    "body": {"pitch": 15},
+    "joints": {
+      "spine": {"flex": 6},
+      "head": {"pitch": -12, "yaw": -12},
+      "left_leg": {"raise": 46.77, "dir": 30.21, "twist": 15.5, "knee": 48.02, "ankle": -16.81},
+      "right_leg": {"raise": 46.58, "dir": 31.24, "twist": 15.42, "knee": 46.8, "ankle": -15.98},
+      "left_arm": {"raise": 66.05, "dir": -45.2, "twist": 13.48, "elbow": 68.08, "wrist": 60.13},
+      "right_arm": {"raise": 48.17, "dir": 32.11, "twist": -35.68, "elbow": 79.31, "wrist": 47.03}
+    },
+    "props": {"description": "右手握住腰前的網球拍握把，左手在握把前托住拍喉，拍面朝前上方。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 50, "radius_cm": 1.5, "end_radius_cm": 13},
+    "description": "右前側視角，左右腳向外站開踩地、雙膝彎曲，右手握住腰前的網球拍握把，左手托住拍喉，拍頭斜向前上方。"
+  },
+  "frisbee-throw": {
+    "label": "飛盤側投",
+    "category": "sports-props",
+    "aspect": "2:3",
+    "camera": {"yaw": -22, "pitch": 25},
+    "body": {"yaw": 12, "pitch": 5},
+    "joints": {
+      "spine": {"twist": 27},
+      "head": {"yaw": -29},
+      "left_leg": {"raise": 38.36, "dir": 4.64, "twist": -15.01, "knee": 21.17, "ankle": 10.53},
+      "right_leg": {"raise": 20.93, "dir": 29.03, "twist": 11.48, "knee": 74.19, "ankle": -12},
+      "left_arm": {"raise": 54.93, "dir": 98.43, "twist": -25.09, "elbow": 66.98, "wrist": -26.54},
+      "right_arm": {"raise": 37.88, "dir": -25.2, "twist": -14.25, "elbow": 97.24, "wrist": -38.79}
+    },
+    "props": {"description": "右手在胸前橫過身體，以反手握住飛盤，盤面接近平放。", "shape": "box", "hand": "right", "width_cm": 26, "height_cm": 26, "depth_cm": 2},
+    "description": "左前側視角，左腳在前踩地、右腳以前腳掌撐地，胸口向左轉，右臂橫過身體準備反手擲盤，左臂向左下方張開保持平衡。"
+  }
+}

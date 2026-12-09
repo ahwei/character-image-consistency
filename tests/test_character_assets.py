@@ -1,15 +1,23 @@
+import hashlib
 import importlib.util
 import json
+import math
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
-from PIL import Image
+from unittest.mock import patch
+from PIL import Image, ImageColor
 
 P=Path(__file__).resolve().parents[1]/'scripts'/'character_assets.py'
 spec=importlib.util.spec_from_file_location('character_assets',P)
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+POSE_DIRECTORY = P.parents[1] / 'references' / 'poses'
+
+def raw_presets():
+    return {pid: pose for file in sorted(POSE_DIRECTORY.glob('*.json'))
+            for pid, pose in m.load_json(file).items()}
 
 class WorkflowTests(unittest.TestCase):
     def setUp(self):
@@ -276,5 +284,374 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(m.sha(output),m.sha(dst))
                     record=m.load_json(dst.parent/'asset.json')
                     self.assertEqual(record['generation_job']['aspect_ratio'],aspect)
+
+class PosePresetTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.p = Path(tmp.name)
+
+    def image(self, name, color, size=(200, 300)):
+        path = self.p / name
+        Image.new('RGB', size, color).save(path)
+        return path
+
+    def references(self):
+        return [self.image(f'{color}.png', color) for color in ('red', 'green', 'blue')]
+
+    def test_all_presets_validate_and_render(self):
+        presets = raw_presets()
+        dimensions = {'2:3': (1024, 1536), '3:2': (1536, 1024)}
+        spec = m.validate_spec({})
+        file_ids = []
+        for category in m.POSE_CATEGORIES:
+            category_presets = m.load_json(POSE_DIRECTORY / f'{category}.json')
+            self.assertTrue(category_presets, f'No presets in {category}.json')
+            file_ids.extend(category_presets)
+        unique_ids = set(file_ids)
+        self.assertGreaterEqual(len(presets), 100)
+        self.assertEqual(len(file_ids), len(unique_ids), 'Duplicate pose IDs across category files')
+        self.assertEqual(set(m.load_poses()), unique_ids)
+        for preset, data in presets.items():
+            with self.subTest(preset=preset):
+                pose = m.validate_pose(preset, data)
+                _, _, scene = m.pose_scene(pose, spec)
+                self.assertAlmostEqual(scene['ground_cm'], data.get('body', {}).get('airborne_cm', 0))
+                path = self.p / f'{preset}.png'
+                self.assertEqual(m.make_pose_sketch(preset, path), path)
+                sidecar = m.load_json(path.with_suffix('.json'))
+                width, height = dimensions[data['aspect']]
+                with Image.open(path) as image:
+                    self.assertEqual(image.size, (width, height))
+                    image.verify()
+                self.assertEqual(sidecar['canvas_px'], [width, height])
+                self.assertEqual(sidecar['type'], 'pose_sketch')
+                self.assertEqual(sidecar['preset'], preset)
+                left, top, right, bottom = sidecar['figure_box_px']
+                self.assertTrue(0 < left < right < width)
+                self.assertTrue(0 < top < bottom < height)
+                self.assertEqual(sidecar['sha256'], hashlib.sha256(path.read_bytes()).hexdigest())
+                with self.assertRaises(FileExistsError):
+                    m.make_pose_sketch(preset, path)
+
+    def test_pose_scales_with_body_spec(self):
+        pose = m.get_pose('sit-chair')
+        short, tall = [m.pose_scene(pose, m.validate_spec({'height_cm': height}))
+                       for height in (164, 175)]
+        for chain in ('left_arm', 'right_arm', 'left_leg', 'right_leg'):
+            with self.subTest(chain=chain):
+                lengths = []
+                for parts, _, _ in (short, tall):
+                    segment = next(part['balls'] for part in parts if part['chain'] == chain)
+                    lengths.append(math.dist(segment[0][0], segment[1][0]))
+                self.assertGreater(lengths[1], lengths[0])
+        self.assertGreater(tall[2]['seat_height_cm'], short[2]['seat_height_cm'])
+
+    def test_seat_height_follows_pelvis_above_sloping_thigh(self):
+        pose = m.validate_pose('test-sloping-seat', {
+            'label': 'Perched on a stool',
+            'category': 'sitting',
+            'aspect': '2:3',
+            'support': 'seat',
+            'joints': {
+                'left_leg': {'raise': 48, 'knee': 48},
+                'right_leg': {'raise': 90, 'knee': 125, 'ankle': -35},
+            },
+            'description': 'Sit on a stool with the left thigh sloping toward the floor.',
+        })
+        parts, _, scene = m.pose_scene(pose, m.validate_spec({}))
+        pelvis_bottom = min(
+            point[1] - radius
+            for part in parts if part['group'] == 'torso' or part['fill'] == 'shorts'
+            for point, radius in part['balls']
+        )
+        left_thigh = next(part for part in parts if part['chain'] == 'left_leg')
+        knee, knee_radius = left_thigh['balls'][-1]
+        seat_height = scene['seat_height_cm']
+        self.assertAlmostEqual(seat_height, pelvis_bottom, delta=2)
+        self.assertGreater(seat_height, knee[1] - knee_radius + 2)
+
+    def test_invalid_presets(self):
+        valid = {'label': 'Test pose', 'category': 'standing', 'aspect': '2:3', 'description': 'Stand upright'}
+        cases = (
+            ('top-level field', 'test-pose', {'unexpected': 1}, 'Unknown fields'),
+            ('joint', 'test-pose', {'joints': {'ankle': {}}}, r'Unknown test-pose\.joints fields'),
+            ('joint field', 'test-pose', {'joints': {'left_leg': {'roll': 0}}}, r'Unknown test-pose\.left_leg fields'),
+            ('knee', 'test-pose', {'joints': {'left_leg': {'knee': 166}}}, r'left_leg\.knee must be'),
+            ('aspect', 'test-pose', {'aspect': '1:1'}, 'aspect must be'),
+            ('support', 'test-pose', {'support': 'table'}, 'support must be'),
+            ('prop shape', 'test-pose', {'props': {'shape': 'cube'}}, r'props\.shape must be'),
+            ('ID', '../invalid', {}, 'Invalid pose ID'),
+        )
+        for name, preset, override, error in cases:
+            with self.subTest(case=name):
+                with self.assertRaisesRegex(ValueError, error):
+                    m.validate_pose(preset, {**valid, **override})
+
+    def test_duplicate_pose_across_category_files(self):
+        pose = raw_presets()['stand-front']
+        m.write_json(self.p / 'standing.json', {'stand-front': pose})
+        m.write_json(self.p / 'sitting.json', {'stand-front': {**pose, 'category': 'sitting'}})
+        with self.assertRaisesRegex(ValueError, r"standing\.json: Duplicate pose ID 'stand-front'.*sitting\.json"):
+            m.load_poses(self.p)
+
+    def test_category_file_mismatch_and_single_file_loading(self):
+        pose = raw_presets()['stand-front']
+        file = self.p / 'sitting.json'
+        m.write_json(file, {'stand-front': pose})
+        self.assertEqual(m.load_poses(file)['stand-front']['category'], 'standing')
+        with self.assertRaisesRegex(ValueError, r"sitting\.json: Pose 'stand-front' category 'standing'.*'sitting'"):
+            m.load_poses(self.p)
+
+    def test_category_file_names_and_order(self):
+        categories = ('standing', 'walking', 'sitting', 'kneeling', 'prone', 'lying', 'sports', 'sports-props',
+                      'fashion', 'daily', 'dance')
+        self.assertEqual(m.POSE_CATEGORIES, categories)
+        self.assertCountEqual([file.stem for file in POSE_DIRECTORY.glob('*.json')], categories)
+        self.assertEqual(list(m.load_poses()), list(raw_presets()))
+        expected = [pid for category in categories for pid in m.load_json(POSE_DIRECTORY / f'{category}.json')]
+        self.assertEqual([row.split('\t')[0] for row in m.list_poses().splitlines()], expected)
+        self.assertEqual(m.get_pose('walk')['category'], 'walking')
+
+    def test_box_prop_validates_and_renders_in_hand_frame(self):
+        raw = {**raw_presets()['stand-front'], 'camera': {'yaw': 28, 'pitch': 12},
+               'joints': {'left_arm': {'wrist': -30}, 'right_arm': {'wrist': 45}}}
+        box = {'shape': 'box', 'description': 'A parcel', 'width_cm': 30, 'height_cm': 24, 'depth_cm': 12}
+        spec = m.validate_spec({})
+        expected_offsets = sorted((x, y, z) for x in (-15, 15) for y in (-12, 12) for z in (-6, 6))
+        for hand in ('left', 'right', 'both'):
+            with self.subTest(hand=hand):
+                pose = m.validate_pose('test-box', {**raw, 'props': {**box, 'hand': hand}})
+                parts, _, _ = m.pose_scene(pose, spec)
+                palms = {side: next(pt['balls'][1][0] for pt in parts
+                                    if pt['chain'] == f'{side}_arm' and len(pt['balls']) == 3)
+                         for side in ('left', 'right')}
+                center = tuple((a + b) / 2 for a, b in zip(*palms.values())) if hand == 'both' else palms[hand]
+                inverse = m.rx(-30 if hand == 'left' else 45)
+                corners = next(pt['balls'] for pt in parts if pt['group'] == 'prop')
+                offsets = sorted(tuple(round(value, 6) for value in m.vec(inverse, m.add(point, m.mul(center, -1))))
+                                 for point, _ in corners)
+                self.assertEqual(offsets, expected_offsets)
+                self.assertTrue(all(radius == 0 for _, radius in corners))
+                image, _ = m.render_pose(pose, spec)
+                self.assertIn(ImageColor.getrgb(m.PROP), [color for _, color in image.getcolors(1 << 16)])
+
+    def test_box_prop_rejects_bad_dimensions(self):
+        pose = raw_presets()['stand-front']
+        props = {'shape': 'box', 'description': 'A book', 'hand': 'left',
+                 'width_cm': 20, 'height_cm': 30, 'depth_cm': 2}
+        for field, lo, hi in (('width_cm', 2, 80), ('height_cm', .5, 80), ('depth_cm', .5, 60)):
+            for value in (lo - .1, hi + .1, True, '10', math.inf, None):
+                with self.subTest(field=field, value=value):
+                    invalid = {**props, field: value}
+                    if value is None:
+                        del invalid[field]
+                    with self.assertRaisesRegex(ValueError, rf'props\.{field} must be'):
+                        m.validate_pose('test-box', {**pose, 'props': invalid})
+            for value in (lo, hi):
+                valid = m.validate_pose('test-box', {**pose, 'props': {**props, field: value}})
+                self.assertEqual(valid['props'][field], value)
+
+    def test_prepare_pose_sketch(self):
+        sketch = m.make_pose_sketch('prone-elbows', self.p / 'sketch.png')
+        out = self.p / 'job.json'
+        with redirect_stdout(StringIO()):
+            result = m.main(['prepare', '--stage', 'pose', '--image', str(sketch),
+                             '--out', str(out), '--pose-preset', 'prone-elbows'])
+        self.assertEqual(result, 0)
+        job = m.load_json(out)
+        self.assertIn('骨架示意', job['prompt'])
+        self.assertTrue(job['prompt'].startswith('生成 3:2 橫幅'))
+        self.assertEqual(job['aspect_ratio'], '3:2')
+        self.assertEqual(job['pose_preset'], 'prone-elbows')
+
+    def test_prepare_rejects_unmatched_or_changed_sketch(self):
+        sketch = m.make_pose_sketch('prone-elbows', self.p / 'sketch.png')
+        refs = [sketch]
+        out = self.p / 'job.json'
+        for preset, error in (('', 'pass --pose-preset prone-elbows'),
+                              ('sit-chair', 'does not match --pose-preset')):
+            with self.subTest(preset=preset):
+                with self.assertRaisesRegex(ValueError, error):
+                    m.prepare('pose', refs, out, pose_preset=preset)
+                self.assertFalse(out.exists())
+        with Image.open(sketch) as image:
+            image.putpixel((0, 0), (0, 0, 0))
+            image.save(sketch)
+        with self.assertRaisesRegex(ValueError, 'Pose sketch changed'):
+            m.prepare('pose', refs, out, pose_preset='prone-elbows')
+        self.assertFalse(out.exists())
+
+    def test_prepare_rejects_invalid_preset_option(self):
+        refs = self.references()
+        cases = (('face', 'stand-front', '--pose-preset is only supported'),
+                 ('pose', 'missing-pose', 'Unknown pose preset'))
+        for stage, preset, error in cases:
+            with self.subTest(stage=stage, preset=preset):
+                out = self.p / f'{stage}.json'
+                with self.assertRaisesRegex(ValueError, error):
+                    m.prepare(stage, refs[:len(m.ROLES[stage])], out, pose_preset=preset)
+                self.assertFalse(out.exists())
+
+    def test_prepare_preset_props(self):
+        refs = self.references()
+        fallback = m.get_pose('basketball-shoot')['props']['description']
+        explicit = '右手托住一顆排球'
+        for stage in ('pose', 'fuse', 'final'):
+            for label, props, expected in (('empty', '', fallback), ('explicit', explicit, explicit)):
+                with self.subTest(stage=stage, props=label):
+                    out = self.p / f'{stage}-{label}.json'
+                    job = m.prepare(stage, refs[:len(m.ROLES[stage])], out, props=props,
+                                    pose_preset='basketball-shoot')
+                    self.assertEqual(job['props'], expected)
+                    self.assertIn(expected, job['prompt'])
+                    if props:
+                        self.assertNotIn(fallback, job['prompt'])
+
+    def test_prepare_preset_support_by_stage(self):
+        refs = self.references()
+        for stage, phrase in (('pose', '支撐物以素灰色無扶手方凳表示'),
+                              ('fuse', '支撐物以素灰色無扶手方凳表示'),
+                              ('final', '依場景畫成實物座椅')):
+            with self.subTest(stage=stage):
+                job = m.prepare(stage, refs[:len(m.ROLES[stage])], self.p / f'{stage}.json',
+                                pose_preset='sit-chair')
+                self.assertIn(phrase, job['prompt'])
+                self.assertEqual(job['pose_preset'], 'sit-chair')
+
+    def test_prepare_without_preset_keeps_default_prompts(self):
+        refs = self.references()
+        for stage in ('pose', 'fuse', 'final'):
+            with self.subTest(stage=stage):
+                job = m.prepare(stage, refs[:len(m.ROLES[stage])], self.p / f'{stage}.json')
+                self.assertTrue(job['prompt'].startswith('生成 2:3 直幅'))
+                self.assertNotIn('姿勢為', job['prompt'])
+
+    def test_final_framing_depends_on_preset_aspect(self):
+        refs = self.references()
+        cases = (('prone-elbows', None, '3:2', False),
+                 ('prone-elbows', '16:9', '16:9', True),
+                 ('', '3:2', '3:2', True))
+        for index, (preset, aspect, expected, expand) in enumerate(cases):
+            with self.subTest(preset=preset, aspect=aspect):
+                job = m.prepare('final', refs, self.p / f'final-{index}.json',
+                                pose_preset=preset, aspect=aspect)
+                self.assertEqual(job['aspect_ratio'], expected)
+                self.assertEqual('向兩側擴展' in job['prompt'], expand)
+
+    def test_register_landscape_pose_job(self):
+        refs = [self.image('pose.png', 'red')]
+        job_path = self.p / 'job.json'
+        m.prepare('pose', refs, job_path, pose_preset='prone-elbows')
+        workspace = self.p / 'workspace'
+        portrait = self.image('portrait.png', 'yellow', (1024, 1536))
+        with self.assertRaisesRegex(ValueError, 'Expected aspect ratio 3:2, got 1024 x 1536 px'):
+            m.register(workspace, 'pose', 'portrait', portrait, job_path)
+        self.assertFalse(workspace.exists())
+        landscape = self.image('landscape.png', 'yellow', (1536, 1024))
+        registered = m.register(workspace, 'pose', 'landscape', landscape, job_path)
+        self.assertEqual(m.sha(registered), m.sha(landscape))
+        job = m.load_json(registered.parent / 'asset.json')['generation_job']
+        self.assertEqual(job['aspect_ratio'], '3:2')
+        self.assertEqual(job['pose_preset'], 'prone-elbows')
+
+    def test_pose_cli(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(m.main(['poses']), 0)
+        ids = [line.split('\t')[0] for line in out.getvalue().splitlines()]
+        self.assertCountEqual(ids, raw_presets().keys())
+        sketch = self.p / 'cli.png'
+        with redirect_stdout(StringIO()):
+            self.assertEqual(m.main(['pose-sketch', '--preset', 'stand-front', '--out', str(sketch)]), 0)
+        self.assertTrue(sketch.is_file())
+        self.assertEqual(m.load_json(sketch.with_suffix('.json'))['preset'], 'stand-front')
+        error = StringIO()
+        missing = self.p / 'missing.png'
+        with redirect_stderr(error):
+            self.assertEqual(m.main(['pose-sketch', '--preset', 'missing-pose', '--out', str(missing)]), 2)
+        self.assertTrue(error.getvalue().startswith('Error: Unknown pose preset'))
+        self.assertFalse(missing.exists())
+        self.assertFalse(missing.with_suffix('.json').exists())
+
+    def test_poses_cli_filters_category(self):
+        sitting_ids = list(m.load_json(POSE_DIRECTORY / 'sitting.json'))
+        walking_ids = list(m.load_json(POSE_DIRECTORY / 'walking.json'))
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(m.main(['poses', '--category', 'sitting']), 0)
+        rows = [row.split('\t') for row in out.getvalue().splitlines()]
+        self.assertEqual([row[0] for row in rows], sitting_ids)
+        self.assertTrue(all(row[1] == 'sitting' for row in rows))
+        expected = [[pid, 'walking'] for pid in walking_ids] + [[pid, 'sitting'] for pid in sitting_ids]
+        for first, second in (('walking', 'sitting'), ('sitting', 'walking')):
+            with self.subTest(categories=(first, second)):
+                out = StringIO()
+                with redirect_stdout(out):
+                    self.assertEqual(m.main(['poses', '--category', first, '--category', second]), 0)
+                rows = [row.split('\t') for row in out.getvalue().splitlines()]
+                self.assertEqual([row[:2] for row in rows], expected)
+
+    def test_poses_cli_contacts_for_every_preset(self):
+        out = StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(m.main(['poses', '--contacts']), 0)
+        rows = [row.split('\t') for row in out.getvalue().splitlines()]
+        presets = raw_presets()
+        self.assertCountEqual([row[0] for row in rows], presets)
+        for pid, *_, contacts in rows:
+            with self.subTest(preset=pid):
+                groups = ('left_arm', 'right_arm', 'left_leg', 'right_leg', 'torso', 'head')
+                expected = set(groups)
+                if 'props' in presets[pid]:
+                    expected.add('prop')
+                if presets[pid].get('support') == 'seat':
+                    expected.add('seat')
+                values = dict(field.split('=') for field in contacts.split())
+                self.assertEqual(set(values), expected)
+                self.assertRegex(contacts, r'\btorso=-?\d+\.\d\b')
+                self.assertAlmostEqual(min(float(value) for key, value in values.items() if key != 'seat'),
+                                       presets[pid].get('body', {}).get('airborne_cm', 0), delta=.05)
+
+    def test_pose_sheet_cli_category_and_no_overwrite(self):
+        out = self.p / 'catalog.png'
+        args = ['pose-sheet', '--out', str(out), '--category', 'sitting']
+        expected_ids = list(m.load_json(POSE_DIRECTORY / 'sitting.json'))
+        stdout = StringIO()
+        with (patch.object(m, 'render_pose', wraps=m.render_pose) as render,
+              patch.object(m.ImageDraw.ImageDraw, 'text', autospec=True,
+                           side_effect=m.ImageDraw.ImageDraw.text) as labels,
+              redirect_stdout(stdout)):
+            self.assertEqual(m.main(args), 0)
+        self.assertEqual(stdout.getvalue().strip(), str(out))
+        self.assertEqual([call.args[0]['id'] for call in render.call_args_list], expected_ids)
+        self.assertEqual([call.args[2] for call in labels.call_args_list], ['sitting', *expected_ids])
+        with Image.open(out) as image:
+            self.assertEqual(image.format, 'PNG')
+            self.assertLessEqual(image.width, 2400)
+            image.verify()
+        original = m.sha(out)
+        error = StringIO()
+        with patch.object(m, 'render_pose') as render, redirect_stderr(error):
+            self.assertEqual(m.main(args), 2)
+        render.assert_not_called()
+        self.assertIn('Output exists', error.getvalue())
+        self.assertEqual(m.sha(out), original)
+
+    def test_pose_sheet_cli_presets_categories_and_body_spec(self):
+        out = self.p / 'catalog.jpeg'
+        spec = self.p / 'body.json'
+        m.write_json(spec, {'height_cm': 175})
+        args = ['pose-sheet', '--out', str(out), '--spec', str(spec), '--category', 'sitting',
+                '--category', 'standing', '--preset', 'sit-chair', '--preset', 'run',
+                '--preset', 'stand-hand-hip', '--preset', 'stand-front']
+        with patch.object(m, 'render_pose', wraps=m.render_pose) as render, redirect_stdout(StringIO()):
+            self.assertEqual(m.main(args), 0)
+        self.assertEqual([call.args[0]['id'] for call in render.call_args_list],
+                         ['stand-front', 'stand-hand-hip', 'sit-chair'])
+        self.assertTrue(all(call.args[1]['height_cm'] == 175 for call in render.call_args_list))
+        with Image.open(out) as image:
+            self.assertEqual(image.format, 'JPEG')
+            image.verify()
 
 if __name__=='__main__': unittest.main()

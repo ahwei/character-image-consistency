@@ -1,0 +1,94 @@
+{
+  "lie-back": {
+    "label": "仰躺",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": 104, "pitch": 32},
+    "body": {"pitch": -90},
+    "joints": {
+      "head": {"yaw": -15, "pitch": -12},
+      "left_arm": {"raise": 12, "dir": 60},
+      "right_arm": {"raise": 149.1, "dir": 67.2, "twist": 46.2, "elbow": 84.2, "wrist": 24},
+      "left_leg": {"raise": 37.9, "knee": 90, "ankle": 38.4},
+      "right_leg": {"ankle": 27}
+    },
+    "description": "從右側略往下看，仰躺在地上，背部與臀部貼地，左膝彎起、左腳掌踩地，右腿伸直，右手彎過頭頂，左手放在身側，臉朝上、微轉向鏡頭。"
+  },
+  "lie-side": {
+    "label": "側躺手撐頭",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": -10, "pitch": 13},
+    "body": {"roll": 90},
+    "joints": {
+      "spine": {"side": -13},
+      "head": {"roll": 14},
+      "right_arm": {"raise": 129.9, "dir": 150.9, "twist": 155.3, "elbow": 105.6, "wrist": 61.2},
+      "left_arm": {"raise": 48.7, "dir": -56.4, "twist": 3.1, "elbow": 26.6, "wrist": 41.8},
+      "left_leg": {"raise": 50.2, "dir": -25.7, "twist": -6.6, "knee": 70.8, "ankle": 49.5},
+      "right_leg": {"raise": 19.7, "dir": 16.3, "twist": 6.2, "knee": 45.7, "ankle": 15.7}
+    },
+    "description": "從身前略往下看，右髖與右大腿外側貼地，右手肘撐地、右手托住頭，胸口微微抬起。左手放在身前地面，雙腿微彎、左腿在前，臉朝鏡頭。"
+  },
+  "lie-back-hands-head": {
+    "label": "仰躺雙手枕頭",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": 105, "pitch": 47},
+    "body": {"pitch": -90},
+    "joints": {
+      "head": {"yaw": -15, "pitch": 5},
+      "left_leg": {"raise": 3.5, "dir": 180},
+      "right_leg": {"raise": 3.5, "dir": 180},
+      "left_arm": {"raise": 125.1, "dir": 108.5, "twist": 130.7, "elbow": 116.7, "wrist": 25.4},
+      "right_arm": {"raise": 126.3, "dir": 108.6, "twist": 125.3, "elbow": 113.9, "wrist": 22.5}
+    },
+    "description": "從右側偏頭頂方向俯看，背部和臀部貼地，雙肘往兩側張開貼地，左右手交疊墊在後腦下方。左右腿伸直，雙腳腳跟貼地、腳尖朝上，臉轉向右側。"
+  },
+  "lie-back-legs-crossed": {
+    "label": "仰躺翹腳",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": -67, "pitch": 43},
+    "body": {"pitch": -90},
+    "joints": {
+      "head": {"yaw": 15, "pitch": -12},
+      "left_leg": {"raise": 38, "knee": 90, "ankle": 38},
+      "left_arm": {"raise": 34.4, "dir": 118.4, "twist": 28.3, "elbow": 13.5, "wrist": 9.9},
+      "right_arm": {"raise": 23.2, "dir": 135.7, "twist": -48.3, "elbow": 91.1, "wrist": 45},
+      "right_leg": {"raise": 51.3, "dir": 36.8, "twist": 104.7, "knee": 101.0, "ankle": 55}
+    },
+    "description": "從左前方俯看，背部、臀部與後腦貼地，左膝彎起，左腳掌平踩地面。右膝向外打開，右腳踝搭在左膝上。左臂向外放在地上，右手輕放右側下腹，臉朝上、微轉向鏡頭。"
+  },
+  "lie-side-curl": {
+    "label": "側躺蜷曲",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": -4, "pitch": 18},
+    "body": {"roll": 90},
+    "joints": {
+      "spine": {"flex": 23, "side": -3.5},
+      "head": {"pitch": 8, "roll": 38, "yaw": -6},
+      "right_leg": {"raise": 110.6, "dir": 2.6, "twist": -6.6, "knee": 141.1, "ankle": -0.3},
+      "left_leg": {"raise": 116.5, "dir": -18.5, "twist": -3.9, "knee": 138.4, "ankle": 11.1},
+      "right_arm": {"raise": 87.1, "dir": 0.8, "twist": 7.4, "elbow": 138.2, "wrist": -39.1},
+      "left_arm": {"raise": 84.5, "dir": -16.7, "twist": -63.3, "elbow": 128.8, "wrist": -30.3}
+    },
+    "description": "從身前略往下看，右側髖部、大腿外側與右腳外緣貼地，雙膝向胸前收起，左腿疊在右腿上方。右肘和右手放在地上，左手搭在右手上方，臉頰枕在靠近地面的前臂上。"
+  },
+  "lie-back-knees-up": {
+    "label": "仰躺雙膝立起",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": 73, "pitch": 33},
+    "body": {"pitch": -90},
+    "joints": {
+      "head": {"yaw": -15, "pitch": -12},
+      "left_leg": {"raise": 38, "dir": 2, "knee": 90, "ankle": 38},
+      "right_leg": {"raise": 38, "dir": 2, "knee": 90, "ankle": 38},
+      "left_arm": {"raise": 62.9, "dir": 107.4, "twist": 56.6, "elbow": 17.6, "wrist": 1.4},
+      "right_arm": {"raise": 62.9, "dir": 107.4, "twist": 56.6, "elbow": 17.6, "wrist": 1.4}
+    },
+    "description": "從右前方略往下看，背、臀和後腦貼地。雙膝朝上，左右腳掌並排平踩地面；左右手臂向兩側斜斜攤開，手肘與手掌貼地，臉朝上、微轉向鏡頭。"
+  }
+}
