@@ -759,6 +759,8 @@ def main(argv=None):
     q.add_argument('--hair',default='',help='Replace the face hairstyle; keep hair color and only explicitly named hair accessories')
     q.add_argument('--aspect',choices=FINAL_ASPECTS,help='Final output aspect ratio (default: the pose preset aspect or 2:3); only supported for the final stage')
     q.add_argument('--pose-preset',default='',help='Built-in pose ID for pose, fuse, or final; use the same ID in all three stages')
+    q=sub.add_parser('render',help='Optionally render a prepared job with an API or CLI backend'); q.add_argument('--job',required=True); q.add_argument('--out',required=True); q.add_argument('--backend',choices=('openrouter','openai','gemini','codex','agy'),required=True)
+    q.add_argument('--model'); q.add_argument('--env-file'); q.add_argument('--timeout',type=float,help='Request timeout in seconds (API: 120, CLI: 900)')
     q = sub.add_parser('poses', help='List built-in pose presets')
     q.add_argument('--category', action='append', choices=POSE_CATEGORIES, help='Filter by category (repeatable)')
     q.add_argument('--contacts', action='store_true', help='Show the lowest point of each body group in cm')
@@ -775,6 +777,7 @@ def main(argv=None):
         elif a.command=='blueprint': result=make_blueprint(load_json(a.spec),a.out)
         elif a.command=='prepare':
             prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props,a.style,a.hair,a.aspect,a.pose_preset); result=Path(a.out)
+        elif a.command=='render': from image_backends import render; return render(a)
         elif a.command == 'poses': result = list_poses(a.category, a.contacts)
         elif a.command=='pose-sketch': result=make_pose_sketch(a.preset,a.out,load_json(a.spec) if a.spec else None)
         elif a.command == 'pose-sheet':
