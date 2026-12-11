@@ -831,6 +831,18 @@ class PerspectiveCameraTests(unittest.TestCase):
         self.assertNotIn('明顯放大', level)
         self.assertNotIn('拉平成平視', level)
 
+    def test_camera_text_side_for_steep_and_back_cameras(self):
+        stand = m.get_pose('stand-front')
+        even = {'body_groups': {'head': 100, 'torso': 110}}
+        def text(camera): return m.camera_description(stand, m.resolve_camera(stand, self.spec, camera), even)
+        high_front = text('yaw=0,pitch=50,distance=200,lens=35')
+        self.assertIn('從人物正面的高角度俯拍', high_front)
+        self.assertNotIn('側面的', high_front)
+        self.assertIn('從人物正上方的高角度俯拍', text('yaw=20,pitch=75,distance=190,lens=24'))
+        self.assertIn('從人物正下方的低角度仰拍', text('yaw=0,pitch=-75,distance=190,lens=24'))
+        self.assertIn('從人物背面的', text('yaw=180,pitch=40,distance=200,lens=35'))
+        self.assertIn('從人物側面的', text('yaw=90,pitch=40,distance=200,lens=35'))
+
     def test_prepare_pose_automatically_appends_camera(self):
         job = m.prepare('pose', [self.sketch], self.p/'pose.json', pose_preset='prone-elbows')
         self.assertTrue(job['prompt'].endswith(self.metadata['camera_text']))

@@ -679,8 +679,14 @@ def camera_description(pose, camera, measurements, viewer=None):
     half = mat(ry(sp['twist']/2), rx(sp['flex']/2), rz(sp['side']/2))
     facing = vec(mat(ry(b['yaw']), rx(b['pitch']), rz(b['roll']), half, half), (0, 0, 1))
     direction = mul(camera_basis(camera)[2], -1)
-    angle = math.degrees(math.acos(max(-1, min(1, dot(facing, direction)))))
+    flat_f, flat_d = (facing[0], 0, facing[2]), (direction[0], 0, direction[2])
+    if abs(facing[1]) < .7 and dot(flat_d, flat_d) > 1e-9:
+        cosine = dot(flat_f, flat_d)/math.sqrt(dot(flat_f, flat_f)*dot(flat_d, flat_d))
+    else:
+        cosine = dot(facing, direction)
+    angle = math.degrees(math.acos(max(-1, min(1, cosine))))
     side = ('正面', '正面四分之三側', '側面', '背面四分之三側', '背面')[sum(angle > v for v in (22.5, 67.5, 112.5, 157.5))]
+    if abs(pitch) >= 70: side = '正上方' if pitch > 0 else '正下方'
     lens, distance = camera['lens_mm'], camera['distance_cm']
     framing = ('近距離廣角' if distance <= 180 else '廣角') if lens <= 28 else '望遠' if lens >= 70 else '標準焦段'
     subject = '玩家'+VIEWERS[viewer][2]+'的第一人稱視角，' if viewer else ''
