@@ -4,6 +4,8 @@ This skill has two parts: pose image generation (identity, clothing and body car
 
 ## Code map
 
+- [3D pipeline design](docs/3d-pipeline.md) / [3D 流程設計](docs/3d-pipeline.zh-TW.md): geometry, cameras, rasterization and prompt text.
+
 - `scripts/character_assets.py`: argparse and CLI dispatch; documented commands keep this entry point.
 
 Modules in `scripts/character_image/`:
