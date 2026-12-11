@@ -123,6 +123,31 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 `prepare` 檢查圖片格式、張數與重複輸入。附上 job 時，`register` 會重查 job 的階段、輸出種類、參考圖數量、編號、角色順序和雜湊，並檢查輸出畫幅。Agent 仍須確認每張參考圖符合指定用途，並記下工具實際收到的順序。`review_status` 預設為 `pending_visual_review`（待視覺審查）。
 
+## 選用：以 API 或 CLI 渲染 job
+
+`render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。
+
+```bash
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
+```
+
+| `--backend` | 預設模型 | 金鑰／帳號 |
+|---|---|---|
+| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
+| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
+| `codex` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 Codex 帳號，不傳 API 金鑰；以不詢問核准、低推理強度執行 `codex exec` |
+| `agy` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 agy 帳號，不傳 API 金鑰 |
+
+`--model ID` 可覆寫模型。API 金鑰優先取自環境變數；缺少時，`--env-file PATH` 只讀取所選後端需要的那一個 `KEY=VALUE`，忽略空白行與註解，移除成對引號，不匯出或修改環境變數。CLI 後端忽略此選項。`--timeout SEC` 預設為 API 300 秒、CLI 900 秒。
+
+執行前會檢查每張參考圖是否存在、SHA-256 是否相符，再依 `index` 遞增送出，使用 job 原文提示詞與畫幅。API 後端將參考圖與提示詞送到所選服務；CLI 後端透過本機已登入的帳號使用內建生圖工具。請先確認這些圖片與提示詞可提供給該服務或帳號。
+
+成功時會建立父資料夾，保存第一張圖片為 PNG，並印出輸出路徑；既有輸出或 sidecar 都不覆寫。`face.png` 對應 `face.render.json`，記錄後端、模型、含本機時區偏移的 ISO 8601 時間、job 路徑、依序排列的參考圖與雜湊、輸出 SHA-256、像素尺寸與檔案大小、HTTP 狀態、服務回傳的用量／費用，以及拒絕或錯誤原因。CLI 也記錄最後回覆；未指定模型時記為 `null`，代表使用 CLI 預設。後端執行失敗也會留下紀錄，金鑰會遮蔽。
+
+結束碼 `0` 表示成功，`2` 表示參數、輸入或執行錯誤；`3` 表示後端拒絕、安全機制阻擋或沒有回傳圖片，原因印在 stderr。成圖比例偏離 job 超過 3% 時保留圖片、在 stderr 警告並記入 sidecar，後續仍須檢查圖片並以 `register` 歸檔。
+
 ## 姿勢庫
 
 手邊沒有姿勢照片時，可從 15 類共 210 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
@@ -181,7 +206,7 @@ python3 -m unittest discover -s tests -v
 
 ## 限制與來源
 
-- 這是模型無關的工作流程原型。遠端 API 轉接、Blender 腳本、人體關鍵點自動評分和完整介面可依使用平台擴充。
+- 這是模型無關的工作流程原型。Blender 腳本、人體關鍵點自動評分和完整介面可依使用平台擴充。
 - 身分、體型、姿態與服裝仍需逐張檢查。
 - 整套流程整理自弎水的文章，包括分開建立臉、服裝、身材、姿勢四張卡，以及固定比例的人體底稿。本 repo 的程式、提示詞和測試都是從頭寫的。本專案尚未獨立重現文章中的測試結果。[給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
 

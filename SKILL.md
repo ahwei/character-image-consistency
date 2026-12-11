@@ -47,6 +47,31 @@ uv run --with 'Pillow>=10.0,<13' python3 scripts/character_assets.py init ./proj
 | 融合 | fuse | 姿態卡、身材卡 | fused | 依預設，未指定時 2:3 |
 | 最終生成 | final | 融合卡、服裝卡、人臉卡 | final | 依預設或 2:3，可用 `--aspect` 覆寫 |
 
+### 選用：以 API 或 CLI 渲染 job
+
+`render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。
+
+```bash
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
+```
+
+| `--backend` | 預設模型 | 金鑰／帳號 |
+|---|---|---|
+| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
+| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
+| `codex` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 Codex 帳號，不傳 API 金鑰；以不詢問核准、低推理強度執行 `codex exec` |
+| `agy` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 agy 帳號，不傳 API 金鑰 |
+
+`--model ID` 可覆寫模型。API 金鑰優先取自環境變數；缺少時，`--env-file PATH` 只讀取所選後端需要的那一個 `KEY=VALUE`，忽略空白行與註解，移除成對引號，不匯出或修改環境變數。CLI 後端忽略此選項。`--timeout SEC` 預設為 API 300 秒、CLI 900 秒。
+
+執行前會檢查每張參考圖是否存在、SHA-256 是否相符，再依 `index` 遞增送出，使用 job 原文提示詞與畫幅。API 後端將參考圖與提示詞送到所選服務；CLI 後端透過本機已登入的帳號使用內建生圖工具。請先確認這些圖片與提示詞可提供給該服務或帳號。
+
+成功時會建立父資料夾，保存第一張圖片為 PNG，並印出輸出路徑；既有輸出或 sidecar 都不覆寫。`face.png` 對應 `face.render.json`，記錄後端、模型、含本機時區偏移的 ISO 8601 時間、job 路徑、依序排列的參考圖與雜湊、輸出 SHA-256、像素尺寸與檔案大小、HTTP 狀態、服務回傳的用量／費用，以及拒絕或錯誤原因。CLI 也記錄最後回覆；未指定模型時記為 `null`，代表使用 CLI 預設。後端執行失敗也會留下紀錄，金鑰會遮蔽。
+
+結束碼 `0` 表示成功，`2` 表示參數、輸入或執行錯誤；`3` 表示後端拒絕、安全機制阻擋或沒有回傳圖片，原因印在 stderr。成圖比例偏離 job 超過 3% 時保留圖片、在 stderr 警告並記入 sidecar，後續仍須檢查圖片並以 `register` 歸檔。
+
 ### 2.1 人臉及服裝
 
 ```bash

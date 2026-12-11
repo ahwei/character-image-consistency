@@ -123,6 +123,31 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 `prepare` checks the image format, reference count and duplicate inputs. When given a job, `register` checks the job's stage, output kind, reference count, indices, role order and hashes again, and checks the output aspect ratio. The agent still needs to verify that each image fits its assigned role and record the order the tool received. The default `review_status` is `pending_visual_review`.
 
+## Optional rendering with API or CLI backends
+
+Rendering is optional. `prepare`, blueprint drawing and `register` require no backend or key, and the job JSON still works with any other image tool that accepts reference images.
+
+```bash
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
+```
+
+| `--backend` | Default model | Key or account |
+|---|---|---|
+| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
+| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
+| `codex` | Local CLI default | Uses whatever Codex account is signed in on that machine; sends no API key. Runs `codex exec` without approval prompts and with low reasoning effort |
+| `agy` | Local CLI default | Uses whatever agy account is signed in on that machine; sends no API key |
+
+Override the model with `--model ID`. API keys come from the environment first. If the key is missing, `--env-file PATH` reads simple `KEY=VALUE` lines for only the selected backend's key, ignores comments and blank lines, and strips matching quotes. It exports nothing and leaves the environment unchanged. CLI backends ignore this option. `--timeout SEC` defaults to 300 seconds for APIs and 900 seconds for CLIs.
+
+Before calling the backend, `render` checks that every reference exists and matches its SHA-256, then sends the references in ascending `index` order with the job's verbatim prompt and aspect ratio. API backends send the references and prompt to the selected service. CLI backends use their built-in image tool through the account signed in locally. Confirm that the images and prompt may be shared with that service or account before rendering.
+
+On success, it creates parent folders, saves the first image as PNG and prints its path. Existing outputs or sidecars are never overwritten. `face.png` gets a `face.render.json` sidecar containing the backend, model, ISO 8601 time with the local offset, job path, ordered reference details and hashes, output SHA-256, pixel dimensions and byte size, HTTP status, returned usage/cost, and refusal or error text. CLI runs also record the last message; the model is `null` when the local CLI default is used. Backend failures also leave a record, with keys redacted.
+
+Exit codes are `0` for success, `2` for usage, input or execution errors, and `3` for a refusal, safety block or no returned image; the reason is printed to stderr. If the output aspect ratio differs from the job by more than 3%, the image is kept, a warning is printed to stderr and the sidecar records the mismatch. Review the image and archive it with `register` afterwards.
+
 ## Pose library
 
 Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 210 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
@@ -181,7 +206,7 @@ In this second full run, Codex rendered 15 new images of a fictional adult man, 
 
 ## Limitations and credit
 
-- This is a model-agnostic workflow prototype. A remote API adapter, Blender scripts, automated body landmark scoring and a full UI are possible extensions for specific platforms.
+- This is a model-agnostic workflow prototype. Blender scripts, automated body landmark scoring and a full UI are possible extensions for specific platforms.
 - Check identity, body shape, pose and clothing in every output.
 - The workflow is distilled from 弎水's article, including the four separate face, outfit, body and pose cards and the fixed-scale body blueprint. The code, prompts and tests were written from scratch. The project has yet to reproduce the article's test results independently. [給 AI 生圖加上確定性](https://x.com/vastxie/status/2130306833642557548)
 
