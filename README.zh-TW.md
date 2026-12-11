@@ -188,13 +188,15 @@ python3 scripts/character_assets.py pose-views --preset prone-elbows --spec exam
 
 `pose-views` 產生四組 PNG／JSON 與有標籤的 `<preset>-views.png` 總覽，可重複 `--view NAME` 選 `three-quarter-high`、`standing-down`、`floor-level`、`side-level`。地板視角會配合較高的姿勢調整；遇到近裁切時，每次後退 10 公分並記錄調整量。單張草圖若有部位進入相機前 10 公分會拒絕，並提示可行距離。既有檔案不會被覆蓋。`--grid` 另外產生 `<stem>-grid.png`，包含 25 公分地板格線與可見的地平線，只供人工檢查。
 
-透視草圖另外輸出 `<stem>-pose-ref.png`，以相同身材、姿勢及預設本身的機位與投影繪製，作為姿勢基準。`pose-views` 共用一張 `<preset>-pose-ref.png`，每個視角的 metadata 都記錄其 `pose_reference: {path, sha256}`。這張圖會傳給影像模型，與只供人工檢查的格線預覽不同。`prepare` 驗證 PNG 與 SHA-256 後，把它附在既有參考圖的最後：姿態階段是圖 2、融合是圖 3、最終是圖 4，角色為 `pose_reference_view`，並記錄於 `job.camera.pose_reference`。它只核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。
+透視草圖另外輸出 `<stem>-pose-ref.png`，使用相同身材與姿勢、目標草圖的 yaw、預設的 pitch，固定採正交投影與零 roll，作為同一方向的平視參考，避免背面視角的左右手腳被對調。`pose-views` 每個不同 yaw 各產生 `<preset>-pose-ref-yaw<N>.png`，相同 yaw 共用；N 是四捨五入的 yaw，負值以 `m` 開頭，例如 `yawm165`。每個視角的 metadata 都記錄其 `pose_reference: {path, sha256}`。這張圖會傳給影像模型，與只供人工檢查的格線預覽不同。`prepare` 驗證 PNG 與 SHA-256 後，把它附在既有參考圖的最後：姿態階段是圖 2、融合是圖 3、最終是圖 4，角色為 `pose_reference_view`，並記錄於 `job.camera.pose_reference`。它只核對姿勢、重心、頭部角度與左右手腳的位置，不決定機位、服裝或臉部；機位與透視以圖 1 為準。
 
-透視 metadata 記錄相機、眼睛與目標座標、玩家姿態、頭部對遠腳的投影尺寸比，以及繁體中文 `camera_text`。臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）由頭部朝向與相機位置算出：背對鏡頭或只見側臉時，`camera_text` 會寫明，最終階段也不再要求臉部清楚可辨，避免模型把臉轉向鏡頭。身體軸線由骨盆到頸部計算；與朝向相機的方向夾角在 40° 以內或大於 140° 時，分別描述俯拍或仰拍的強烈縮短效果，要求人物不前傾、後仰或抬低頭看鏡頭。臉部偏離相機至少 30° 且仍可見時，會寫出頭部在畫面上的朝向，包含斜向，並要求視線跟隨頭部、不看鏡頭。
+透視 metadata 記錄相機、眼睛與目標座標、玩家姿態、頭部對遠腳的投影尺寸比，以及繁體中文 `camera_text`。臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）由頭部朝向與相機位置算出：背對鏡頭或只見側臉時，`camera_text` 會寫明，最終階段也不再要求臉部清楚可辨，避免模型把臉轉向鏡頭。身體軸線由骨盆到頸部計算；與朝向相機的方向夾角在 40° 以內或大於 140° 時，分別描述俯拍或仰拍的強烈縮短效果，要求人物不前傾、後仰或抬低頭看鏡頭。
+
+臉部偏離相機至少 30° 且仍可見時，依世界座標的仰角描述頭部：絕對值小於 12° 就保持水平、平視前方，否則寫出抬頭或低頭角度，記入 `measurements.face_elevation_deg`，保留原有 `face_direction_camera`。畫面方向只用左側或右側，視線跟隨頭部、不看鏡頭，不再用畫面上下或斜向描述頭部。`measurements.limb_screen_gaps` 記錄肩根、髖根投影的右減左水平間距與人物寬度的比例；兩組同號且各至少達 4% 時，加入「畫面左右」說明她自己的左右手腳各在哪一側，方向不一致或重疊則省略。
 
 使用玩家視角、yaw 偏離預設超過 30° 或 pitch 偏離超過 20° 時，主提示會移除姿勢說明中含「鏡頭」的子句。姿勢參考圖的說明後，也會立即附上同樣過濾的「姿勢真值」，保留其他姿勢與重心敘述。姿態階段以草圖當圖 1 時會自動帶入；融合與最終階段用 `--camera-sketch` 指向原始 PNG，搭配同一個 `--pose-preset`，驗證預設與 SHA-256 後帶入描述、姿勢參考圖並記錄相機。
 
-「腳的位置」句子由 3D 幾何算出，說明腳底、前腳掌或腳跟著地、離地高度、腳尖內外轉、承重腳與腳踝間距；雙腳離地則描述騰空高度。兩種投影都保存 `measurements.feet` 與 `foot_text`，透視提示在姿勢真值後帶入，俯仰絕對值至少 30° 時另提醒以文字的著地方式與腳距為準。其他身體部位距地面 3 公分內的跪姿、坐地、躺姿、手撐地等姿勢省略整句，騰空除外；腳背或腳側著地的腳省略個別描述。
+「腳的位置」句子由 3D 幾何算出，說明腳底、前腳掌或腳跟著地、離地高度、著地腳的腳尖內外轉、承重腳與腳踝間距；離地腳不描述腳尖方向，雙腳離地則描述騰空高度。兩種投影都保存 `measurements.feet` 與 `foot_text`，透視提示在姿勢真值後帶入，俯仰絕對值至少 30° 時另提醒以文字的著地方式與腳距為準。其他身體部位距地面 3 公分內的跪姿、坐地、躺姿、手撐地等姿勢省略整句，騰空除外；腳背或腳側著地的腳省略個別描述。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
