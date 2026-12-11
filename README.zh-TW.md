@@ -230,3 +230,9 @@ python3 -m unittest discover -s tests -v
 這次先生成三張來源圖，將一名原創成年女性畫成 16-bit 像素角色，再依序建卡，完成雨後黃昏書店街的直幅與橫幅 CG。臉卡用 `--style keep` 移除毛帽和有線耳機，保留棕髮、深棕色眼睛與本人右眼下的痣；兩張成圖分別使用 `--style keep --aspect 2:3` 和 `--style keep --aspect 3:2`。橫幅呈現更多街景，人物仍維持右手握杯、左手抓背帶的行走動作，雙腳也完整入鏡。姿態卡首張變成平滑 3D 灰模，補寫像素畫要求後重試一次才通過，身材與融合階段也有補上風格描述。裙長、抬頭角度與腳位仍有偏移，兩張成圖的店面配置也不同。
 
 ![像素畫來源、164 cm 底稿、資產卡、姿態卡失敗與重試、直幅成圖，以及橫幅 CG](docs/images/illustrated-cg-demo.jpg)
+
+## 範例：同一個姿勢換不同視角
+
+虛構角色 Mia 穿黑色羊毛大衣、灰色高領毛衣、百褶裙和短靴，套用三個不同類別的預設：`stand-hand-hip`、`seiza` 和 `sit-hug-knees`。`pose-views --view standing-down --view floor-level` 從兩個機位畫出每個姿勢：一個是玩家站著往下看，一個是貼近地面往上看。每個視角都從姿態卡、融合卡一路跑到成圖。`prepare` 自動帶入機位描述，融合與最終階段再用 `--camera-sketch` 沿用同一段描述。透過 OpenRouter 呼叫 `google/gemini-nano-banana-3` 共 18 次，全部一次成功，花費約 1.26 USD。每張成圖都保留了草圖的機位。站姿從地面往上看的縮短效果最明顯：前景的靴子很大，頭部在天空前顯得很小。`seiza` 的低機位比較接近平視，`sit-hug-knees` 的高機位則把抱膝畫成了蹲坐。
+
+![三個姿勢分別從站立玩家視角與地面視角畫出的透視草圖與成圖](docs/images/perspective-views.jpg)
