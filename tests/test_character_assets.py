@@ -704,6 +704,8 @@ class PerspectiveCameraTests(unittest.TestCase):
                 self.assertEqual(metadata['projection'], 'orthographic')
                 self.assertEqual(metadata['camera'], m.get_pose(pid)['camera'])
                 self.assertNotIn('camera_text', metadata)
+                self.assertNotIn('pose_reference', metadata)
+                self.assertFalse(path.with_name(path.stem+'-pose-ref.png').exists())
 
     def test_far_camera_matches_orthographic_silhouette(self):
         pose = m.get_pose('stand-front')
@@ -874,6 +876,20 @@ class PerspectiveCameraTests(unittest.TestCase):
         self.assertEqual(job['camera']['resolved'], self.metadata['camera'])
         self.assertEqual(job['camera']['sketch']['sha256'], self.metadata['sha256'])
         self.assertEqual(job['camera']['eye_world_cm'], self.metadata['eye_world_cm'])
+        self.assert_pose_reference(job, 2)
+
+    def assert_pose_reference(self, job, index, metadata=None, preset='prone-elbows'):
+        reference = (metadata or self.metadata)['pose_reference']
+        self.assertEqual(len(job['references']), index)
+        last = job['references'][-1]
+        self.assertEqual(last['index'], index)
+        self.assertEqual(last['role'], 'pose_reference_view')
+        self.assertEqual({key: last[key] for key in ('path', 'sha256')}, reference)
+        self.assertEqual(job['camera']['pose_reference'], last)
+        description = '，'.join(part.strip() for part in re.split('[，；。]', m.get_pose(preset)['description'])
+            if part.strip() and '鏡頭' not in part)+'。'
+        sentence = f'圖 {index} 是同一姿勢從預設機位繪製的參考圖，只用來核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
+        self.assertIn(sentence+'\n姿勢真值：'+description, job['prompt'])
 
     def test_prepare_fuse_final_camera_sketch(self):
         refs = self.references()
@@ -882,6 +898,7 @@ class PerspectiveCameraTests(unittest.TestCase):
                 pose_preset='prone-elbows', camera_sketch=self.sketch)
             self.assertTrue(job['prompt'].endswith(self.metadata['camera_text']))
             self.assertEqual(job['camera']['resolved'], self.metadata['camera'])
+            self.assert_pose_reference(job, count+1)
             self.assertNotIn('骨架示意', job['prompt'])
             plain = m.prepare(stage, refs[:count], self.p/f'{stage}-plain.json', pose_preset='prone-elbows')
             self.assertNotIn('camera', plain)
@@ -908,12 +925,16 @@ class PerspectiveCameraTests(unittest.TestCase):
         out = self.p/'views'
         sheet = m.make_pose_views('stand-front', out)
         self.assertEqual(sheet, out/'stand-front-views.png')
-        self.assertEqual(len(list(out.iterdir())), 9)
+        self.assertEqual(len(list(out.iterdir())), 10)
+        reference = out/'stand-front-pose-ref.png'
+        self.assertTrue(reference.is_file())
+        self.assertEqual(list(out.glob('*-pose-ref.png')), [reference])
         for view in m.POSE_VIEWS:
             png = out/f'stand-front-{view}.png'
             data = m.load_json(png.with_suffix('.json'))
             self.assertEqual(data['sha256'], m.sha(png))
             self.assertEqual(data['projection'], 'perspective')
+            self.assertEqual(data['pose_reference'], {'path': str(reference.resolve()), 'sha256': m.sha(reference)})
             self.assertEqual(data['view'], view)
             self.assertGreater(data['minimum_body_depth_cm'], 10)
             if view == 'floor-level':
@@ -953,7 +974,7 @@ class PerspectiveCameraTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             self.assertEqual(m.main(['pose-views', '--preset', 'prone-elbows', '--out-dir', str(self.p/'subset'),
                 '--view', 'side-level', '--spec', str(P.parents[1]/'examples/body_175.json')]), 0)
-        self.assertEqual(len(list((self.p/'subset').iterdir())), 3)
+        self.assertEqual(len(list((self.p/'subset').iterdir())), 4)
 
     def test_cli_invalid_camera_and_no_overwrite(self):
         for flags in (['--camera', 'distance=39'], ['--camera', 'bad=1'], ['--viewer', 'standing', '--camera', 'yaw=0'], ['--viewer-distance', '10']):
@@ -964,5 +985,166 @@ class PerspectiveCameraTests(unittest.TestCase):
         with self.assertRaises(FileExistsError): m.make_pose_sketch('prone-elbows', self.p/'blocked.png', grid=True)
         self.assertEqual(grid.read_bytes(), b'existing')
         self.assertFalse((self.p/'blocked.png').exists())
+
+    def test_pose_reference_matches_plain_default_camera_and_spec(self):
+        spec = m.validate_spec({'height_cm': 175})
+        pose = m.get_pose('stand-hand-hip')
+        for name, default in (('orthographic', pose['camera']),
+                ('perspective', {**pose['camera'], 'distance_cm': 300, 'lens_mm': 50})):
+            with self.subTest(default=name), patch.object(m, 'get_pose', return_value={**pose, 'camera': default}):
+                plain = m.make_pose_sketch('stand-hand-hip', self.p/f'{name}-plain.png', spec)
+                sketch = m.make_pose_sketch('stand-hand-hip', self.p/f'{name}-moved.png', spec,
+                    camera='yaw=60,pitch=45,distance=240,lens=24')
+                reference = self.p/f'{name}-moved-pose-ref.png'
+                metadata = m.load_json(sketch.with_suffix('.json'))
+                self.assertEqual(metadata['pose_reference'], {'path': str(reference.resolve()), 'sha256': m.sha(reference)})
+                self.assertEqual(m.sha(reference), m.sha(plain))
+                if name == 'perspective':
+                    job = m.prepare('pose', [plain], self.p/'default-perspective.json', pose_preset=pose['id'])
+                    self.assertEqual(len(job['references']), 2)
+                    self.assertEqual(job['references'][0]['sha256'], job['references'][1]['sha256'])
+
+    def test_pose_reference_no_overwrite_and_cleanup(self):
+        reference = self.p/'blocked-pose-ref.png'
+        reference.write_bytes(b'existing')
+        with self.assertRaises(FileExistsError):
+            m.make_pose_sketch('stand-front', self.p/'blocked.png', camera='distance=250')
+        self.assertEqual(list(self.p.iterdir()), [reference])
+        with patch.object(m, 'write_json', side_effect=ValueError('metadata failed')):
+            with self.assertRaisesRegex(ValueError, 'metadata failed'):
+                m.make_pose_sketch('stand-front', self.p/'failed.png', camera='distance=250', grid=True)
+        self.assertEqual(list(self.p.iterdir()), [reference])
+
+    def test_pose_views_reference_no_overwrite_and_cleanup(self):
+        out = self.p/'blocked'; out.mkdir()
+        reference = out/'stand-front-pose-ref.png'; reference.write_bytes(b'existing')
+        with self.assertRaises(FileExistsError): m.make_pose_views('stand-front', out, views=['side-level'])
+        self.assertEqual(list(out.iterdir()), [reference])
+        failed = self.p/'failed'
+        write_json = m.write_json
+        def fail_second(path, data):
+            if 'side-level' in str(path): raise ValueError('metadata failed')
+            write_json(path, data)
+        with patch.object(m, 'write_json', side_effect=fail_second):
+            with self.assertRaisesRegex(ValueError, 'metadata failed'):
+                m.make_pose_views('stand-front', failed, views=['standing-down', 'side-level'])
+        self.assertEqual(list(failed.iterdir()), [])
+
+    def test_prepare_rejects_changed_pose_reference(self):
+        reference = self.p/'changed-reference.png'
+        reference.write_bytes(Path(self.metadata['pose_reference']['path']).read_bytes()+b'changed')
+        sketch = self.p/'sketch.png'; sketch.write_bytes(self.sketch.read_bytes())
+        m.write_json(sketch.with_suffix('.json'), {**self.metadata,
+            'pose_reference': {**self.metadata['pose_reference'], 'path': str(reference)}})
+        refs = self.references()
+        for stage, count in (('pose', 1), ('fuse', 2), ('final', 3)):
+            with self.subTest(stage=stage), self.assertRaisesRegex(ValueError, 'Pose reference changed'):
+                m.prepare(stage, [sketch] if stage == 'pose' else refs[:count], self.p/f'{stage}.json',
+                    pose_preset='prone-elbows', camera_sketch=None if stage == 'pose' else sketch)
+            self.assertFalse((self.p/f'{stage}.json').exists())
+
+    def test_register_with_pose_reference(self):
+        refs = self.references()
+        for stage, count in (('pose', 1), ('fuse', 2), ('final', 3)):
+            with self.subTest(stage=stage):
+                out = self.p/f'{stage}.json'
+                job = m.prepare(stage, [self.sketch] if stage == 'pose' else refs[:count], out,
+                    pose_preset='prone-elbows', camera_sketch=None if stage == 'pose' else self.sketch)
+                generated = self.p/f'{stage}-generated.png'
+                Image.new('RGB', (300, 200), 'yellow').save(generated)
+                asset = m.register(self.p/'workspace', job['output_kind'], stage, generated, out)
+                self.assertEqual(m.load_json(asset.parent/'asset.json')['generation_job'], job)
+
+    def test_prepare_accepts_legacy_perspective_metadata(self):
+        metadata = {key: value for key, value in self.metadata.items() if key != 'pose_reference'}
+        refs = self.references()
+        with patch.object(m, 'pose_sketch_meta', return_value=metadata):
+            for stage, count in (('pose', 1), ('fuse', 2), ('final', 3)):
+                with self.subTest(stage=stage):
+                    job = m.prepare(stage, [self.sketch] if stage == 'pose' else refs[:count],
+                        self.p/f'{stage}.json', pose_preset='prone-elbows',
+                        camera_sketch=None if stage == 'pose' else self.sketch)
+                    self.assertEqual(len(job['references']), count)
+                    self.assertNotIn('pose_reference', job['camera'])
+                    self.assertNotIn('姿勢真值', job['prompt'])
+                    self.assertTrue(job['prompt'].endswith(metadata['camera_text']))
+
+    def test_register_validates_extra_reference(self):
+        refs = self.references()
+        job = m.prepare('final', refs, self.p/'final.json', pose_preset='prone-elbows', camera_sketch=self.sketch)
+        generated = self.p/'generated.png'; Image.new('RGB', (300, 200), 'yellow').save(generated)
+        last = job['references'][-1]
+        for name, changes in (('role', {'role': 'face_reference'}), ('index', {'index': 3}),
+                ('sha', {'sha256': '0'*64})):
+            changed = {**job, 'references': [*job['references'][:-1], {**last, **changes}]}
+            out = self.p/f'invalid-{name}.json'; m.write_json(out, changed)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                m.register(self.p/'workspace', 'final', name, generated, out)
+
+    def test_prepare_filters_camera_clauses_only_for_moved_camera(self):
+        pose = m.get_pose('stand-hand-hip')
+        self.assertIn('鏡頭', pose['description'])
+        filtered = '，'.join(part.strip() for part in re.split('[，；。]', pose['description'])
+            if part.strip() and '鏡頭' not in part)+'。'
+        yaw, pitch = pose['camera']['yaw'], pose['camera']['pitch']
+        cases = ((0, 0, None, False), (30, 20, None, False), (31, 0, None, True),
+            (0, 21, None, True), (360, 0, None, False), (0, 0, 'standing', True))
+        refs = self.references()
+        for index, (dy, dp, viewer, moved) in enumerate(cases):
+            sketch = {**self.metadata, 'preset': pose['id'], 'viewer': viewer,
+                'camera': {**self.metadata['camera'], 'yaw': yaw+dy, 'pitch': pitch+dp}}
+            with patch.object(m, 'pose_sketch_meta', return_value=sketch):
+                for stage, count in (('pose', 1), ('fuse', 2), ('final', 3)):
+                    with self.subTest(case=index, stage=stage):
+                        job = m.prepare(stage, [self.sketch] if stage == 'pose' else refs[:count],
+                            self.p/f'{index}-{stage}.json', pose_preset=pose['id'],
+                            camera_sketch=None if stage == 'pose' else self.sketch)
+                        hint = f'姿勢為「{pose["label"]}」：'+(filtered if moved else pose['description'])
+                        self.assertIn(hint, job['prompt'].split('\n')[0])
+                        self.assertIn('姿勢真值：'+filtered, job['prompt'])
+        plain = m.prepare('final', refs, self.p/'plain.json', pose_preset=pose['id'])
+        self.assertIn(pose['description'], plain['prompt'])
+        self.assertNotIn('姿勢真值', plain['prompt'])
+
+    def test_pose_description_filters_clauses_and_tidy_punctuation(self):
+        pose = {**self.pose, 'description': '站穩，頭朝鏡頭；右手叉腰。左腳承重，朝向鏡頭。'}
+        self.assertEqual(m.pose_description(pose, True), '站穩，右手叉腰，左腳承重。')
+        self.assertEqual(m.pose_description(pose), pose['description'])
+
+    def test_body_axis_and_gaze_follow_geometry(self):
+        stand = m.get_pose('stand-front')
+        cases = (('top', 'yaw=0,pitch=75,distance=250', '身體軸線幾乎直指鏡頭', '沒有彎腰前傾、傾身或抬頭看鏡頭'),
+            ('floor', 'yaw=0,pitch=-60,distance=250', '身體軸線朝遠離鏡頭的方向向上延伸', '沒有後仰或低頭看鏡頭'),
+            ('side', 'yaw=90,pitch=0,distance=250', '頭部朝向畫面右方', '視線跟隨頭部方向，不看鏡頭'))
+        for name, camera, phrase, rule in cases:
+            with self.subTest(camera=name):
+                _, info = m.render_pose(stand, self.spec, camera)
+                text = info['camera_text']
+                self.assertIn(phrase, text)
+                self.assertIn(rule, text)
+                self.assertEqual(text.count('。'), 1)
+                self.assertTrue(text.endswith('。'))
+        _, front = m.render_pose(stand, self.spec, 'yaw=0,pitch=0,distance=250')
+        _, back = m.render_pose(stand, self.spec, 'yaw=180,pitch=0,distance=250')
+        for phrase in ('身體軸線', '頭部朝向畫面', '視線跟隨頭部'):
+            self.assertNotIn(phrase, front['camera_text'])
+        self.assertNotIn('頭部朝向畫面', back['camera_text'])
+
+    def test_gaze_projection_includes_camera_roll(self):
+        stand = m.get_pose('stand-front')
+        for roll, direction in ((0, '右'), (45, '右下'), (-45, '右上')):
+            with self.subTest(roll=roll):
+                _, info = m.render_pose(stand, self.spec, f'yaw=90,pitch=0,roll={roll},distance=250')
+                self.assertIn(f'頭部朝向畫面{direction}方', info['camera_text'])
+
+    def test_body_axis_angle_boundaries(self):
+        pose = m.get_pose('stand-front')
+        camera = m.resolve_camera(pose, self.spec, 'distance=250')
+        for angle, top, floor in ((40, True, False), (40.1, False, False), (140, False, False), (140.1, False, True)):
+            with self.subTest(angle=angle):
+                text = m.camera_description(pose, camera,
+                    {'body_groups': {'head': 100, 'torso': 100}, 'body_axis_angle_deg': angle})
+                self.assertEqual('身體軸線幾乎直指鏡頭' in text, top)
+                self.assertEqual('身體軸線朝遠離鏡頭的方向向上延伸' in text, floor)
 
 if __name__=='__main__': unittest.main()

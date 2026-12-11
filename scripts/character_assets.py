@@ -672,6 +672,14 @@ def clip_depth(points):
             out.append(tuple(x+t*(y-x) for x, y in zip(a, b)))
     return out
 
+def camera_differs(pose, camera, viewer=None):
+    yaw_gap = abs((camera['yaw']-pose['camera']['yaw']+180)%360-180)
+    return bool(viewer) or yaw_gap > 30 or abs(camera['pitch']-pose['camera']['pitch']) > 20
+
+def vector_angle(a, b):
+    cosine = dot(a, b)/math.sqrt(dot(a, a)*dot(b, b))
+    return math.degrees(math.acos(max(-1, min(1, cosine))))
+
 def camera_description(pose, camera, measurements, viewer=None):
     pitch = camera['pitch']
     vertical = '高角度俯拍、往下看' if pitch >= 35 else '略高於目標、往下看' if pitch >= 10 else '接近平視' if pitch > -10 else '低角度仰拍、往上看'
@@ -699,13 +707,22 @@ def camera_description(pose, camera, measurements, viewer=None):
         front = '、'.join(names[k] for k, v in groups.items() if v <= near*1.08)
         rear = '、'.join(names[k] for k, v in groups.items() if v >= far/1.08)
         text += f'，{front}靠近鏡頭而明顯放大，{rear}離鏡頭最遠而明顯縮小、向遠處收束'
+    axis_angle = measurements.get('body_axis_angle_deg', 90)
+    if axis_angle <= 40:
+        text += '；直立的身體軸線幾乎直指鏡頭，身體呈強烈透視縮短，主要看見頭頂、肩膀與手臂，雙腳只從下方露出一小部分，人物沒有彎腰前傾、傾身或抬頭看鏡頭'
+    elif axis_angle > 140:
+        text += '；身體軸線朝遠離鏡頭的方向向上延伸，雙腳最近、頭部最遠，人物沒有後仰或低頭看鏡頭'
     face = measurements.get('face_visibility')
     if face == 'hidden': text += '；人物的臉朝向遠離鏡頭的方向，畫面中看不到臉，只看到後腦勺與頭髮，不要把頭或臉轉向鏡頭'
     elif face and pitch >= 60: text += '；鏡頭從上方往下看，臉部因俯角明顯縮短，主要看到頭頂與額頭，不要把臉抬起來正對鏡頭'
     elif face and pitch <= -60: text += '；鏡頭從下方往上看，臉部因仰角縮短，看得到下巴底面，不要把臉低下來正對鏡頭'
     elif face == 'profile': text += '；鏡頭只拍到臉的側面輪廓，不要把臉轉成正面'
-    yaw_gap = abs((camera['yaw']-pose['camera']['yaw']+180)%360-180)
-    if viewer or yaw_gap > 30 or abs(pitch-pose['camera']['pitch']) > 20:
+    if face != 'hidden' and measurements.get('face_angle_deg', 0) >= 30:
+        x, y, _ = measurements['face_direction_camera']
+        if x*x+y*y > 1e-9:
+            direction = ('右', '右上', '上', '左上', '左', '左下', '下', '右下')[math.floor((math.atan2(y, x)+math.pi/8)/(math.pi/4))%8]
+            text += f'；頭部朝向畫面{direction}方，視線跟隨頭部方向，不看鏡頭'
+    if camera_differs(pose, camera, viewer):
         text += '；姿勢描述裡提到的「鏡頭」是指預設機位，這張以這裡的相機位置為準，頭部與身體維持骨架上的轉向、俯仰與重心，不要為了看鏡頭而抬頭、低頭、轉頭或前傾'
     text += '；請保留此機位、角度與透視'
     if abs(pitch) >= 10: text += '，不要拉平成平視'
@@ -771,10 +788,14 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
     mark = next(p for p in parts if p['group'] == 'face')['balls']
     face_dir = add(mark[0][0], mul(ball_center(mark[1:3]), -1))
     to_eye = add(eye, mul(ball_center(head['balls']), -1))
-    face_angle = math.degrees(math.acos(max(-1, min(1, dot(face_dir, to_eye)/math.sqrt(dot(face_dir, face_dir)*dot(to_eye, to_eye))))))
+    face_angle = vector_angle(face_dir, to_eye)
+    torso_up = add(neck, mul(info['pelvis'], -1))
+    torso_to_eye = add(eye, mul(add(neck, info['pelvis']), -.5))
     measurements = {'head_to_far_foot_ratio': extent(head)/extent(foot),
         'far_foot_chain': foot['chain'], 'body_groups': {k: sum(v)/len(v) for k, v in groups.items()},
         'depth_only_magnification_ratio': view(ball_center(foot['balls']))[2]/view(ball_center(head['balls']))[2],
+        'body_axis_angle_deg': vector_angle(torso_up, torso_to_eye),
+        'face_direction_camera': [dot(face_dir, axis) for axis in (right, up, forward)],
         'face_angle_deg': face_angle, 'face_visibility': 'visible' if face_angle < 70 else 'profile' if face_angle < 115 else 'hidden'}
     extra = {'projection': 'perspective', 'camera': camera, 'eye_world_cm': eye, 'target_world_cm': target,
         'face_visibility': measurements['face_visibility'],
@@ -877,23 +898,45 @@ def render_pose(pose, s, camera=None, viewer=None, grid=False):
             lambda p: (ox+p[0]*scale, oy-p[1]*scale), None, 0, (ox, oy))
     return canvas, {**info, **extra}
 
-def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_distance=None, viewer_yaw=None, eye_height=None, grid=False, view_info=None):
+def make_pose_reference(pose, spec, path):
+    image, _ = render_pose(pose, spec)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    created = False
+    try:
+        with path.open('xb') as f:
+            created = True
+            image.save(f, format='PNG')
+        return {'path': str(path.resolve()), 'sha256': sha(path)}
+    except Exception:
+        if created: path.unlink(missing_ok=True)
+        raise
+
+def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_distance=None, viewer_yaw=None, eye_height=None, grid=False, view_info=None, pose_reference=None):
     pose, s, out = get_pose(preset), validate_spec(spec or {}), Path(out)
     if out.suffix.lower() != '.png': raise ValueError('Pose sketch output must be .png')
     meta = out.with_suffix('.json')
     grid_path = out.with_name(out.stem+'-grid.png')
-    outputs = [out, meta]+([grid_path] if grid else [])
-    if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists: {out}')
     camera = resolve_camera(pose, s, camera, viewer, viewer_distance, viewer_yaw, eye_height)
+    reference_path = out.with_name(out.stem+'-pose-ref.png') if 'distance_cm' in camera and not pose_reference else None
+    outputs = [out, meta]+([grid_path] if grid else [])+([reference_path] if reference_path else [])
+    if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists: {out}')
     image, info = render_pose(pose, s, camera, viewer, grid)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open('xb') as f: image.save(f, format='PNG')
-    created = [out]
+    created = []
     try:
+        with out.open('xb') as f:
+            created.append(out)
+            image.save(f, format='PNG')
         extra = {k: v for k, v in info.items() if k not in ('grid_image', 'pelvis', 'roots', 'ground_cm', 'seat_height_cm', 'scale_px_per_cm', 'figure_box_px')}
+        if reference_path:
+            pose_reference = make_pose_reference(pose, s, reference_path)
+            created.append(reference_path)
+        if pose_reference and 'distance_cm' in camera: extra['pose_reference'] = pose_reference
         if grid:
-            with grid_path.open('xb') as f: info['grid_image'].save(f, format='PNG')
-            created.append(grid_path)
+            with grid_path.open('xb') as f:
+                created.append(grid_path)
+                info['grid_image'].save(f, format='PNG')
             extra['grid_preview'] = {'path': str(grid_path.resolve()), 'sha256': sha(grid_path), 'spacing_cm': 25, 'human_only': True}
         if view_info: extra.update(view_info)
         write_json(meta, {'type': 'pose_sketch', 'preset': pose['id'], 'label': pose['label'],
@@ -914,46 +957,56 @@ def make_pose_views(preset, out_dir, spec=None, views=None):
     if not views or len(set(views)) != len(views): raise ValueError('Select distinct non-empty views')
     if any(v not in POSE_VIEWS for v in views): raise ValueError(f'Unknown view; choose from {", ".join(POSE_VIEWS)}')
     sheet = out_dir/f'{preset}-views.png'
+    reference_path = out_dir/f'{preset}-pose-ref.png'
     paths = [out_dir/f'{preset}-{v}.png' for v in views]
-    outputs = [sheet, *paths, *(p.with_suffix('.json') for p in paths)]
+    outputs = [sheet, reference_path, *paths, *(p.with_suffix('.json') for p in paths)]
     if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists in {out_dir}')
-    for name, path in zip(views, paths):
-        yaw, pitch, roll, distance, target = POSE_VIEWS[name]
-        requested = distance
-        if name == 'floor-level' and pose['category'] != 'prone':
-            yaw = 0 if pose['category'] == 'lying' else -15
-            parts, _, info = pose_scene(pose, s)
-            target_height = camera_targets(parts, info)[target][1]
-            pitch = math.degrees(math.atan2(20-target_height, 140))
-            distance = math.hypot(140, target_height-20)
+    reference = make_pose_reference(pose, s, reference_path)
+    created = [reference_path]
+    try:
+        for name, path in zip(views, paths):
+            yaw, pitch, roll, distance, target = POSE_VIEWS[name]
             requested = distance
-        camera = resolve_camera(pose, s, {'yaw': (pose['camera']['yaw']+yaw+180)%360-180,
-            'pitch': pitch, 'roll': roll, 'distance_cm': distance, 'lens_mm': 24, 'target': target})
-        parts, _, info = pose_scene(pose, s)
-        target_point = camera_targets(parts, info)[target]
-        forward = camera_basis(camera)[2]
-        while min(distance+dot(add(p, mul(target_point, -1)), forward)-r for pt in parts for p, r in pt['balls']) <= NEAR_CM:
-            distance += 10
-        camera['distance_cm'] = distance
-        validate_camera(camera)
-        make_pose_sketch(preset, path, s, camera=camera,
-            view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': distance-requested})
-    tile_w = 480
-    tile_h = round((tile_w-24)*POSE_ASPECTS[pose['aspect']][1]/POSE_ASPECTS[pose['aspect']][0])+76
-    canvas = Image.new('RGB', (tile_w*min(2, len(views)), tile_h*math.ceil(len(views)/2)), '#F1F3F5')
-    draw = ImageDraw.Draw(canvas)
-    try: fonts = [ImageFont.load_default(size=n) for n in (15, 14)]
-    except TypeError: fonts = [ImageFont.load_default()]*2
-    for i, (name, path) in enumerate(zip(views, paths)):
-        x, y = (i%2)*tile_w, (i//2)*tile_h
-        with Image.open(path) as image:
-            image.thumbnail((tile_w-24, tile_h-76))
-            canvas.paste(image, (x+(tile_w-image.width)//2, y+12))
-        metadata = load_json(path.with_suffix('.json'))
-        c = metadata['camera']
-        draw.text((x+12, y+tile_h-56), f'{preset} / {name}', fill=EDGE, font=fonts[0])
-        draw.text((x+12, y+tile_h-32), f'yaw {c["yaw"]:g} / pitch {c["pitch"]:.1f} / {c["distance_cm"]:.1f} cm / 24mm', fill=EDGE, font=fonts[1])
-    with sheet.open('xb') as f: canvas.save(f, format='PNG')
+            if name == 'floor-level' and pose['category'] != 'prone':
+                yaw = 0 if pose['category'] == 'lying' else -15
+                parts, _, info = pose_scene(pose, s)
+                target_height = camera_targets(parts, info)[target][1]
+                pitch = math.degrees(math.atan2(20-target_height, 140))
+                distance = math.hypot(140, target_height-20)
+                requested = distance
+            camera = resolve_camera(pose, s, {'yaw': (pose['camera']['yaw']+yaw+180)%360-180,
+                'pitch': pitch, 'roll': roll, 'distance_cm': distance, 'lens_mm': 24, 'target': target})
+            parts, _, info = pose_scene(pose, s)
+            target_point = camera_targets(parts, info)[target]
+            forward = camera_basis(camera)[2]
+            while min(distance+dot(add(p, mul(target_point, -1)), forward)-r for pt in parts for p, r in pt['balls']) <= NEAR_CM:
+                distance += 10
+            camera['distance_cm'] = distance
+            validate_camera(camera)
+            make_pose_sketch(preset, path, s, camera=camera, pose_reference=reference,
+                view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': distance-requested})
+            created.extend((path, path.with_suffix('.json')))
+        tile_w = 480
+        tile_h = round((tile_w-24)*POSE_ASPECTS[pose['aspect']][1]/POSE_ASPECTS[pose['aspect']][0])+76
+        canvas = Image.new('RGB', (tile_w*min(2, len(views)), tile_h*math.ceil(len(views)/2)), '#F1F3F5')
+        draw = ImageDraw.Draw(canvas)
+        try: fonts = [ImageFont.load_default(size=n) for n in (15, 14)]
+        except TypeError: fonts = [ImageFont.load_default()]*2
+        for i, (name, path) in enumerate(zip(views, paths)):
+            x, y = (i%2)*tile_w, (i//2)*tile_h
+            with Image.open(path) as image:
+                image.thumbnail((tile_w-24, tile_h-76))
+                canvas.paste(image, (x+(tile_w-image.width)//2, y+12))
+            metadata = load_json(path.with_suffix('.json'))
+            c = metadata['camera']
+            draw.text((x+12, y+tile_h-56), f'{preset} / {name}', fill=EDGE, font=fonts[0])
+            draw.text((x+12, y+tile_h-32), f'yaw {c["yaw"]:g} / pitch {c["pitch"]:.1f} / {c["distance_cm"]:.1f} cm / 24mm', fill=EDGE, font=fonts[1])
+        with sheet.open('xb') as f:
+            created.append(sheet)
+            canvas.save(f, format='PNG')
+    except Exception:
+        for path in created: path.unlink(missing_ok=True)
+        raise
     return sheet
 
 def make_pose_sheet(out, categories=None, presets=None, spec=None):
@@ -1034,9 +1087,14 @@ def pose_sketch_meta(path):
     except ValueError: return None
     return data if isinstance(data,dict) and data.get('type')=='pose_sketch' else None
 
-def pose_hint(pose,stage):
+def pose_description(pose,filter_camera=False):
+    if not filter_camera: return pose['description']
+    clauses = [part.strip() for part in re.split('[，；。]', pose['description']) if part.strip() and '鏡頭' not in part]
+    return '，'.join(clauses)+'。' if clauses else ''
+
+def pose_hint(pose,stage,filter_camera=False):
     if not pose: return ''
-    return f'姿勢為「{pose["label"]}」：{pose["description"]}'+SUPPORT_TEXT.get(pose['support'],('',''))[stage=='final']
+    return f'姿勢為「{pose["label"]}」：{pose_description(pose,filter_camera)}'+SUPPORT_TEXT.get(pose['support'],('',''))[stage=='final']
 
 def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props='',style=None,hair='',aspect=None,pose_preset='',camera_sketch=None):
     if style is None: style='photoreal' if stage=='final' else 'keep'
@@ -1069,7 +1127,8 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
     props=props.strip() or (pose['props']['description'] if pose and pose['props'] else ''); hair=hair.strip()
     template='pose_sketch' if sketch and stage=='pose' else 'final_keep' if stage=='final' and style=='keep' else stage
     prompt=load_json(ROOT/'references'/'prompts.json')[template].format(
-        aspect_ratio=aspect_ratio,orientation=FINAL_ASPECTS[aspect_ratio],pose_hint=pose_hint(pose,stage),
+        aspect_ratio=aspect_ratio,orientation=FINAL_ASPECTS[aspect_ratio],
+        pose_hint=pose_hint(pose,stage,bool(sketch and camera_differs(pose,sketch['camera'],sketch.get('viewer')))),
         figure_scale='' if landscape else '人物在畫面中的大小及',
         framing='保持圖 1 的人物姿勢、相機位置與角度及接觸位置，向兩側擴展畫面以呈現更多場景，不拉伸人物或改變身材比例。' if landscape else '',
         body_label=body_label or '以指定身材參考圖為準',outfit_details=outfit_details or '以服裝卡可見單品為準',
@@ -1084,6 +1143,16 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
         face_rule={'hidden':'全身入鏡，鞋履清楚可辨；依圖 1 的機位，臉部背對鏡頭而不入鏡，不要把臉轉向鏡頭。',
             'profile':'全身入鏡，鞋履清楚可辨；依圖 1 的機位，臉部只呈現側面輪廓。'}.get(sketch.get('face_visibility'))
         if face_rule: prompt=prompt.replace('全身入鏡，臉部與鞋履清楚可辨。',face_rule)
+        if 'pose_reference' in sketch:
+            reference=sketch['pose_reference']
+            if not isinstance(reference,dict) or not {'path','sha256'}<=reference.keys():
+                raise ValueError('Invalid pose_reference; redraw it with pose-sketch')
+            image=inspect_image(reference['path'])
+            if image['format']!='PNG': raise ValueError('Pose reference must be a PNG')
+            if image['sha256']!=reference['sha256']: raise ValueError('Pose reference changed since it was drawn; redraw it with pose-sketch')
+            images.append({'index':len(images)+1,'role':'pose_reference_view',**image})
+            prompt += f'\n圖 {len(images)} 是同一姿勢從預設機位繪製的參考圖，只用來核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
+            prompt += '\n姿勢真值：'+pose_description(pose,True)
         prompt += '\n'+sketch['camera_text']
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':aspect_ratio,
          'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,
@@ -1093,6 +1162,7 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             'sketch':camera_source,'camera_text':sketch.get('camera_text','')}
         for key in ('eye_world_cm','target_world_cm','viewer','head_to_far_foot_ratio','face_visibility'):
             if key in sketch: job['camera'][key]=sketch[key]
+        if images[-1]['role']=='pose_reference_view': job['camera']['pose_reference']=images[-1]
     write_json(out,job); return job
 
 def register(workspace,kind,asset_id,source,job_path=None):
@@ -1110,6 +1180,12 @@ def register(workspace,kind,asset_id,source,job_path=None):
             raise ValueError(f'Job output kind for stage {stage!r} must be {STAGE_KIND[stage]!r}, got {output_kind!r}')
         if output_kind!=kind: raise ValueError('Job output kind does not match asset kind')
         roles=ROLES[stage]; refs=job.get('references')
+        camera=job.get('camera')
+        reference=camera.get('pose_reference') if isinstance(camera,dict) else None
+        if reference is not None:
+            if stage not in POSE_STAGES or camera.get('projection')!='perspective':
+                raise ValueError('Pose reference requires a perspective pose, fuse, or final job')
+            roles+=('pose_reference_view',)
         if not isinstance(refs,list) or len(refs)!=len(roles):
             raise ValueError(f'Job stage {stage!r} requires {len(roles)} ordered references')
         for index,(ref,role) in enumerate(zip(refs,roles),1):
@@ -1120,6 +1196,7 @@ def register(workspace,kind,asset_id,source,job_path=None):
                 raise ValueError(f'Job reference {index} must have index {index}, got {ref_index!r}')
             if ref.get('role')!=role:
                 raise ValueError(f'Job reference {index} must have role {role!r}, got {ref.get("role")!r}')
+        if reference is not None and reference!=refs[-1]: raise ValueError('Job camera pose_reference must match the last reference')
         for ref in refs:
             if sha(ref['path'])!=ref['sha256']: raise ValueError(f'Reference changed since preparation: {ref["path"]}')
         # Provider may round its output size, so allow a small aspect-ratio tolerance.
