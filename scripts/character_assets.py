@@ -706,7 +706,7 @@ def camera_description(pose, camera, measurements, viewer=None):
     elif face == 'profile': text += '；鏡頭只拍到臉的側面輪廓，不要把臉轉成正面'
     yaw_gap = abs((camera['yaw']-pose['camera']['yaw']+180)%360-180)
     if viewer or yaw_gap > 30 or abs(pitch-pose['camera']['pitch']) > 20:
-        text += '；姿勢描述裡提到的「鏡頭」是指預設機位，這張以這裡的相機位置為準'
+        text += '；姿勢描述裡提到的「鏡頭」是指預設機位，這張以這裡的相機位置為準，頭部與身體維持骨架上的轉向、俯仰與重心，不要為了看鏡頭而抬頭、低頭、轉頭或前傾'
     text += '；請保留此機位、角度與透視'
     if abs(pitch) >= 10: text += '，不要拉平成平視'
     if side != '側面': text += '，不要改成一般側面構圖'

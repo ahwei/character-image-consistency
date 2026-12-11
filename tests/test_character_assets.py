@@ -857,6 +857,7 @@ class PerspectiveCameraTests(unittest.TestCase):
                 if phrase: self.assertIn(phrase, data['camera_text'])
                 else: self.assertNotIn('臉', data['camera_text'])
         self.assertIn('預設機位', m.load_json(sketches['back'].with_suffix('.json'))['camera_text'])
+        self.assertIn('不要為了看鏡頭而抬頭、低頭', m.load_json(sketches['top'].with_suffix('.json'))['camera_text'])
         refs = [self.p/f'final-ref-{i}.png' for i in range(3)]
         for i, path in enumerate(refs): Image.new('RGB', (40+i, 60), 'white').save(path)
         for name, kept in (('back', False), ('front', True)):
