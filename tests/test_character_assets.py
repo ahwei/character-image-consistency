@@ -667,6 +667,132 @@ class PosePresetTests(unittest.TestCase):
             self.assertEqual(image.format, 'JPEG')
             image.verify()
 
+class FootPositionTests(unittest.TestCase):
+    def setUp(self):
+        self.spec = m.validate_spec({})
+
+    def feet(self, preset, camera=None):
+        pose = m.get_pose(preset)
+        parts, _, info = m.pose_scene(pose, self.spec)
+        feet = m.foot_measurements(info)
+        return feet, m.foot_description(pose, self.spec, parts, feet, camera)
+
+    def test_hand_on_hip_exact_foot_sentence(self):
+        feet, text = self.feet('stand-hand-hip')
+        self.assertEqual(feet['left']['state'], 'flat')
+        self.assertEqual(feet['right']['state'], 'toe')
+        self.assertAlmostEqual(feet['left']['heel_cm'], .9, delta=.1)
+        self.assertAlmostEqual(feet['right']['heel_cm'], 2.9, delta=.1)
+        self.assertLessEqual(feet['right']['toe_cm'], 1.5)
+        self.assertLess(abs(feet['left']['toe_out_deg']), 20)
+        self.assertLess(abs(feet['right']['toe_out_deg']), 20)
+        self.assertAlmostEqual(feet['stance_cm'], 24, delta=.5)
+        self.assertEqual(feet['weight'], 'left')
+        self.assertEqual(text, '腳的位置：左腳整個腳底踩在地上；右腳腳跟抬起約 3 公分，只用前腳掌點地；重心在左腳；兩腳腳踝相距約 24 公分，比肩窄。')
+
+    def test_front_stance_without_weight(self):
+        feet, text = self.feet('stand-front')
+        self.assertEqual([feet[side]['state'] for side, _ in m.SIDES], ['flat', 'flat'])
+        self.assertIsNone(feet['weight'])
+        self.assertIn('兩腳腳踝相距約', text)
+        self.assertNotIn('重心', text)
+
+    def test_grounded_geometry_for_every_preset(self):
+        for preset, pose in m.load_poses().items():
+            with self.subTest(preset=preset):
+                parts, _, info = m.pose_scene(pose, self.spec)
+                feet = m.foot_measurements(info)
+                for side, _ in m.SIDES:
+                    foot = info['foot_geometry'][side]
+                    foot_part = next(pt for pt in parts if pt.get('foot') == side)
+                    self.assertEqual(foot['ankle'], foot_part['balls'][0][0])
+                    self.assertEqual([foot['heel'], foot['toe']], foot_part['balls'][1:])
+                    self.assertEqual(foot['sole_normal'], m.vec(foot['rotation'], (0, -1, 0)))
+                    self.assertAlmostEqual(feet[side]['sole_down'], -foot['sole_normal'][1])
+                    for end in ('heel', 'toe'):
+                        point, radius = foot[end]
+                        self.assertAlmostEqual(feet[side][end+'_cm'], point[1]-radius)
+                    self.assertIn(feet[side]['state'], ('flat', 'toe', 'heel', 'off'))
+                ankles = [info['foot_geometry'][side]['ankle'] for side, _ in m.SIDES]
+                self.assertAlmostEqual(feet['stance_cm'], math.hypot(ankles[0][0]-ankles[1][0], ankles[0][2]-ankles[1][2]))
+
+    def test_contact_threshold_and_signed_toe_angles(self):
+        for heel, toe, state in ((1.5, 1.5, 'flat'), (1.501, 1.5, 'toe'),
+                (1.5, 1.501, 'heel'), (1.501, 1.501, 'off')):
+            for yaw in (0, 70, -130):
+                with self.subTest(state=state, yaw=yaw):
+                    rotation = m.ry(yaw)
+                    info = {'pelvis_forward': m.vec(rotation, (0, 0, 1)), 'foot_geometry': {}}
+                    for side, sign in m.SIDES:
+                        info['foot_geometry'][side] = {'heel': (m.vec(rotation, (0, heel+2, 0)), 2),
+                            'toe': (m.vec(rotation, (sign*10, toe+2, 10*math.sqrt(3))), 2),
+                            'ankle': m.vec(rotation, (sign*12, 8, 0)), 'sole_normal': (0, -1, 0)}
+                    feet = m.foot_measurements(info)
+                    for side, _ in m.SIDES:
+                        self.assertEqual(feet[side]['state'], state)
+                        self.assertAlmostEqual(feet[side]['toe_out_deg'], 30)
+                    self.assertAlmostEqual(feet['stance_cm'], 24)
+
+    def test_floor_contacts_suppress_text_but_chair_and_jumps_keep_it(self):
+        for preset in ('kneel-both', 'kneel-one', 'lie-back', 'prone-elbows', 'hiphop-freeze', 'sit-cross-legged'):
+            with self.subTest(preset=preset):
+                self.assertEqual(self.feet(preset)[1], '')
+        self.assertTrue(self.feet('sit-chair')[1].startswith('腳的位置：'))
+        feet, text = self.feet('jump-star')
+        self.assertEqual([feet[side]['state'] for side, _ in m.SIDES], ['off', 'off'])
+        height = max(1, round(min(feet[side][end+'_cm'] for side, _ in m.SIDES for end in ('heel', 'toe'))))
+        self.assertEqual(text, f'腳的位置：雙腳都離地騰空，較低的腳離地約 {height} 公分。')
+
+    def test_sole_direction_and_airborne_contact_override(self):
+        pose = m.get_pose('stand-front')
+        parts, _, info = m.pose_scene(pose, self.spec)
+        feet = m.foot_measurements(info)
+        feet['left']['sole_down'] = .499
+        feet['right']['sole_down'] = .499
+        self.assertEqual(m.foot_description(pose, self.spec, parts, feet), '')
+        feet['right']['sole_down'] = .5
+        text = m.foot_description(pose, self.spec, parts, feet)
+        self.assertNotIn('左腳', text)
+        self.assertIn('右腳整個腳底踩在地上', text)
+        feet['left'].update(state='off', heel_cm=2, toe_cm=3)
+        self.assertIn('左腳整隻離地約 2 公分', m.foot_description(pose, self.spec, parts, feet))
+        contact = m.part([((0, 4, 0), 1)], m.CLAY, 'arm')
+        self.assertEqual(m.foot_description(pose, self.spec, parts+[contact], feet), '')
+        flying = {**pose, 'body': {**pose['body'], 'airborne_cm': 1}}
+        self.assertTrue(m.foot_description(flying, self.spec, parts+[contact], feet))
+        for group in ('prop', 'support'):
+            with self.subTest(group=group):
+                contact['group'] = group
+                self.assertTrue(m.foot_description(pose, self.spec, parts+[contact], feet))
+
+    def test_heel_off_toe_direction_and_shoulder_width_wording(self):
+        pose = m.get_pose('stand-front')
+        parts, _, info = m.pose_scene(pose, self.spec)
+        feet = m.foot_measurements(info)
+        feet['left'].update(state='heel', toe_cm=4.4, toe_out_deg=20)
+        feet['right'].update(state='off', heel_cm=.4, toe_cm=2, toe_out_deg=-20)
+        text = m.foot_description(pose, self.spec, parts, feet)
+        self.assertEqual(text, '腳的位置：左腳只有腳跟著地，腳尖翹起約 4 公分，腳尖朝外約 20°；右腳整隻離地約 1 公分，腳尖朝內約 20°。')
+        feet['left'].update(state='flat', toe_out_deg=19.99)
+        feet['right'].update(state='toe', toe_out_deg=-19.99)
+        for ratio, phrase in ((.849, '比肩窄'), (.85, '約與肩同寬'), (1.15, '約與肩同寬'), (1.151, '比肩寬')):
+            with self.subTest(ratio=ratio):
+                feet['stance_cm'] = self.spec['shoulder_w']*ratio
+                text = m.foot_description(pose, self.spec, parts, feet)
+                self.assertTrue(text.endswith('，'+phrase+'。'))
+                self.assertNotIn('腳尖朝', text)
+
+    def test_camera_note_only_for_steep_perspective(self):
+        note = '鏡頭的俯仰會讓腳看起來縮短或張開，腳的著地方式與兩腳間距以上面的描述為準。'
+        for pitch in (-75, -30, -29.99, 0, 29.99, 30, 75):
+            for perspective in (False, True):
+                with self.subTest(pitch=pitch, perspective=perspective):
+                    camera = {'pitch': pitch, **({'distance_cm': 250} if perspective else {})}
+                    text = self.feet('stand-hand-hip', camera)[1]
+                    self.assertEqual(note in text, perspective and abs(pitch) >= 30)
+                    self.assertEqual(self.feet('kneel-both', camera)[1], '')
+
+
 class PerspectiveCameraTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -935,6 +1061,9 @@ class PerspectiveCameraTests(unittest.TestCase):
             self.assertEqual(data['sha256'], m.sha(png))
             self.assertEqual(data['projection'], 'perspective')
             self.assertEqual(data['pose_reference'], {'path': str(reference.resolve()), 'sha256': m.sha(reference)})
+            self.assertEqual([data['measurements']['feet'][side]['state'] for side, _ in m.SIDES], ['flat', 'flat'])
+            self.assertIn('兩腳腳踝相距約', data['foot_text'])
+            self.assertEqual('鏡頭的俯仰會讓腳看起來縮短或張開' in data['foot_text'], abs(data['camera']['pitch']) >= 30)
             self.assertEqual(data['view'], view)
             self.assertGreater(data['minimum_body_depth_cm'], 10)
             if view == 'floor-level':
@@ -1110,6 +1239,45 @@ class PerspectiveCameraTests(unittest.TestCase):
         pose = {**self.pose, 'description': '站穩，頭朝鏡頭；右手叉腰。左腳承重，朝向鏡頭。'}
         self.assertEqual(m.pose_description(pose, True), '站穩，右手叉腰，左腳承重。')
         self.assertEqual(m.pose_description(pose), pose['description'])
+
+    def test_foot_metadata_and_prepare_order_for_both_projections(self):
+        pose = m.get_pose('stand-hand-hip')
+        truth = '姿勢真值：'+m.pose_description(pose, True)
+        refs = self.references()
+        for projection, camera in (('orthographic', 'pitch=75'), ('perspective', 'pitch=75,distance=250')):
+            sketch = m.make_pose_sketch(pose['id'], self.p/f'feet-{projection}.png', camera=camera)
+            metadata = m.load_json(sketch.with_suffix('.json'))
+            feet = metadata['measurements']['feet']
+            self.assertEqual((feet['left']['state'], feet['right']['state'], feet['weight']), ('flat', 'toe', 'left'))
+            self.assertAlmostEqual(feet['right']['heel_cm'], 2.9, delta=.1)
+            self.assertIn('腳的位置：', metadata['foot_text'])
+            self.assertEqual('鏡頭的俯仰會讓腳看起來縮短或張開' in metadata['foot_text'], projection == 'perspective')
+            for stage, count in (('pose', 1), ('fuse', 2), ('final', 3)):
+                with self.subTest(projection=projection, stage=stage):
+                    job = m.prepare(stage, [sketch] if stage == 'pose' else refs[:count],
+                        self.p/f'feet-{projection}-{stage}.json', pose_preset=pose['id'],
+                        camera_sketch=None if stage == 'pose' else sketch)
+                    self.assertEqual(job['camera']['foot_text'], metadata['foot_text'])
+                    if projection == 'perspective':
+                        self.assertIn(truth+'\n'+metadata['foot_text']+'\n'+metadata['camera_text'], job['prompt'])
+                        self.assertEqual(job['prompt'].count(metadata['foot_text']), 1)
+                    else:
+                        self.assertNotIn('腳的位置：', job['prompt'])
+                        legacy = {key: value for key, value in metadata.items() if key not in ('measurements', 'foot_text')}
+                        with patch.object(m, 'pose_sketch_meta', return_value=legacy):
+                            previous = m.prepare(stage, [sketch] if stage == 'pose' else refs[:count],
+                                self.p/f'legacy-{stage}.json', pose_preset=pose['id'],
+                                camera_sketch=None if stage == 'pose' else sketch)
+                        self.assertEqual(job['prompt'], previous['prompt'])
+
+    def test_legacy_perspective_skips_foot_text_without_pose_truth(self):
+        sketch = m.make_pose_sketch('stand-hand-hip', self.p/'feet-legacy.png', camera='distance=250')
+        metadata = m.load_json(sketch.with_suffix('.json'))
+        del metadata['pose_reference']
+        with patch.object(m, 'pose_sketch_meta', return_value=metadata):
+            job = m.prepare('pose', [sketch], self.p/'feet-legacy-job.json', pose_preset='stand-hand-hip')
+        self.assertNotIn('姿勢真值：', job['prompt'])
+        self.assertNotIn('腳的位置：', job['prompt'])
 
     def test_body_axis_and_gaze_follow_geometry(self):
         stand = m.get_pose('stand-front')

@@ -487,7 +487,7 @@ def pose_scene(pose, s):
     base = add(nose, mul(fwd, s['head_d_cm']/2-1))
     parts.append(part([(add(nose, mul(fwd, s['head_d_cm']/2+4)), 0), (add(base, mul(lat, 3.2)), 0),
         (add(base, mul(lat, -3.2)), 0), (add(base, mul(down, 3.5)), 0)], MARK, 'face'))
-    roots, hands = {}, {}
+    roots, hands, feet = {}, {}, {}
     for name, sgn in SIDES:
         a, chain = j[f'{name}_arm'], f'{name}_arm'
         shoulder = upper(d['shoulder']-s['upper_arm_w']*.3, sgn*(s['shoulder_w']/2-s['upper_arm_w']*.35))
@@ -513,12 +513,14 @@ def pose_scene(pose, s):
         fr = s['ankle_d']*.32
         heel = add(ankle, vec(ra, (0, -(7.5-fr), -s['foot_length']*.2)))
         toe = add(ankle, vec(ra, (0, -(7.5-fr*.75), s['foot_length']*.78)))
+        feet[name] = {'heel': (heel, fr), 'toe': (toe, fr*.75), 'ankle': ankle,
+            'rotation': ra, 'sole_normal': vec(ra, (0, -1, 0))}
         thigh_r = (s['thigh_w']+s['thigh_d'])/4
         roots[chain] = hip
         parts += [part([(hip, thigh_r), (knee, (s['knee_w']+s['knee_d'])/4)], 'limb', 'leg', chain),
             part([(hip, thigh_r*1.05), (add(hip, vec(rt, (0, -d['thigh']*.3, 0))), thigh_r*1.03)], 'shorts', 'leg', chain, seat=True),
             part([(knee, (s['knee_w']+s['knee_d'])/4), (calf, (s['calf_w']+s['calf_d'])/4), (ankle, (s['ankle_w']+s['ankle_d'])/4)], 'limb', 'leg', chain),
-            part([(ankle, (s['ankle_w']+s['ankle_d'])/4), (heel, fr), (toe, fr*.75)], 'limb', 'leg', chain)]
+            {**part([(ankle, (s['ankle_w']+s['ankle_d'])/4), (heel, fr), (toe, fr*.75)], 'limb', 'leg', chain), 'foot': name}]
     prop = pose['props']
     if prop:
         held = [hands[k] for k in (('left', 'right') if prop['hand'] == 'both' else (prop['hand'],))]
@@ -544,6 +546,11 @@ def pose_scene(pose, s):
     lift = b['airborne_cm'] - min(p[1]-r for pt in parts for p, r in pt['balls'])
     shift = (0, lift, 0)
     for pt in parts: pt['balls'] = [(add(p, shift), r) for p, r in pt['balls']]
+    for foot in feet.values():
+        foot['ankle'] = add(foot['ankle'], shift)
+        for end in ('heel', 'toe'):
+            p, r = foot[end]
+            foot[end] = (add(p, shift), r)
     roots = {k: add(v, shift) for k, v in roots.items()}
     pelvis = shift
     yaw = ry(b['yaw'])
@@ -570,7 +577,54 @@ def pose_scene(pose, s):
     cx, cz, ax, az = (min(xs)+max(xs))/2, (min(zs)+max(zs))/2, (max(xs)-min(xs))/2+10, (max(zs)-min(zs))/2+10
     shadow = part([((cx+ax*math.cos(2*math.pi*i/32), 0, cz+az*math.sin(2*math.pi*i/32)), 0) for i in range(32)], FLOOR, 'shadow')
     return parts, [shadow, *back], {'pelvis': pelvis, 'roots': roots, 'seat_height_cm': seat_height,
+        'foot_geometry': feet, 'pelvis_forward': vec(r0, (0, 0, 1)),
         'ground_cm': min(p[1]-r for pt in parts for p, r in pt['balls'])}
+
+def foot_measurements(info):
+    feet, forward = {}, info['pelvis_forward']
+    for side, sign in SIDES:
+        foot = info['foot_geometry'][side]
+        heel, toe = (max(0, foot[end][0][1]-foot[end][1]) for end in ('heel', 'toe'))
+        direction = add(foot['toe'][0], mul(foot['heel'][0], -1))
+        angle = math.degrees(math.atan2(forward[2]*direction[0]-forward[0]*direction[2],
+            forward[0]*direction[0]+forward[2]*direction[2])) if math.hypot(*forward[::2])*math.hypot(*direction[::2]) > 1e-8 else 0
+        feet[side] = {'state': ('flat' if toe <= 1.5 else 'heel') if heel <= 1.5 else ('toe' if toe <= 1.5 else 'off'),
+            'heel_cm': heel, 'toe_cm': toe, 'toe_out_deg': sign*angle, 'sole_down': -foot['sole_normal'][1]}
+    ankles = [info['foot_geometry'][side]['ankle'] for side, _ in SIDES]
+    feet['stance_cm'] = math.hypot(ankles[0][0]-ankles[1][0], ankles[0][2]-ankles[1][2])
+    flat = [side for side, _ in SIDES if feet[side]['state'] == 'flat']
+    feet['weight'] = flat[0] if len(flat) == 1 else None
+    return feet
+
+def foot_description(pose, s, parts, feet, camera=None):
+    if not pose['body']['airborne_cm'] and any(min(p[1]-r for p, r in pt['balls']) <= 3
+            for pt in parts if not pt.get('foot') and pt['group'] not in ('prop', 'support')): return ''
+    def number(value): return max(1, round(value))
+    clauses = []
+    if all(feet[side]['state'] == 'off' for side, _ in SIDES):
+        height = min(feet[side][end+'_cm'] for side, _ in SIDES for end in ('heel', 'toe'))
+        clauses.append(f'雙腳都離地騰空，較低的腳離地約 {number(height)} 公分')
+    else:
+        for side, label in (('left', '左'), ('right', '右')):
+            foot = feet[side]
+            if foot['state'] != 'off' and foot['sole_down'] < .5: continue
+            text = {'flat': f'{label}腳整個腳底踩在地上',
+                'toe': f'{label}腳腳跟抬起約 {number(foot["heel_cm"])} 公分，只用前腳掌點地',
+                'heel': f'{label}腳只有腳跟著地，腳尖翹起約 {number(foot["toe_cm"])} 公分',
+                'off': f'{label}腳整隻離地約 {number(min(foot["heel_cm"], foot["toe_cm"]))} 公分'}[foot['state']]
+            if abs(foot['toe_out_deg']) >= 20:
+                text += f'，腳尖朝{"外" if foot["toe_out_deg"] > 0 else "內"}約 {number(abs(foot["toe_out_deg"]))}°'
+            clauses.append(text)
+        if not clauses: return ''
+        if feet['weight']: clauses.append(f'重心在{"左" if feet["weight"] == "left" else "右"}腳')
+        if all(feet[side]['state'] != 'off' for side, _ in SIDES):
+            width = feet['stance_cm']
+            relation = '比肩窄' if width < s['shoulder_w']*.85 else '比肩寬' if width > s['shoulder_w']*1.15 else '約與肩同寬'
+            clauses.append(f'兩腳腳踝相距約 {number(width)} 公分，{relation}')
+    text = '腳的位置：'+'；'.join(clauses)+'。'
+    if camera and 'distance_cm' in camera and abs(camera['pitch']) >= 30:
+        text += '鏡頭的俯仰會讓腳看起來縮短或張開，腳的著地方式與兩腳間距以上面的描述為準。'
+    return text
 
 def pose_contacts(pose, spec):
     parts, _, info = pose_scene(pose, spec)
@@ -791,7 +845,7 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
     face_angle = vector_angle(face_dir, to_eye)
     torso_up = add(neck, mul(info['pelvis'], -1))
     torso_to_eye = add(eye, mul(add(neck, info['pelvis']), -.5))
-    measurements = {'head_to_far_foot_ratio': extent(head)/extent(foot),
+    measurements = {'feet': foot_measurements(info), 'head_to_far_foot_ratio': extent(head)/extent(foot),
         'far_foot_chain': foot['chain'], 'body_groups': {k: sum(v)/len(v) for k, v in groups.items()},
         'depth_only_magnification_ratio': view(ball_center(foot['balls']))[2]/view(ball_center(head['balls']))[2],
         'body_axis_angle_deg': vector_angle(torso_up, torso_to_eye),
@@ -803,6 +857,7 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
         'sensor_height_mm': 24, 'vertical_fov_deg': math.degrees(2*math.atan(12/focal)),
         'measurements': measurements, 'head_to_far_foot_ratio': measurements['head_to_far_foot_ratio'],
         'camera_text': camera_description(pose, camera, measurements, viewer),
+        'foot_text': foot_description(pose, s, parts, measurements['feet'], camera),
         'scale_px_per_cm': scale*focal/camera['distance_cm'], 'figure_box_px': list(layer.getchannel('A').getbbox())}
     if grid:
         extra['grid_image'], extra['horizon_visible'] = floor_grid(layer, info, view, project, screen, (right, up, forward), focal*scale, (ox, oy))
@@ -891,7 +946,9 @@ def render_pose(pose, s, camera=None, viewer=None, grid=False):
     layer = sketch.finish()
     canvas.paste(layer, (0, 0), layer.getchannel('A'))
     box_px = list(layer.getchannel('A').getbbox())
-    extra = {'projection': 'orthographic', 'scale_px_per_cm': scale, 'figure_box_px': box_px}
+    feet = foot_measurements(info)
+    extra = {'projection': 'orthographic', 'scale_px_per_cm': scale, 'figure_box_px': box_px,
+        'measurements': {'feet': feet}, 'foot_text': foot_description(pose, s, parts, feet, camera)}
     if grid:
         extra['grid_image'], extra['horizon_visible'] = floor_grid(layer, info,
             lambda p: (dot(p, right), dot(p, up), dot(p, view)), lambda p: p[:2],
@@ -928,7 +985,7 @@ def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_di
         with out.open('xb') as f:
             created.append(out)
             image.save(f, format='PNG')
-        extra = {k: v for k, v in info.items() if k not in ('grid_image', 'pelvis', 'roots', 'ground_cm', 'seat_height_cm', 'scale_px_per_cm', 'figure_box_px')}
+        extra = {k: v for k, v in info.items() if k not in ('grid_image', 'pelvis', 'roots', 'foot_geometry', 'pelvis_forward', 'ground_cm', 'seat_height_cm', 'scale_px_per_cm', 'figure_box_px')}
         if reference_path:
             pose_reference = make_pose_reference(pose, s, reference_path)
             created.append(reference_path)
@@ -1153,13 +1210,14 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             images.append({'index':len(images)+1,'role':'pose_reference_view',**image})
             prompt += f'\n圖 {len(images)} 是同一姿勢從預設機位繪製的參考圖，只用來核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
             prompt += '\n姿勢真值：'+pose_description(pose,True)
+            if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':aspect_ratio,
          'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,
          'pose_preset':pose['id'] if pose else '','status':'prepared_not_generated'}
     if sketch:
         job['camera']={'projection':sketch.get('projection','orthographic'),'resolved':sketch['camera'],
-            'sketch':camera_source,'camera_text':sketch.get('camera_text','')}
+            'sketch':camera_source,'camera_text':sketch.get('camera_text',''),'foot_text':sketch.get('foot_text','')}
         for key in ('eye_world_cm','target_world_cm','viewer','head_to_far_foot_ratio','face_visibility'):
             if key in sketch: job['camera'][key]=sketch[key]
         if images[-1]['role']=='pose_reference_view': job['camera']['pose_reference']=images[-1]
