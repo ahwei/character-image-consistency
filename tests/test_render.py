@@ -20,7 +20,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import character_assets as assets
-import image_backends as backends
+from character_image import backends
 
 class RenderTests(unittest.TestCase):
     def setUp(self):
