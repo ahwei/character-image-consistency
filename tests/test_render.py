@@ -47,6 +47,9 @@ class RenderTests(unittest.TestCase):
         self.agent = patch.object(backends.subprocess, 'run')
         self.run = self.agent.start()
         self.addCleanup(self.agent.stop)
+        self.home = patch.object(Path, 'home', return_value=self.root)
+        self.home.start()
+        self.addCleanup(self.home.stop)
 
     def image(self, color='purple', size=(20, 30), fmt='PNG'):
         stream = io.BytesIO()
@@ -82,6 +85,145 @@ class RenderTests(unittest.TestCase):
 
     def sidecar(self, output=None):
         return json.loads((output or self.out).with_suffix('.render.json').read_text(encoding='utf-8'))
+
+    def recovery_candidate(self, name='exec-image.png', data=None, age_ns=1_000_000_000):
+        started = 1_700_000_000_000_000_000
+        clock = patch('time.time_ns', return_value=started)
+        clock.start()
+        self.addCleanup(clock.stop)
+        session = '12345678-1234-5678-9abc-123456789abc'
+        directory = self.root/'.codex'/'generated_images'/session
+        directory.mkdir(parents=True, exist_ok=True)
+        candidate = directory/name
+        candidate.write_bytes(self.image() if data is None else data)
+        os.utime(candidate, ns=(started+age_ns, started+age_ns))
+        self.run.return_value = SimpleNamespace(returncode=0, stdout='Image saved to default folder',
+            stderr=f'session id: {session}\n')
+        return candidate
+
+    def assert_recovery_failed(self, count, backend='codex'):
+        code, stdout, stderr = self.invoke(backend)
+        self.assertEqual((code, stdout), (2, ''))
+        self.assertIn('Agent produced no valid output image', stderr)
+        self.assertIn(f'recovery candidates: {count}', stderr)
+        self.assertNotIn('recovered_from', self.sidecar())
+        return stderr
+
+    def test_codex_recovers_default_image_and_records_source(self):
+        candidate = self.recovery_candidate()
+        for channel in ('stdout', 'stderr'):
+            with self.subTest(channel=channel):
+                out = self.root/f'recovered-{channel}.png'
+                process = self.run.return_value
+                process.stdout, process.stderr = '', ''
+                setattr(process, channel, f'session id: {candidate.parent.name}\n')
+                def agent(args, **kwargs):
+                    Path(args[args.index('-o')+1]).write_text('Image saved to default folder')
+                    return process
+                self.run.side_effect = agent
+                self.assertEqual(self.invoke('codex', output=out), (0, f'{out}\n', ''))
+                with Image.open(out) as image: self.assertEqual(image.size, (20, 30))
+                self.assertEqual(self.sidecar(out)['recovered_from'], str(candidate))
+                self.assertTrue(self.sidecar(out)['aspect_ratio_check']['matches'])
+                self.assertEqual(candidate.read_bytes(), self.image())
+        self.urlopen.assert_not_called()
+
+    def test_codex_does_not_recover_old_image(self):
+        self.recovery_candidate(age_ns=-1_000_000_000)
+        self.assert_recovery_failed(0)
+        self.assertFalse(self.out.exists())
+
+    def test_codex_does_not_recover_image_at_start_time(self):
+        self.recovery_candidate(age_ns=0)
+        self.assert_recovery_failed(0)
+        self.assertFalse(self.out.exists())
+
+    def test_codex_does_not_recover_multiple_images(self):
+        self.recovery_candidate()
+        self.recovery_candidate('exec-second.png')
+        self.assert_recovery_failed(2)
+        self.assertFalse(self.out.exists())
+
+    def test_codex_does_not_recover_without_valid_session_id(self):
+        self.recovery_candidate()
+        for index, header in enumerate(('', 'session id: ../../other',
+            'session id: 12345678-1234-5678-9abc-123456789abc-extra')):
+            with self.subTest(header=header):
+                self.out = self.root/f'no-session-{index}.png'
+                self.run.return_value.stderr = header
+                self.assert_recovery_failed(0)
+                self.assertFalse(self.out.exists())
+
+    def test_codex_skips_symlink_candidate(self):
+        candidate = self.recovery_candidate()
+        target = self.root/'outside.png'
+        candidate.rename(target)
+        candidate.symlink_to(target)
+        self.assert_recovery_failed(0)
+        self.assertFalse(self.out.exists())
+        self.assertEqual(target.read_bytes(), self.image())
+
+    def test_codex_skips_symlink_session_directory(self):
+        candidate = self.recovery_candidate()
+        target = self.root/'outside'
+        candidate.parent.rename(target)
+        candidate.parent.symlink_to(target, target_is_directory=True)
+        self.assert_recovery_failed(0)
+        self.assertFalse(self.out.exists())
+
+    def test_codex_rejects_invalid_recovery_image(self):
+        self.recovery_candidate(data=b'not an image')
+        self.assert_recovery_failed(1)
+        self.assertFalse(self.out.exists())
+
+    def test_codex_checks_recovery_aspect_tolerance(self):
+        for width, succeeds in ((206, True), (207, False)):
+            with self.subTest(width=width):
+                candidate = self.recovery_candidate(data=self.image(size=(width, 300)))
+                self.out = self.root/f'recovery-width-{width}.png'
+                if succeeds:
+                    self.assertEqual(self.invoke('codex')[0], 0)
+                    self.assertEqual(self.sidecar()['recovered_from'], str(candidate))
+                else:
+                    self.assert_recovery_failed(1)
+                    self.assertFalse(self.out.exists())
+
+    def test_agy_does_not_recover_codex_image(self):
+        self.recovery_candidate()
+        with patch.object(Path, 'glob') as glob:
+            code, _, stderr = self.invoke('agy')
+        self.assertEqual(code, 2)
+        self.assertIn('Agent produced no valid output image', stderr)
+        self.assertNotIn('recovery candidates', stderr)
+        self.assertNotIn('recovered_from', self.sidecar())
+        self.assertFalse(self.out.exists())
+        glob.assert_not_called()
+
+    def test_codex_recovery_does_not_overwrite_invalid_output(self):
+        self.recovery_candidate()
+        def agent(args, **kwargs):
+            self.out.write_bytes(b'keep existing output')
+            return self.run.return_value
+        self.run.side_effect = agent
+        self.assert_recovery_failed(1)
+        self.assertEqual(self.out.read_bytes(), b'keep existing output')
+
+    def test_codex_valid_output_takes_precedence_over_recovery(self):
+        self.recovery_candidate()
+        def agent(args, **kwargs):
+            self.out.write_bytes(self.image('yellow'))
+            return self.run.return_value
+        self.run.side_effect = agent
+        self.assertEqual(self.invoke('codex')[0], 0)
+        self.assertNotIn('recovered_from', self.sidecar())
+        with Image.open(self.out) as image: self.assertEqual(image.getpixel((0, 0)), (255, 255, 0))
+
+    def test_codex_refusal_takes_precedence_over_recovery(self):
+        self.recovery_candidate()
+        self.run.return_value.stdout = 'REFUSED: safety restriction'
+        self.assertEqual(self.invoke('codex')[0], 3)
+        self.assertNotIn('recovered_from', self.sidecar())
+        self.assertFalse(self.out.exists())
 
     def multipart(self, request):
         return BytesParser(policy=default).parsebytes(
