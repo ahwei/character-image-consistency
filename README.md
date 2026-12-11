@@ -4,6 +4,8 @@ English | [繁體中文](README.zh-TW.md)
 
 Build reusable face, outfit, body and pose cards to keep a character consistent across full-body images. Combine the body and pose into one card, then render the final image from that card, the outfit card and the face card, in that order. The Python CLI draws reproducible 2D body blueprints, prepares jobs with ordered references and archives the resulting assets. The agent follows the [skill instructions](SKILL.md) to generate the images.
 
+This skill has two parts: [Pose image generation](#pose-image-generation) builds the reusable cards, and [Multi-view](#multi-view) controls perspective cameras and player viewpoints. Installation, quick start and rendering backends are shared.
+
 ## Installation
 
 ### Any agent: the `skills` CLI
@@ -91,7 +93,9 @@ These fields are for illustrative geometry. Anthropometric statistics and medica
 
 The CLI uses illustrative defaults for omitted fields. When you change the height, adjust the related dimensions to define the intended build. Width and depth are straight-line measurements in centimetres. Provide front-view width and side-view depth separately, since a circumference gives neither measurement on its own. The CLI rejects unreasonable values and shapes that extend outside their allotted view. Its checks cover basic geometry only, with no full anthropometric or 3D anatomical validation.
 
-## Image generation workflow
+## Pose image generation
+
+### Image generation workflow
 
 1. Use `prepare` to create a job JSON with the prompt, reference order, aspect ratio and SHA-256 hashes of the source images. If the pose involves a prop, repeat the same `--props` description in the `pose`, `fuse` and `final` stages.
 2. Send the prompt and reference images to the image tool in `references[].index` order. Set the aspect ratio using the tool's supported method. Follow the skill instructions to build the individual cards and the fused card before rendering the final image.
@@ -123,32 +127,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 `prepare` checks the image format, reference count and duplicate inputs. When given a job, `register` checks the job's stage, output kind, reference count, indices, role order and hashes again, and checks the output aspect ratio. The agent still needs to verify that each image fits its assigned role and record the order the tool received. The default `review_status` is `pending_visual_review`.
 
-## Optional rendering with API or CLI backends
-
-Rendering is optional. `prepare`, blueprint drawing and `register` require no backend or key, and the job JSON still works with any other image tool that accepts reference images.
-
-```bash
-python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
-python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
-```
-
-| `--backend` | Default model | Key or account |
-|---|---|---|
-| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
-| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
-| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
-| `codex` | Local CLI default | Uses whatever Codex account is signed in on that machine; sends no API key. Runs `codex exec` without approval prompts and with low reasoning effort |
-| `agy` | Local CLI default | Uses whatever agy account is signed in on that machine; sends no API key |
-
-Override the model with `--model ID`. API keys come from the environment first. If the key is missing, `--env-file PATH` reads simple `KEY=VALUE` lines for only the selected backend's key, ignores comments and blank lines, and strips matching quotes. It exports nothing and leaves the environment unchanged. CLI backends ignore this option. `--timeout SEC` defaults to 300 seconds for APIs and 900 seconds for CLIs.
-
-Before calling the backend, `render` checks that every reference exists and matches its SHA-256, then sends the references in ascending `index` order with the job's verbatim prompt and aspect ratio. API backends send the references and prompt to the selected service. CLI backends use their built-in image tool through the account signed in locally. Confirm that the images and prompt may be shared with that service or account before rendering.
-
-On success, it creates parent folders, saves the first image as PNG and prints its path. Existing outputs or sidecars are never overwritten. `face.png` gets a `face.render.json` sidecar containing the backend, model, ISO 8601 time with the local offset, job path, ordered reference details and hashes, output SHA-256, pixel dimensions and byte size, HTTP status, returned usage/cost, and refusal or error text. CLI runs also record the last message; the model is `null` when the local CLI default is used. Backend failures also leave a record, with keys redacted.
-
-Exit codes are `0` for success, `2` for usage, input or execution errors, and `3` for a refusal, safety block or no returned image; the reason is printed to stderr. If the output aspect ratio differs from the job by more than 3%, the image is kept, a warning is printed to stderr and the sidecar records the mismatch. Review the image and archive it with `register` afterwards.
-
-## Pose library
+### Pose library
 
 Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 210 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
@@ -192,7 +171,11 @@ The 100 idol presets were checked only as local sketches and have yet to be run 
 
 ![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 
-## Perspective and viewpoints
+## Multi-view
+
+Implementation details: [How the 3D pipeline works](docs/3d-pipeline.md).
+
+### Perspective and viewpoints
 
 Pose sketches use orthographic projection by default. Add `--camera` with comma-separated `yaw,pitch,roll,distance,lens,target` assignments; a known distance enables perspective. Distance is camera-to-target in cm (40–2000), positive pitch looks down (−85–85°), yaw spans −180–180° and roll −45–45°. Lens is 14–200mm equivalent with a 24mm sensor height; targets are `head`, `chest` or `pelvis`. Missing values follow the preset, then roll 0, lens 35 and target chest. The figure fits the canvas automatically: distance controls foreshortening, while changing only the lens preserves the fitted silhouette.
 
@@ -229,6 +212,33 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset prone-el
 ```
 
 Image models tend to soften perspective, especially when the absolute camera pitch exceeds about 60°. A pitch of 60° or less is the practical range for high and low shots. At every stage, compare the camera angle, occlusion and foreshortening against the original sketch before continuing.
+
+## Optional rendering with API or CLI backends
+
+Rendering is optional. `prepare`, blueprint drawing and `register` require no backend or key, and the job JSON still works with any other image tool that accepts reference images.
+
+```bash
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
+```
+
+| `--backend` | Default model | Key or account |
+|---|---|---|
+| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
+| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
+| `codex` | Local CLI default | Uses whatever Codex account is signed in on that machine; sends no API key. Runs `codex exec` without approval prompts and with low reasoning effort |
+| `agy` | Local CLI default | Uses whatever agy account is signed in on that machine; sends no API key |
+
+Override the model with `--model ID`. API keys come from the environment first. If the key is missing, `--env-file PATH` reads simple `KEY=VALUE` lines for only the selected backend's key, ignores comments and blank lines, and strips matching quotes. It exports nothing and leaves the environment unchanged. CLI backends ignore this option. `--timeout SEC` defaults to 300 seconds for APIs and 900 seconds for CLIs.
+
+Before calling the backend, `render` checks that every reference exists and matches its SHA-256, then sends the references in ascending `index` order with the job's verbatim prompt and aspect ratio. API backends send the references and prompt to the selected service. CLI backends use their built-in image tool through the account signed in locally. Confirm that the images and prompt may be shared with that service or account before rendering.
+
+On success, it creates parent folders, saves the first image as PNG and prints its path. Existing outputs or sidecars are never overwritten. `face.png` gets a `face.render.json` sidecar containing the backend, model, ISO 8601 time with the local offset, job path, ordered reference details and hashes, output SHA-256, pixel dimensions and byte size, HTTP status, returned usage/cost, and refusal or error text. CLI runs also record the last message; the model is `null` when the local CLI default is used. Backend failures also leave a record, with keys redacted.
+
+Exit codes are `0` for success, `2` for usage, input or execution errors, and `3` for a refusal, safety block or no returned image; the reason is printed to stderr. If the output aspect ratio differs from the job by more than 3%, the image is kept, a warning is printed to stderr and the sidecar records the mismatch. Review the image and archive it with `register` afterwards.
+
+When the codex backend saves its image in Codex's own folder instead of the requested path, `render` looks in `~/.codex/generated_images/<session id>/`, copies the single new PNG and records `recovered_from` in the sidecar.
 
 ## Tests
 
@@ -269,3 +279,32 @@ An original adult woman was generated in detailed 16-bit pixel art, then built i
 The fictional character Mia, in a black wool coat, grey turtleneck, pleated skirt and ankle boots, went through three presets from different categories: `stand-hand-hip`, `seiza` and `sit-hug-knees`. `pose-views --view standing-down --view floor-level` drew each preset from two cameras: a player standing over her and a camera near the floor. Each view ran the full chain from pose card through fused card to final. `prepare` added the camera text automatically, and `--camera-sketch` carried it into the fuse and final stages. All 18 calls to `google/gemini-nano-banana-3` through OpenRouter succeeded on the first attempt, for about 1.26 USD. Every final kept the camera of its sketch. The standing figure seen from the floor shows the strongest foreshortening, with her boots large in the foreground and her head small against the sky. The low view of `seiza` came out closer to eye level, and the high view of `sit-hug-knees` loosened the knee hug into a crouch.
 
 ![Perspective sketches and finals for three presets, seen by a standing viewer and from floor level](docs/images/perspective-views.jpg)
+
+## Example: one pose from 12 viewpoints
+
+An original anime test character was made from a text prompt for this test: silver hair in a low ponytail, blunt bangs, purple eyes, a mole under her left eye, a dark green trench coat, cream turtleneck, black trousers and brown ankle boots. The preset is `stand-hand-hip`, and the scene is a rooftop deck at dusk. The images were rendered with the `render` command's codex backend on 2026-12-11 (Asia/Taipei).
+
+Only the camera settings change between views. The eight turnaround views use yaw 15, 60, 105, 150, -165, -120, -75 and -30 at pitch 8°, distance 230 cm and lens 35 mm. The last four keep yaw 15:
+
+| Pitch | Distance (cm) | Lens (mm) |
+|---|---:|---:|
+| 45° | 200 | 28 |
+| 75° | 190 | 24 |
+| -30° | 180 | 24 |
+| -50° | 150 | 24 |
+
+![One pose from 12 viewpoints: final images on a rooftop deck at dusk](docs/images/twelve-views.jpg)
+
+![The grey mannequin pose cards for the same 12 viewpoints](docs/images/twelve-views-mannequins.jpg)
+
+For one back view, prepare the face and clothing cards at the paths below first. This example uses the pose card directly for the final because it already has the intended body proportions; record that reason for skipping fuse. Each sketch also produces its JSON and same-side pose reference, which must remain available to `prepare`.
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --out project/blueprints/hip-yawm165.png
+python3 scripts/character_assets.py prepare --stage pose --pose-preset stand-hand-hip --image project/blueprints/hip-yawm165.png --out project/jobs/hip-yawm165-pose.json
+python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-pose.json --out project/outputs/hip-yawm165-pose.png
+python3 scripts/character_assets.py prepare --stage final --pose-preset stand-hand-hip --camera-sketch project/blueprints/hip-yawm165.png --image project/outputs/hip-yawm165-pose.png --image project/assets/clothing/rooftop-v1/image.png --image project/assets/face/rooftop-v1/image.png --style keep --scene 'a rooftop deck at dusk' --out project/jobs/hip-yawm165-final.json
+python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-final.json --out project/outputs/hip-yawm165-final.png
+```
+
+The eight turnaround views keep the hand on the correct hip, with the face hidden from behind and in profile from the side. The raised right heel is visible in the mannequins but mostly disappears under the block-heeled boots. The requested 75° pitch comes out at about 55° by visual estimate, and that mannequin still bows slightly; the -50° mannequins tilt the head up a little. These are observed model outputs, not changes to the FK pose. One render needed a retry because its image was saved to Codex's own folder; `render` now recovers that case as described in the backend section.

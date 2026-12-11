@@ -4,6 +4,8 @@
 
 這套工具將臉、服裝、身材和姿勢各自做成可重複使用的資產卡，讓全身成圖中的角色更一致。先把身材和姿勢融合成一張卡，再依序用融合卡、服裝卡和人臉卡生成最終圖片。Python CLI 負責繪製可重現的二維比例底稿、建立有固定參考圖順序的生圖任務，以及歸檔資產。Agent 依 [Skill 指引](SKILL.md) 生圖。
 
+這套 Skill 分成兩部分：[姿勢產圖](#姿勢產圖) 建立可重用資產卡，[多視角](#多視角) 控制透視相機與玩家視角；安裝、快速開始與渲染後端共用。
+
 ## 安裝
 
 ### 任何 Agent：`skills` CLI
@@ -91,7 +93,9 @@ python3 scripts/character_assets.py blueprint --spec examples/body_175.json --ou
 
 未提供欄位採 CLI 內的示意預設。修改身高時宜同時調整相關尺寸，才能設定想要的體型。寬與深度都是以公分計的直線長度。只有圍度時，仍需分別提供正面寬度和側面厚度。程式會拒絕不合理的數值與超出各視圖區域的圖形。檢查範圍限於基本幾何，沒有完整的人體測量或三維解剖約束。
 
-## 生圖工作流程
+## 姿勢產圖
+
+### 生圖工作流程
 
 1. 使用 `prepare` 建立 job JSON，保存提示詞、圖序、畫幅比例和來源圖的 SHA-256。動作有用到道具時，在 `pose`、`fuse` 和 `final` 使用同一段 `--props`。
 2. Agent 將提示詞和參考圖傳給生圖工具。圖序依 `references[].index`，畫幅依工具支援的方式指定。依 Skill 指引先建立資產卡及融合卡，再生成最終圖片。
@@ -123,32 +127,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 `prepare` 檢查圖片格式、張數與重複輸入。附上 job 時，`register` 會重查 job 的階段、輸出種類、參考圖數量、編號、角色順序和雜湊，並檢查輸出畫幅。Agent 仍須確認每張參考圖符合指定用途，並記下工具實際收到的順序。`review_status` 預設為 `pending_visual_review`（待視覺審查）。
 
-## 選用：以 API 或 CLI 渲染 job
-
-`render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。
-
-```bash
-python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
-python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
-```
-
-| `--backend` | 預設模型 | 金鑰／帳號 |
-|---|---|---|
-| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
-| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
-| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
-| `codex` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 Codex 帳號，不傳 API 金鑰；以不詢問核准、低推理強度執行 `codex exec` |
-| `agy` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 agy 帳號，不傳 API 金鑰 |
-
-`--model ID` 可覆寫模型。API 金鑰優先取自環境變數；缺少時，`--env-file PATH` 只讀取所選後端需要的那一個 `KEY=VALUE`，忽略空白行與註解，移除成對引號，不匯出或修改環境變數。CLI 後端忽略此選項。`--timeout SEC` 預設為 API 300 秒、CLI 900 秒。
-
-執行前會檢查每張參考圖是否存在、SHA-256 是否相符，再依 `index` 遞增送出，使用 job 原文提示詞與畫幅。API 後端將參考圖與提示詞送到所選服務；CLI 後端透過本機已登入的帳號使用內建生圖工具。請先確認這些圖片與提示詞可提供給該服務或帳號。
-
-成功時會建立父資料夾，保存第一張圖片為 PNG，並印出輸出路徑；既有輸出或 sidecar 都不覆寫。`face.png` 對應 `face.render.json`，記錄後端、模型、含本機時區偏移的 ISO 8601 時間、job 路徑、依序排列的參考圖與雜湊、輸出 SHA-256、像素尺寸與檔案大小、HTTP 狀態、服務回傳的用量／費用，以及拒絕或錯誤原因。CLI 也記錄最後回覆；未指定模型時記為 `null`，代表使用 CLI 預設。後端執行失敗也會留下紀錄，金鑰會遮蔽。
-
-結束碼 `0` 表示成功，`2` 表示參數、輸入或執行錯誤；`3` 表示後端拒絕、安全機制阻擋或沒有回傳圖片，原因印在 stderr。成圖比例偏離 job 超過 3% 時保留圖片、在 stderr 警告並記入 sidecar，後續仍須檢查圖片並以 `register` 歸檔。
-
-## 姿勢庫
+### 姿勢庫
 
 手邊沒有姿勢照片時，可從 15 類共 210 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
@@ -192,7 +171,11 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 ![上方是三條從草圖到成圖的流程，下方原有類別各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 
-## 透視與視角
+## 多視角
+
+實作說明：[3D 流程如何運作](docs/3d-pipeline.zh-TW.md)。
+
+### 透視與視角
 
 姿勢草圖預設使用正交投影。`--camera` 接受逗號分隔的 `yaw,pitch,roll,distance,lens,target` 設定，有距離才啟用透視。distance 是相機到目標的公分距離（40～2000），pitch 為正時往下看（−85～85 度），yaw 範圍 −180～180 度，roll 為 −45～45 度。lens 為 14～200mm 等效焦段，感光元件高度 24mm；target 可用 `head`、`chest`、`pelvis`。省略的值沿用預設，再補上 roll 0、lens 35、target chest。草圖會自動縮放入鏡，近大遠小要靠距離調整，只換焦段不會改變縮放後的輪廓。
 
@@ -229,6 +212,33 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset prone-el
 ```
 
 影像模型容易逐步減弱透視，俯仰角超過約 60° 時尤其容易被畫得較平，因此高、低機位實務上以絕對俯仰角 60° 以內為宜。每個階段都要對照原始草圖的機位、前後遮擋與近大遠小，確認後再繼續。
+
+## 選用：以 API 或 CLI 渲染 job
+
+`render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。
+
+```bash
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openrouter
+python3 scripts/character_assets.py render --job project/jobs/face-v1.json --out project/outputs/face.png --backend openai --model gpt-image-2.6-sunburst --env-file /path/to/credentials --timeout 180
+```
+
+| `--backend` | 預設模型 | 金鑰／帳號 |
+|---|---|---|
+| `openrouter` | `google/gemini-nano-banana-3` | `OPENROUTER_API_KEY` |
+| `openai` | `gpt-image-2.6-sunburst` | `OPENAI_API_KEY` |
+| `gemini` | `gemini-nano-banana-2.1` | `GEMINI_API_KEY` |
+| `codex` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 Codex 帳號，不傳 API 金鑰；以不詢問核准、低推理強度執行 `codex exec` |
+| `agy` | 沿用本機 CLI 預設 | 使用這台電腦已登入的 agy 帳號，不傳 API 金鑰 |
+
+`--model ID` 可覆寫模型。API 金鑰優先取自環境變數；缺少時，`--env-file PATH` 只讀取所選後端需要的那一個 `KEY=VALUE`，忽略空白行與註解，移除成對引號，不匯出或修改環境變數。CLI 後端忽略此選項。`--timeout SEC` 預設為 API 300 秒、CLI 900 秒。
+
+執行前會檢查每張參考圖是否存在、SHA-256 是否相符，再依 `index` 遞增送出，使用 job 原文提示詞與畫幅。API 後端將參考圖與提示詞送到所選服務；CLI 後端透過本機已登入的帳號使用內建生圖工具。請先確認這些圖片與提示詞可提供給該服務或帳號。
+
+成功時會建立父資料夾，保存第一張圖片為 PNG，並印出輸出路徑；既有輸出或 sidecar 都不覆寫。`face.png` 對應 `face.render.json`，記錄後端、模型、含本機時區偏移的 ISO 8601 時間、job 路徑、依序排列的參考圖與雜湊、輸出 SHA-256、像素尺寸與檔案大小、HTTP 狀態、服務回傳的用量／費用，以及拒絕或錯誤原因。CLI 也記錄最後回覆；未指定模型時記為 `null`，代表使用 CLI 預設。後端執行失敗也會留下紀錄，金鑰會遮蔽。
+
+結束碼 `0` 表示成功，`2` 表示參數、輸入或執行錯誤；`3` 表示後端拒絕、安全機制阻擋或沒有回傳圖片，原因印在 stderr。成圖比例偏離 job 超過 3% 時保留圖片、在 stderr 警告並記入 sidecar，後續仍須檢查圖片並以 `register` 歸檔。
+
+codex 後端若把圖片存到 Codex 自己的資料夾而非指定路徑，`render` 會到 `~/.codex/generated_images/<session id>/` 尋找，複製唯一一張新增的 PNG，並在 sidecar 記錄 `recovered_from`。
 
 ## 測試
 
@@ -269,3 +279,32 @@ python3 -m unittest discover -s tests -v
 虛構角色 Mia 穿黑色羊毛大衣、灰色高領毛衣、百褶裙和短靴，套用三個不同類別的預設：`stand-hand-hip`、`seiza` 和 `sit-hug-knees`。`pose-views --view standing-down --view floor-level` 從兩個機位畫出每個姿勢：一個是玩家站著往下看，一個是貼近地面往上看。每個視角都從姿態卡、融合卡一路跑到成圖。`prepare` 自動帶入機位描述，融合與最終階段再用 `--camera-sketch` 沿用同一段描述。透過 OpenRouter 呼叫 `google/gemini-nano-banana-3` 共 18 次，全部一次成功，花費約 1.26 USD。每張成圖都保留了草圖的機位。站姿從地面往上看的縮短效果最明顯：前景的靴子很大，頭部在天空前顯得很小。`seiza` 的低機位比較接近平視，`sit-hug-knees` 的高機位則把抱膝畫成了蹲坐。
 
 ![三個姿勢分別從站立玩家視角與地面視角畫出的透視草圖與成圖](docs/images/perspective-views.jpg)
+
+## 範例：同一個姿勢的 12 個視角
+
+這次測試先用文字生成一名原創動漫角色：銀色低馬尾、齊瀏海、紫色眼睛、本人左眼下有痣，穿深綠色風衣、米白色高領毛衣、黑色長褲與棕色短靴。姿勢使用 `stand-hand-hip`，場景是黃昏的屋頂露台。圖片於 2026-12-11（Asia/Taipei）透過 `render` 指令的 codex 後端生成。
+
+各視角只改相機設定。八張環繞視角的 yaw 依序為 15、60、105、150、-165、-120、-75、-30，固定 pitch 8°、距離 230 公分、焦段 35 mm。最後四張固定 yaw 15：
+
+| Pitch | 距離（公分） | 焦段（mm） |
+|---|---:|---:|
+| 45° | 200 | 28 |
+| 75° | 190 | 24 |
+| -30° | 180 | 24 |
+| -50° | 150 | 24 |
+
+![同一個姿勢的 12 個視角：黃昏屋頂露台成圖](docs/images/twelve-views.jpg)
+
+![同樣 12 個視角的灰模姿態卡](docs/images/twelve-views-mannequins.jpg)
+
+以下以其中一張背面視角為例，請先在指定路徑備妥臉卡與服裝卡。這次姿態卡已符合目標體型，直接作為最終階段的圖 1，執行紀錄需註明跳過融合的原因。每張草圖也會產生同名 JSON 與同方向姿勢參考圖，供 `prepare` 讀取，請一起保留。
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --out project/blueprints/hip-yawm165.png
+python3 scripts/character_assets.py prepare --stage pose --pose-preset stand-hand-hip --image project/blueprints/hip-yawm165.png --out project/jobs/hip-yawm165-pose.json
+python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-pose.json --out project/outputs/hip-yawm165-pose.png
+python3 scripts/character_assets.py prepare --stage final --pose-preset stand-hand-hip --camera-sketch project/blueprints/hip-yawm165.png --image project/outputs/hip-yawm165-pose.png --image project/assets/clothing/rooftop-v1/image.png --image project/assets/face/rooftop-v1/image.png --style keep --scene '黃昏的城市屋頂露台' --out project/jobs/hip-yawm165-final.json
+python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-final.json --out project/outputs/hip-yawm165-final.png
+```
+
+八張環繞視角都把手留在正確的髖側，背面不露臉、側面保留側臉。灰模看得到右腳跟抬起，成圖穿上粗跟短靴後大多看不出來。要求 pitch 75° 的成圖，目測約剩 55°，灰模也仍稍微彎腰；pitch -50° 的灰模則有一點抬頭。這些是影像模型的輸出偏移，FK 姿勢本身沒有改動。有一張因為圖片存到 Codex 自己的資料夾而重試；`render` 現在會依後端章節所述回收這種輸出。
