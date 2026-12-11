@@ -697,6 +697,13 @@ class FootPositionTests(unittest.TestCase):
         self.assertIn('兩腳腳踝相距約', text)
         self.assertNotIn('重心', text)
 
+    def test_lifted_ballet_foot_omits_toe_direction(self):
+        feet, text = self.feet('ballet-arabesque')
+        self.assertEqual(feet['right']['state'], 'off')
+        self.assertGreater(abs(feet['right']['toe_out_deg']), 170)
+        self.assertIn('右腳整隻離地約 73 公分', text)
+        self.assertNotIn('腳尖朝', text)
+
     def test_grounded_geometry_for_every_preset(self):
         for preset, pose in m.load_poses().items():
             with self.subTest(preset=preset):
@@ -772,7 +779,9 @@ class FootPositionTests(unittest.TestCase):
         feet['left'].update(state='heel', toe_cm=4.4, toe_out_deg=20)
         feet['right'].update(state='off', heel_cm=.4, toe_cm=2, toe_out_deg=-20)
         text = m.foot_description(pose, self.spec, parts, feet)
-        self.assertEqual(text, '腳的位置：左腳只有腳跟著地，腳尖翹起約 4 公分，腳尖朝外約 20°；右腳整隻離地約 1 公分，腳尖朝內約 20°。')
+        self.assertEqual(text, '腳的位置：左腳只有腳跟著地，腳尖翹起約 4 公分，腳尖朝外約 20°；右腳整隻離地約 1 公分。')
+        feet['right'].update(state='toe', heel_cm=2)
+        self.assertIn('右腳腳跟抬起約 2 公分，只用前腳掌點地，腳尖朝內約 20°', m.foot_description(pose, self.spec, parts, feet))
         feet['left'].update(state='flat', toe_out_deg=19.99)
         feet['right'].update(state='toe', toe_out_deg=-19.99)
         for ratio, phrase in ((.849, '比肩窄'), (.85, '約與肩同寬'), (1.15, '約與肩同寬'), (1.151, '比肩寬')):
@@ -1014,7 +1023,7 @@ class PerspectiveCameraTests(unittest.TestCase):
         self.assertEqual(job['camera']['pose_reference'], last)
         description = '，'.join(part.strip() for part in re.split('[，；。]', m.get_pose(preset)['description'])
             if part.strip() and '鏡頭' not in part)+'。'
-        sentence = f'圖 {index} 是同一姿勢從預設機位繪製的參考圖，只用來核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
+        sentence = f'圖 {index} 是同一姿勢、同一方向但不加透視的平視參考圖，只用來核對姿勢、重心、頭部角度與左右手腳的位置，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
         self.assertIn(sentence+'\n姿勢真值：'+description, job['prompt'])
 
     def test_prepare_fuse_final_camera_sketch(self):
@@ -1051,13 +1060,15 @@ class PerspectiveCameraTests(unittest.TestCase):
         out = self.p/'views'
         sheet = m.make_pose_views('stand-front', out)
         self.assertEqual(sheet, out/'stand-front-views.png')
-        self.assertEqual(len(list(out.iterdir())), 10)
-        reference = out/'stand-front-pose-ref.png'
-        self.assertTrue(reference.is_file())
-        self.assertEqual(list(out.glob('*-pose-ref.png')), [reference])
+        self.assertEqual(len(list(out.iterdir())), 13)
+        expected = {'stand-front-pose-ref-yaw0.png', 'stand-front-pose-ref-yawm25.png',
+            'stand-front-pose-ref-yawm15.png', 'stand-front-pose-ref-yaw40.png'}
+        self.assertEqual({p.name for p in out.glob('*-pose-ref-yaw*.png')}, expected)
         for view in m.POSE_VIEWS:
             png = out/f'stand-front-{view}.png'
             data = m.load_json(png.with_suffix('.json'))
+            yaw = str(round(data['camera']['yaw'])).replace('-', 'm')
+            reference = out/f'stand-front-pose-ref-yaw{yaw}.png'
             self.assertEqual(data['sha256'], m.sha(png))
             self.assertEqual(data['projection'], 'perspective')
             self.assertEqual(data['pose_reference'], {'path': str(reference.resolve()), 'sha256': m.sha(reference)})
@@ -1115,23 +1126,21 @@ class PerspectiveCameraTests(unittest.TestCase):
         self.assertEqual(grid.read_bytes(), b'existing')
         self.assertFalse((self.p/'blocked.png').exists())
 
-    def test_pose_reference_matches_plain_default_camera_and_spec(self):
+    def test_pose_reference_matches_target_yaw_default_pitch_and_orthographic_spec(self):
         spec = m.validate_spec({'height_cm': 175})
         pose = m.get_pose('stand-hand-hip')
         for name, default in (('orthographic', pose['camera']),
-                ('perspective', {**pose['camera'], 'distance_cm': 300, 'lens_mm': 50})):
-            with self.subTest(default=name), patch.object(m, 'get_pose', return_value={**pose, 'camera': default}):
-                plain = m.make_pose_sketch('stand-hand-hip', self.p/f'{name}-plain.png', spec)
+                ('perspective', {**pose['camera'], 'distance_cm': 300, 'lens_mm': 50, 'roll': 20})):
+            reference_camera = {'yaw': -165, 'pitch': default['pitch']}
+            expected, _ = m.render_pose({**pose, 'camera': reference_camera}, spec)
+            with self.subTest(default=name), patch.object(m, 'get_pose', return_value={**pose, 'camera': default}), patch.object(m, 'render_pose', wraps=m.render_pose) as render:
                 sketch = m.make_pose_sketch('stand-hand-hip', self.p/f'{name}-moved.png', spec,
-                    camera='yaw=60,pitch=45,distance=240,lens=24')
+                    camera='yaw=-165,pitch=45,roll=-10,distance=240,lens=24')
                 reference = self.p/f'{name}-moved-pose-ref.png'
                 metadata = m.load_json(sketch.with_suffix('.json'))
                 self.assertEqual(metadata['pose_reference'], {'path': str(reference.resolve()), 'sha256': m.sha(reference)})
-                self.assertEqual(m.sha(reference), m.sha(plain))
-                if name == 'perspective':
-                    job = m.prepare('pose', [plain], self.p/'default-perspective.json', pose_preset=pose['id'])
-                    self.assertEqual(len(job['references']), 2)
-                    self.assertEqual(job['references'][0]['sha256'], job['references'][1]['sha256'])
+                self.assertEqual(render.call_args.args[0]['camera'], reference_camera)
+                with Image.open(reference) as image: self.assertEqual(image.tobytes(), expected.tobytes())
 
     def test_pose_reference_no_overwrite_and_cleanup(self):
         reference = self.p/'blocked-pose-ref.png'
@@ -1146,7 +1155,7 @@ class PerspectiveCameraTests(unittest.TestCase):
 
     def test_pose_views_reference_no_overwrite_and_cleanup(self):
         out = self.p/'blocked'; out.mkdir()
-        reference = out/'stand-front-pose-ref.png'; reference.write_bytes(b'existing')
+        reference = out/'stand-front-pose-ref-yaw40.png'; reference.write_bytes(b'existing')
         with self.assertRaises(FileExistsError): m.make_pose_views('stand-front', out, views=['side-level'])
         self.assertEqual(list(out.iterdir()), [reference])
         failed = self.p/'failed'
@@ -1283,7 +1292,7 @@ class PerspectiveCameraTests(unittest.TestCase):
         stand = m.get_pose('stand-front')
         cases = (('top', 'yaw=0,pitch=75,distance=250', '身體軸線幾乎直指鏡頭', '沒有彎腰前傾、傾身或抬頭看鏡頭'),
             ('floor', 'yaw=0,pitch=-60,distance=250', '身體軸線朝遠離鏡頭的方向向上延伸', '沒有後仰或低頭看鏡頭'),
-            ('side', 'yaw=90,pitch=0,distance=250', '頭部朝向畫面右方', '視線跟隨頭部方向，不看鏡頭'))
+            ('side', 'yaw=90,pitch=0,distance=250', '臉偏向畫面右側', '視線跟隨頭部方向，不看鏡頭'))
         for name, camera, phrase, rule in cases:
             with self.subTest(camera=name):
                 _, info = m.render_pose(stand, self.spec, camera)
@@ -1298,12 +1307,77 @@ class PerspectiveCameraTests(unittest.TestCase):
             self.assertNotIn(phrase, front['camera_text'])
         self.assertNotIn('頭部朝向畫面', back['camera_text'])
 
-    def test_gaze_projection_includes_camera_roll(self):
+    def test_gaze_side_includes_camera_roll_without_screen_vertical(self):
         stand = m.get_pose('stand-front')
-        for roll, direction in ((0, '右'), (45, '右下'), (-45, '右上')):
+        for roll in (0, 45, -45):
             with self.subTest(roll=roll):
                 _, info = m.render_pose(stand, self.spec, f'yaw=90,pitch=0,roll={roll},distance=250')
-                self.assertIn(f'頭部朝向畫面{direction}方', info['camera_text'])
+                self.assertIn('頭部保持水平、平視前方，不抬頭也不低頭，臉偏向畫面右側', info['camera_text'])
+                self.assertNotRegex(info['camera_text'], r'畫面[左右]?[上下]方')
+
+    def test_world_face_elevation_for_top_floor_and_side_cameras(self):
+        stand = m.get_pose('stand-hand-hip')
+        for yaw, pitch in ((15, 75), (15, -50), (90, 0)):
+            with self.subTest(yaw=yaw, pitch=pitch):
+                _, info = m.render_pose(stand, self.spec, f'yaw={yaw},pitch={pitch},distance=250')
+                measurements = info['measurements']
+                self.assertAlmostEqual(measurements['face_elevation_deg'], -.967, delta=.001)
+                self.assertEqual(len(measurements['face_direction_camera']), 3)
+                self.assertIn('頭部保持水平、平視前方，不抬頭也不低頭', info['camera_text'])
+                self.assertIn('視線跟隨頭部方向，不看鏡頭', info['camera_text'])
+                self.assertNotIn('頭部朝向畫面', info['camera_text'])
+                self.assertNotRegex(info['camera_text'], r'畫面[左右]?[上下]方')
+
+    def test_gaze_elevation_and_horizontal_side_boundaries(self):
+        pose = m.get_pose('stand-front')
+        camera = m.resolve_camera(pose, self.spec, 'distance=250')
+        for elevation, tilt in ((-20, '頭部低下約 20°'), (-12, '頭部低下約 12°'),
+                (-11.99, '頭部保持水平、平視前方，不抬頭也不低頭'),
+                (11.99, '頭部保持水平、平視前方，不抬頭也不低頭'), (12, '頭部抬起約 12°'), (20, '頭部抬起約 20°')):
+            for x, side in ((-.351, '左'), (-.35, ''), (.35, ''), (.351, '右')):
+                with self.subTest(elevation=elevation, x=x):
+                    radians = math.radians(elevation)
+                    horizontal = math.cos(radians)
+                    measurements = {'body_groups': {'head': 100}, 'face_elevation_deg': elevation,
+                        'face_direction_camera': [x*horizontal, math.sin(radians), horizontal*math.sqrt(1-x*x)],
+                        'face_visibility': 'visible', 'face_angle_deg': 30}
+                    text = m.camera_description(pose, camera, measurements)
+                    phrase = tilt+(f'，臉偏向畫面{side}側' if side else '')+'，視線跟隨頭部方向，不看鏡頭'
+                    self.assertIn(phrase, text)
+                    for changed in ({'face_angle_deg': 29.99}, {'face_visibility': 'hidden'}):
+                        self.assertNotIn('視線跟隨頭部', m.camera_description(pose, camera, {**measurements, **changed}))
+
+    def test_limb_screen_sides_follow_projected_roots(self):
+        stand = m.get_pose('stand-hand-hip')
+        for yaw, right, left in ((-165, '右', '左'), (15, '左', '右'), (90, '', '')):
+            with self.subTest(yaw=yaw):
+                _, info = m.render_pose(stand, self.spec, f'yaw={yaw},pitch=8,distance=250')
+                text = info['camera_text']
+                if right:
+                    self.assertIn(f'畫面左右：她的右手、右腳在畫面{right}側，左手、左腳在畫面{left}側，描述中的左右都是指她自己的左右', text)
+                else: self.assertNotIn('畫面左右：', text)
+
+    def test_limb_screen_gap_threshold_and_disagreement(self):
+        pose = m.get_pose('stand-front')
+        camera = m.resolve_camera(pose, self.spec, 'distance=250')
+        for gaps, shown in (((.04, .04), True), ((-.04, -.04), True),
+                ((.0399, .2), False), ((.2, -.2), False), ((0, 0), False)):
+            with self.subTest(gaps=gaps):
+                text = m.camera_description(pose, camera, {'body_groups': {'head': 100},
+                    'limb_screen_gaps': dict(zip(('shoulders', 'hips'), gaps))})
+                self.assertEqual('畫面左右：' in text, shown)
+
+    def test_pose_views_share_reference_only_for_identical_yaw(self):
+        views = {'test-back-high': (180, 50, 0, 250, 'chest'), 'test-back-floor': (180, -50, 0, 250, 'chest'),
+            'test-front': (0, 0, 0, 250, 'chest')}
+        with patch.dict(m.POSE_VIEWS, views), patch.object(m, 'make_pose_reference', wraps=m.make_pose_reference) as reference:
+            m.make_pose_views('stand-hand-hip', self.p, views=list(views))
+        self.assertEqual(reference.call_count, 2)
+        data = [m.load_json(self.p/f'stand-hand-hip-{name}.json') for name in views]
+        self.assertEqual(data[0]['pose_reference'], data[1]['pose_reference'])
+        self.assertNotEqual(data[0]['pose_reference']['path'], data[2]['pose_reference']['path'])
+        self.assertEqual({p.name for p in self.p.glob('*-pose-ref-yaw*.png')},
+            {'stand-hand-hip-pose-ref-yawm165.png', 'stand-hand-hip-pose-ref-yaw15.png'})
 
     def test_body_axis_angle_boundaries(self):
         pose = m.get_pose('stand-front')

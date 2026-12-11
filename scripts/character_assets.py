@@ -612,7 +612,7 @@ def foot_description(pose, s, parts, feet, camera=None):
                 'toe': f'{label}腳腳跟抬起約 {number(foot["heel_cm"])} 公分，只用前腳掌點地',
                 'heel': f'{label}腳只有腳跟著地，腳尖翹起約 {number(foot["toe_cm"])} 公分',
                 'off': f'{label}腳整隻離地約 {number(min(foot["heel_cm"], foot["toe_cm"]))} 公分'}[foot['state']]
-            if abs(foot['toe_out_deg']) >= 20:
+            if foot['state'] != 'off' and abs(foot['toe_out_deg']) >= 20:
                 text += f'，腳尖朝{"外" if foot["toe_out_deg"] > 0 else "內"}約 {number(abs(foot["toe_out_deg"]))}°'
             clauses.append(text)
         if not clauses: return ''
@@ -772,10 +772,17 @@ def camera_description(pose, camera, measurements, viewer=None):
     elif face and pitch <= -60: text += '；鏡頭從下方往上看，臉部因仰角縮短，看得到下巴底面，不要把臉低下來正對鏡頭'
     elif face == 'profile': text += '；鏡頭只拍到臉的側面輪廓，不要把臉轉成正面'
     if face != 'hidden' and measurements.get('face_angle_deg', 0) >= 30:
-        x, y, _ = measurements['face_direction_camera']
-        if x*x+y*y > 1e-9:
-            direction = ('右', '右上', '上', '左上', '左', '左下', '下', '右下')[math.floor((math.atan2(y, x)+math.pi/8)/(math.pi/4))%8]
-            text += f'；頭部朝向畫面{direction}方，視線跟隨頭部方向，不看鏡頭'
+        elevation = measurements['face_elevation_deg']
+        tilt = '頭部保持水平、平視前方，不抬頭也不低頭' if abs(elevation) < 12 else f'頭部{"抬起" if elevation >= 12 else "低下"}約 {max(1, round(abs(elevation)))}°'
+        direction = measurements['face_direction_camera']
+        horizontal = math.sqrt(dot(direction, direction))*math.cos(math.radians(elevation))
+        x = round(direction[0]/horizontal, 12) if horizontal > 1e-9 else 0
+        side_text = '，臉偏向畫面右側' if x > .35 else '，臉偏向畫面左側' if x < -.35 else ''
+        text += f'；{tilt}{side_text}，視線跟隨頭部方向，不看鏡頭'
+    gaps = list(measurements.get('limb_screen_gaps', {}).values())
+    limb_side = '右' if len(gaps) == 2 and min(gaps) >= .04 else '左' if len(gaps) == 2 and max(gaps) <= -.04 else ''
+    if limb_side:
+        text += f'；畫面左右：她的右手、右腳在畫面{limb_side}側，左手、左腳在畫面{"左" if limb_side == "右" else "右"}側，描述中的左右都是指她自己的左右'
     if camera_differs(pose, camera, viewer):
         text += '；姿勢描述裡提到的「鏡頭」是指預設機位，這張以這裡的相機位置為準，頭部與身體維持骨架上的轉向、俯仰與重心，不要為了看鏡頭而抬頭、低頭、轉頭或前傾'
     text += '；請保留此機位、角度與透視'
@@ -849,7 +856,10 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
         'far_foot_chain': foot['chain'], 'body_groups': {k: sum(v)/len(v) for k, v in groups.items()},
         'depth_only_magnification_ratio': view(ball_center(foot['balls']))[2]/view(ball_center(head['balls']))[2],
         'body_axis_angle_deg': vector_angle(torso_up, torso_to_eye),
+        'face_elevation_deg': math.degrees(math.atan2(face_dir[1], math.hypot(face_dir[0], face_dir[2]))),
         'face_direction_camera': [dot(face_dir, axis) for axis in (right, up, forward)],
+        'limb_screen_gaps': {label: (project(view(info['roots']['right_'+limb]))[0]-project(view(info['roots']['left_'+limb]))[0])/(max(xs)-min(xs))
+            for limb, label in (('arm', 'shoulders'), ('leg', 'hips'))},
         'face_angle_deg': face_angle, 'face_visibility': 'visible' if face_angle < 70 else 'profile' if face_angle < 115 else 'hidden'}
     extra = {'projection': 'perspective', 'camera': camera, 'eye_world_cm': eye, 'target_world_cm': target,
         'face_visibility': measurements['face_visibility'],
@@ -955,8 +965,9 @@ def render_pose(pose, s, camera=None, viewer=None, grid=False):
             lambda p: (ox+p[0]*scale, oy-p[1]*scale), None, 0, (ox, oy))
     return canvas, {**info, **extra}
 
-def make_pose_reference(pose, spec, path):
-    image, _ = render_pose(pose, spec)
+def make_pose_reference(pose, spec, path, yaw=None):
+    camera = {'yaw': pose['camera']['yaw'] if yaw is None else yaw, 'pitch': pose['camera']['pitch']}
+    image, _ = render_pose({**pose, 'camera': camera}, spec)
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     created = False
@@ -987,7 +998,7 @@ def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_di
             image.save(f, format='PNG')
         extra = {k: v for k, v in info.items() if k not in ('grid_image', 'pelvis', 'roots', 'foot_geometry', 'pelvis_forward', 'ground_cm', 'seat_height_cm', 'scale_px_per_cm', 'figure_box_px')}
         if reference_path:
-            pose_reference = make_pose_reference(pose, s, reference_path)
+            pose_reference = make_pose_reference(pose, s, reference_path, camera['yaw'])
             created.append(reference_path)
         if pose_reference and 'distance_cm' in camera: extra['pose_reference'] = pose_reference
         if grid:
@@ -1014,34 +1025,40 @@ def make_pose_views(preset, out_dir, spec=None, views=None):
     if not views or len(set(views)) != len(views): raise ValueError('Select distinct non-empty views')
     if any(v not in POSE_VIEWS for v in views): raise ValueError(f'Unknown view; choose from {", ".join(POSE_VIEWS)}')
     sheet = out_dir/f'{preset}-views.png'
-    reference_path = out_dir/f'{preset}-pose-ref.png'
     paths = [out_dir/f'{preset}-{v}.png' for v in views]
-    outputs = [sheet, reference_path, *paths, *(p.with_suffix('.json') for p in paths)]
-    if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists in {out_dir}')
-    reference = make_pose_reference(pose, s, reference_path)
-    created = [reference_path]
-    try:
-        for name, path in zip(views, paths):
-            yaw, pitch, roll, distance, target = POSE_VIEWS[name]
+    parts, _, info = pose_scene(pose, s)
+    cameras = {}
+    for name in views:
+        yaw, pitch, roll, distance, target = POSE_VIEWS[name]
+        requested = distance
+        if name == 'floor-level' and pose['category'] != 'prone':
+            yaw = 0 if pose['category'] == 'lying' else -15
+            target_height = camera_targets(parts, info)[target][1]
+            pitch = math.degrees(math.atan2(20-target_height, 140))
+            distance = math.hypot(140, target_height-20)
             requested = distance
-            if name == 'floor-level' and pose['category'] != 'prone':
-                yaw = 0 if pose['category'] == 'lying' else -15
-                parts, _, info = pose_scene(pose, s)
-                target_height = camera_targets(parts, info)[target][1]
-                pitch = math.degrees(math.atan2(20-target_height, 140))
-                distance = math.hypot(140, target_height-20)
-                requested = distance
-            camera = resolve_camera(pose, s, {'yaw': (pose['camera']['yaw']+yaw+180)%360-180,
-                'pitch': pitch, 'roll': roll, 'distance_cm': distance, 'lens_mm': 24, 'target': target})
-            parts, _, info = pose_scene(pose, s)
-            target_point = camera_targets(parts, info)[target]
-            forward = camera_basis(camera)[2]
-            while min(distance+dot(add(p, mul(target_point, -1)), forward)-r for pt in parts for p, r in pt['balls']) <= NEAR_CM:
-                distance += 10
-            camera['distance_cm'] = distance
-            validate_camera(camera)
-            make_pose_sketch(preset, path, s, camera=camera, pose_reference=reference,
-                view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': distance-requested})
+        camera = resolve_camera(pose, s, {'yaw': (pose['camera']['yaw']+yaw+180)%360-180,
+            'pitch': pitch, 'roll': roll, 'distance_cm': distance, 'lens_mm': 24, 'target': target})
+        target_point = camera_targets(parts, info)[target]
+        forward = camera_basis(camera)[2]
+        while min(distance+dot(add(p, mul(target_point, -1)), forward)-r for pt in parts for p, r in pt['balls']) <= NEAR_CM:
+            distance += 10
+        camera['distance_cm'] = distance
+        cameras[name] = (validate_camera(camera), requested)
+    reference_paths = {camera['yaw']: out_dir/f'{preset}-pose-ref-yaw{str(round(camera["yaw"])).replace("-", "m")}.png'
+        for camera, _ in cameras.values()}
+    if len(set(reference_paths.values())) != len(reference_paths): raise ValueError('Distinct camera yaws round to the same reference filename')
+    outputs = [sheet, *reference_paths.values(), *paths, *(p.with_suffix('.json') for p in paths)]
+    if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists in {out_dir}')
+    created, references = [], {}
+    try:
+        for yaw, path in reference_paths.items():
+            references[yaw] = make_pose_reference(pose, s, path, yaw)
+            created.append(path)
+        for name, path in zip(views, paths):
+            camera, requested = cameras[name]
+            make_pose_sketch(preset, path, s, camera=camera, pose_reference=references[camera['yaw']],
+                view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': camera['distance_cm']-requested})
             created.extend((path, path.with_suffix('.json')))
         tile_w = 480
         tile_h = round((tile_w-24)*POSE_ASPECTS[pose['aspect']][1]/POSE_ASPECTS[pose['aspect']][0])+76
@@ -1208,7 +1225,7 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             if image['format']!='PNG': raise ValueError('Pose reference must be a PNG')
             if image['sha256']!=reference['sha256']: raise ValueError('Pose reference changed since it was drawn; redraw it with pose-sketch')
             images.append({'index':len(images)+1,'role':'pose_reference_view',**image})
-            prompt += f'\n圖 {len(images)} 是同一姿勢從預設機位繪製的參考圖，只用來核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
+            prompt += f'\n圖 {len(images)} 是同一姿勢、同一方向但不加透視的平視參考圖，只用來核對姿勢、重心、頭部角度與左右手腳的位置，不決定機位、服裝或臉部；機位與透視以圖 1 為準。'
             prompt += '\n姿勢真值：'+pose_description(pose,True)
             if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
