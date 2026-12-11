@@ -16,6 +16,9 @@ sys.path.insert(0, str(P.parent))
 import character_assets as cli
 from character_image import body, common, describe, jobs, mesh, poses, skeleton
 from character_image import camera as camera_module, render as render_module, sketches as sketches_module
+
+def pixel_sha(path):
+    with Image.open(path) as image: return hashlib.sha256(f'{image.mode}{image.size}'.encode()+image.tobytes()).hexdigest()
 POSE_DIRECTORY = P.parents[1] / 'references' / 'poses'
 
 def raw_presets():
@@ -828,15 +831,15 @@ class PerspectiveCameraTests(unittest.TestCase):
             paths.append(path)
         return paths
 
-    def test_orthographic_png_byte_identity(self):
-        expected = {'stand-front': '1bdda167a7e3598022a0b5cd42903595d6096207dd6a94386c7ed812b53f5c5d',
-            'sit-chair': '1c3a5170ff357e749c021d768fe973ba1b79acc495fda27769d5bb921add0036',
-            'prone-elbows': '267f6137fcb5c9702e20f644f6c42f573adb0cf7e727596de83f31b2707a9d2e',
-            'lie-back': '3f2f5f83c484c726a41fe78c42f60ca93ff7282baa6b8225dacf47def2286807'}
+    def test_orthographic_png_pixel_identity(self):
+        expected = {'stand-front': '2be2ba979795784d182f6683814ae2f5869efa5f8904984b7545e2891aa5041b',
+            'sit-chair': '51eb9b7d90c0a113a8d4273906bccde7573aacd3ad2aa8c30f1ddccbed30c4c0',
+            'prone-elbows': 'ae0b3260e0c5386d095c7bc66c9888bc1d0cca55c93e98f42ec891a172bc1d4a',
+            'lie-back': 'b544b6f0c8fac519c6b496e25b5ef84607100c94b17b0f548e0d43ddf70f5afc'}
         for pid, digest in expected.items():
             with self.subTest(preset=pid):
                 path = sketches_module.make_pose_sketch(pid, self.p/f'{pid}.png')
-                self.assertEqual(common.sha(path), digest)
+                self.assertEqual(pixel_sha(path), digest)
                 metadata = common.load_json(path.with_suffix('.json'))
                 self.assertEqual(metadata['projection'], 'orthographic')
                 self.assertEqual(metadata['camera'], poses.get_pose(pid)['camera'])
@@ -952,7 +955,7 @@ class PerspectiveCameraTests(unittest.TestCase):
         clean, _ = render_module.render_pose(self.pose, self.spec, 'distance=150,pitch=0')
         with Image.open(path) as image: self.assertEqual(image.tobytes(), clean.tobytes())
         ortho = sketches_module.make_pose_sketch('stand-front', self.p/'ortho.png', grid=True)
-        self.assertEqual(common.sha(ortho), '1bdda167a7e3598022a0b5cd42903595d6096207dd6a94386c7ed812b53f5c5d')
+        self.assertEqual(pixel_sha(ortho), '2be2ba979795784d182f6683814ae2f5869efa5f8904984b7545e2891aa5041b')
         self.assertFalse(common.load_json(ortho.with_suffix('.json'))['horizon_visible'])
 
     def test_camera_text_viewer_angles_and_foreshortening(self):

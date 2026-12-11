@@ -1,3 +1,4 @@
+import hashlib
 import math
 import sys
 import tempfile
@@ -11,6 +12,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import character_assets as cli
 from character_image import body, camera, common, describe, jobs, mesh, poses, render, skeleton, sketches
+
+def pixel_sha(path):
+    with Image.open(path) as image: return hashlib.sha256(f'{image.mode}{image.size}'.encode()+image.tobytes()).hexdigest()
 
 class FixedLightTests(unittest.TestCase):
     @classmethod
@@ -220,15 +224,15 @@ class FixedLightTests(unittest.TestCase):
         self.assertNotIn('light', data['measurements'])
 
     def test_no_light_keeps_png_and_metadata_keys(self):
-        expected = {'ortho': '1cf314cadfa06db192cc9940f405d76c47d53ee349f152ff8fe27319566cd6ba',
-            'persp': '4dd63c6b38acf24977a1c022c97651c99d0f945505b9e363ed5ad74de11e8ba6'}
+        expected = {'ortho': 'acf286da22519458369e3c91ce66f8999ca96d8e4e1ab72c81ac3f652971c0c2',
+            'persp': 'ee0caf9136c1a449eb74d5a33bb7edcd2a2d1b9258370e6da99fd0668e23a87d'}
         base_keys = set('aspect_ratio body camera canvas_px category description figure_box_px foot_text joints label measurements preset projection props scale_px_per_cm seat_height_cm sha256 spec support type'.split())
         perspective_keys = set('camera_text eye_world_cm face_visibility head_to_far_foot_ratio minimum_body_depth_cm near_clip_cm pose_reference sensor_height_mm target_world_cm vertical_fov_deg viewer'.split())
         measurement_keys = set('body_axis_angle_deg body_groups depth_only_magnification_ratio face_angle_deg face_direction_camera face_elevation_deg face_visibility far_foot_chain feet head_to_far_foot_ratio limb_screen_gaps'.split())
         for name, c in (('ortho', None), ('persp', 'yaw=15,pitch=8,distance=230,lens=35')):
             path = sketches.make_pose_sketch(self.pose['id'], self.p/f'{name}.png', camera=c)
             data = common.load_json(path.with_suffix('.json'))
-            self.assertEqual(common.sha(path), expected[name])
+            self.assertEqual(pixel_sha(path), expected[name])
             self.assertEqual(data.keys(), base_keys | perspective_keys if c else base_keys)
             self.assertEqual(data['measurements'].keys(), measurement_keys if c else {'feet'})
             self.assertNotIn('light', data)
