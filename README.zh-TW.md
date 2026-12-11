@@ -194,6 +194,8 @@ python3 scripts/character_assets.py pose-views --preset prone-elbows --spec exam
 
 使用玩家視角、yaw 偏離預設超過 30° 或 pitch 偏離超過 20° 時，主提示會移除姿勢說明中含「鏡頭」的子句。姿勢參考圖的說明後，也會立即附上同樣過濾的「姿勢真值」，保留其他姿勢與重心敘述。姿態階段以草圖當圖 1 時會自動帶入；融合與最終階段用 `--camera-sketch` 指向原始 PNG，搭配同一個 `--pose-preset`，驗證預設與 SHA-256 後帶入描述、姿勢參考圖並記錄相機。
 
+「腳的位置」句子由 3D 幾何算出，說明腳底、前腳掌或腳跟著地、離地高度、腳尖內外轉、承重腳與腳踝間距；雙腳離地則描述騰空高度。兩種投影都保存 `measurements.feet` 與 `foot_text`，透視提示在姿勢真值後帶入，俯仰絕對值至少 30° 時另提醒以文字的著地方式與腳距為準。其他身體部位距地面 3 公分內的跪姿、坐地、躺姿、手撐地等姿勢省略整句，騰空除外；腳背或腳側著地的腳省略個別描述。
+
 ```bash
 python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
 python3 scripts/character_assets.py prepare --stage final --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/fused/prone-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --out project/jobs/final-prone.json
