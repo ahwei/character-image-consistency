@@ -99,6 +99,7 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             prompt += '\n姿勢真值：'+pose_description(pose,True)
             if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
+        if stage=='final' and sketch.get('light_text'): prompt += '\n'+sketch['light_text']
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':aspect_ratio,
          'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,
          'pose_preset':pose['id'] if pose else '','status':'prepared_not_generated'}
@@ -107,6 +108,8 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             'sketch':camera_source,'camera_text':sketch.get('camera_text',''),'foot_text':sketch.get('foot_text','')}
         for key in ('eye_world_cm','target_world_cm','viewer','head_to_far_foot_ratio','face_visibility'):
             if key in sketch: job['camera'][key]=sketch[key]
+        if stage=='final' and sketch.get('light_text'):
+            job['camera'].update(light=sketch['light'],light_text=sketch['light_text'])
         if images[-1]['role']=='pose_reference_view': job['camera']['pose_reference']=images[-1]
     write_json(out,job); return job
 

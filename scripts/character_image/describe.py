@@ -4,6 +4,35 @@ from .camera import VIEWERS, camera_basis, camera_differs
 from .common import SIDES
 from .skeleton import dot, mat, mul, rx, ry, rz, vec
 
+def light_description(light, measurements, width):
+    angle = abs(measurements['relative_yaw_deg'])
+    kind = '順光' if angle <= 30 else '側順光' if angle <= 75 else '側光' if angle <= 105 else '側逆光' if angle <= 150 else '逆光'
+    right, _, forward = measurements['light_camera']
+    horizontal = math.hypot(right, forward)
+    side = '左' if right < 0 else '右'
+    where = (side if abs(right) >= horizontal*.25 else '正')+('前方' if forward > 0 else '後方')
+    if abs(forward) < horizontal*.25: where = side+'側'
+    clauses = [f'主光源（例如太陽）高度約 {light["elevation"]:g}°，在相機{where}，屬於{kind}']
+    if measurements['in_frame']:
+        x = measurements['screen_px'][0]
+        position = '左側' if x < width/3 else '右側' if x >= width*2/3 else '中間'
+        clauses.append(f'光源出現在畫面{position}的遠處，人物背光，輪廓有邊緣光')
+    else: clauses.append('光源不在畫面內，不要把太陽或光源畫進畫面')
+    if kind == '順光': clauses.append('人物正面受光')
+    elif kind == '逆光': clauses.append('人物大部分在背光陰影中')
+    elif abs(right) >= horizontal*.25: clauses.append(f'人物朝畫面{side}側的一面受光，另一側較暗')
+    shadow = measurements['shadow']
+    depth = '往遠離鏡頭的方向' if shadow['away_from_camera'] > .38 else '朝鏡頭方向' if shadow['away_from_camera'] < -.38 else ''
+    dx, dy = shadow['screen_vector_px']
+    screen_side = '畫面'+('右側' if dx > 0 else '左側') if abs(dx) > math.hypot(dx, dy)*.38 else ''
+    direction = depth+('、偏'+screen_side if depth and screen_side else '往'+screen_side if screen_side else '')
+    if direction: clauses.append('影子從腳下'+direction+'延伸'+('，大半被人物擋住' if kind == '順光' else ''))
+    ratio = shadow['length_ratio']
+    clauses.append('影子很短，集中在腳下' if light['elevation'] >= 60 else
+        ('影子很長，' if ratio > 4 else '')+f'長度約身高的 {max(.5, math.floor(ratio*2+.5)/2):g} 倍')
+    clauses.extend(('腳與地面接觸處要有接觸陰影', '圖 1 白模的地面陰影只是攝影棚示意，光線與影子方向以這段描述為準'))
+    return '光線：'+'；'.join(clauses)+'。'
+
 def foot_description(pose, s, parts, feet, camera=None):
     if not pose['body']['airborne_cm'] and any(min(p[1]-r for p, r in pt['balls']) <= 3
             for pt in parts if not pt.get('foot') and pt['group'] not in ('prop', 'support')): return ''

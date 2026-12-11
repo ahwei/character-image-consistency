@@ -34,9 +34,11 @@ def main(argv=None):
     q.add_argument('--viewer-yaw',type=float,help='Viewer yaw in degrees (default: preset yaw)')
     q.add_argument('--eye-height',type=float,help='Override viewer eye height in cm above the floor')
     q.add_argument('--grid',action='store_true',help='Also write a human-only floor-grid preview')
+    q.add_argument('--light',help='World-fixed key light: yaw=-180..180,elevation=1..90; requires perspective')
     q=sub.add_parser('pose-views',help='Render perspective views and a labelled contact sheet')
     q.add_argument('--preset',required=True); q.add_argument('--spec'); q.add_argument('--out-dir',required=True)
     q.add_argument('--view',action='append',choices=POSE_VIEWS,help='Select a view (repeatable; default: all four)')
+    q.add_argument('--light',help='World-fixed key light: yaw=-180..180,elevation=1..90')
     q = sub.add_parser('pose-sheet', help='Render a labelled catalogue of built-in poses')
     q.add_argument('--category', action='append', choices=POSE_CATEGORIES, help='Filter by category (repeatable)')
     q.add_argument('--preset', action='append', help='Filter by pose ID (repeatable)')
@@ -52,8 +54,8 @@ def main(argv=None):
         elif a.command=='render': from character_image.backends import render; return render(a)
         elif a.command == 'poses': result = list_poses(a.category, a.contacts)
         elif a.command=='pose-sketch':
-            result=make_pose_sketch(a.preset,a.out,load_json(a.spec) if a.spec else None,a.camera,a.viewer,a.viewer_distance,a.viewer_yaw,a.eye_height,a.grid)
-        elif a.command=='pose-views': result=make_pose_views(a.preset,a.out_dir,load_json(a.spec) if a.spec else None,a.view)
+            result=make_pose_sketch(a.preset,a.out,load_json(a.spec) if a.spec else None,a.camera,a.viewer,a.viewer_distance,a.viewer_yaw,a.eye_height,a.grid,light=a.light)
+        elif a.command=='pose-views': result=make_pose_views(a.preset,a.out_dir,load_json(a.spec) if a.spec else None,a.view,light=a.light)
         elif a.command == 'pose-sheet':
             result = make_pose_sheet(a.out, a.category, a.preset, load_json(a.spec) if a.spec else None)
         else: result=register(a.workspace,a.kind,a.id,a.file,a.job)

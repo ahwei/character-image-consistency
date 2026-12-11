@@ -5,7 +5,7 @@ from string import ascii_lowercase, digits
 from textwrap import wrap
 from PIL import Image, ImageDraw, ImageFont
 from .body import EDGE, SUIT, validate_spec
-from .camera import NEAR_CM, POSE_VIEWS, camera_basis, camera_targets, resolve_camera, validate_camera
+from .camera import NEAR_CM, POSE_VIEWS, camera_basis, camera_targets, parse_light, resolve_camera, validate_camera
 from .common import load_json, sha, write_json
 from .poses import POSE_ASPECTS, get_pose, select_poses
 from .render import render_pose
@@ -26,7 +26,7 @@ def make_pose_reference(pose, spec, path, yaw=None):
         if created: path.unlink(missing_ok=True)
         raise
 
-def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_distance=None, viewer_yaw=None, eye_height=None, grid=False, view_info=None, pose_reference=None):
+def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_distance=None, viewer_yaw=None, eye_height=None, grid=False, view_info=None, pose_reference=None, light=None):
     pose, s, out = get_pose(preset), validate_spec(spec or {}), Path(out)
     if out.suffix.lower() != '.png': raise ValueError('Pose sketch output must be .png')
     meta = out.with_suffix('.json')
@@ -35,7 +35,7 @@ def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_di
     reference_path = out.with_name(out.stem+'-pose-ref.png') if 'distance_cm' in camera and not pose_reference else None
     outputs = [out, meta]+([grid_path] if grid else [])+([reference_path] if reference_path else [])
     if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists: {out}')
-    image, info = render_pose(pose, s, camera, viewer, grid)
+    image, info = render_pose(pose, s, camera, viewer, grid, light)
     out.parent.mkdir(parents=True, exist_ok=True)
     created = []
     try:
@@ -65,8 +65,9 @@ def make_pose_sketch(preset, out, spec=None, camera=None, viewer=None, viewer_di
         raise
     return out
 
-def make_pose_views(preset, out_dir, spec=None, views=None):
+def make_pose_views(preset, out_dir, spec=None, views=None, light=None):
     pose, s, out_dir = get_pose(preset), validate_spec(spec or {}), Path(out_dir)
+    light = parse_light(light)
     views = list(POSE_VIEWS) if views is None else list(views)
     if not views or len(set(views)) != len(views): raise ValueError('Select distinct non-empty views')
     if any(v not in POSE_VIEWS for v in views): raise ValueError(f'Unknown view; choose from {", ".join(POSE_VIEWS)}')
@@ -104,7 +105,7 @@ def make_pose_views(preset, out_dir, spec=None, views=None):
         for name, path in zip(views, paths):
             camera, requested = cameras[name]
             make_pose_sketch(preset, path, s, camera=camera, pose_reference=references[camera['yaw']],
-                view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': camera['distance_cm']-requested})
+                view_info={'view': name, 'requested_distance_cm': requested, 'distance_adjustment_cm': camera['distance_cm']-requested}, light=light)
             created.extend((path, path.with_suffix('.json')))
         tile_w = 480
         tile_h = round((tile_w-24)*POSE_ASPECTS[pose['aspect']][1]/POSE_ASPECTS[pose['aspect']][0])+76

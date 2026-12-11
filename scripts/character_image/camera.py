@@ -43,6 +43,24 @@ def parse_camera(value):
         except ValueError: raise ValueError(f'camera.{key} must be a number') from None
     return validate_camera(out)
 
+def parse_light(value):
+    if value is None: return None
+    ranges = {'yaw': (-180, 180), 'elevation': (1, 90)}
+    if isinstance(value, dict): out = value
+    else:
+        out = {}
+        for item in value.split(','):
+            key, sep, val = item.strip().partition('=')
+            if not sep or key not in ranges: raise ValueError(f'Unknown light key or invalid key=value: {item!r}')
+            if key in out: raise ValueError(f'Duplicate light key: {key}')
+            try: out[key] = float(val)
+            except ValueError: raise ValueError(f'light.{key} must be a number') from None
+    unknown = out.keys()-ranges.keys()
+    if unknown: raise ValueError(f'Unknown light fields: {sorted(unknown)}')
+    missing = ranges.keys()-out.keys()
+    if missing: raise ValueError(f'Missing light fields: {sorted(missing)}')
+    return pose_numbers(out, ranges, 'light')
+
 def camera_targets(parts, info):
     chest = [p for p in parts if p['group'] == 'torso'][2]['balls']
     return {'head': ball_center(next(p['balls'] for p in parts if p['group'] == 'head')),

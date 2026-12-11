@@ -1,14 +1,14 @@
 import math
 from PIL import Image, ImageDraw
 from .body import CLAY, EDGE, FAR_CLAY, FAR_SUIT, SUIT, Sketch
-from .camera import NEAR_CM, camera_basis, camera_targets, resolve_camera
+from .camera import NEAR_CM, camera_basis, camera_targets, parse_light, resolve_camera
 from .common import SIDES
-from .describe import camera_description, foot_description
+from .describe import camera_description, foot_description, light_description
 from .mesh import clip_depth, clip_screen, hull, raster_surfaces, surface_mesh
 from .poses import POSE_ASPECTS
 from .skeleton import add, ball_center, dot, foot_measurements, mul, pose_scene, vector_angle
 
-def render_perspective(pose, s, camera, viewer=None, grid=False):
+def render_perspective(pose, s, camera, viewer=None, grid=False, light=None):
     parts, back, info = pose_scene(pose, s)
     collar = [p for p in parts if p['group'] == 'torso' and p['fill'] == SUIT][-1]['balls']
     collar = collar[len(collar)//2:]
@@ -87,6 +87,24 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
         'camera_text': camera_description(pose, camera, measurements, viewer),
         'foot_text': foot_description(pose, s, parts, measurements['feet'], camera),
         'scale_px_per_cm': scale*focal/camera['distance_cm'], 'figure_box_px': list(layer.getchannel('A').getbbox())}
+    if light is not None:
+        yaw, elevation = math.radians(light['yaw']), math.radians(light['elevation'])
+        direction = (-math.sin(yaw)*math.cos(elevation), math.sin(elevation), math.cos(yaw)*math.cos(elevation))
+        light_camera = [dot(direction, axis) for axis in (right, up, forward)]
+        position = screen(project(light_camera)) if light_camera[2] > 0 else None
+        shadow = (math.sin(yaw), 0, -math.cos(yaw))
+        start = view((info['pelvis'][0], 0, info['pelvis'][2]))
+        step = [dot(shadow, axis) for axis in (right, up, forward)]
+        distance = min(40, max(0, (start[2]-NEAR_CM)/-step[2])) if step[2] < 0 else 40
+        end = add(start, mul(step, distance))
+        a, b = screen(project(start)), screen(project(end))
+        horizontal = (forward[0], 0, forward[2])
+        measurements['light'] = {'relative_yaw_deg': (light['yaw']-camera['yaw']+180)%360-180,
+            'light_camera': light_camera, 'in_frame': position is not None and 0 <= position[0] < w and 0 <= position[1] < h,
+            'screen_px': position, 'shadow': {'screen_vector_px': [b[0]-a[0], b[1]-a[1]],
+                'away_from_camera': dot(shadow, horizontal)/math.hypot(horizontal[0], horizontal[2]),
+                'length_ratio': 1/math.tan(elevation)}}
+        extra.update(light=light, light_text=light_description(light, measurements['light'], w))
     if grid:
         extra['grid_image'], extra['horizon_visible'] = floor_grid(layer, info, view, project, screen, (right, up, forward), focal*scale, (ox, oy))
     return canvas, {**info, **extra}
@@ -127,9 +145,11 @@ def floor_grid(layer, info, view, project, screen, basis, focal_scale, origin):
     ImageDraw.Draw(canvas).text((18, 18), 'HUMAN PREVIEW ONLY / FLOOR GRID: 25 cm', fill=EDGE)
     return canvas, horizon
 
-def render_pose(pose, s, camera=None, viewer=None, grid=False):
+def render_pose(pose, s, camera=None, viewer=None, grid=False, light=None):
     camera = resolve_camera(pose, s, camera)
-    if 'distance_cm' in camera: return render_perspective(pose, s, camera, viewer, grid)
+    light = parse_light(light)
+    if 'distance_cm' in camera: return render_perspective(pose, s, camera, viewer, grid, light)
+    if light is not None: raise ValueError('--light requires a perspective sketch (camera distance or --viewer)')
     pose = {**pose, 'camera': camera}
     parts, back, info = pose_scene(pose, s)
     t, f = math.radians(pose['camera']['yaw']), math.radians(pose['camera']['pitch'])

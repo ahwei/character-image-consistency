@@ -15,8 +15,8 @@ Modules in `scripts/character_image/`:
 - `poses.py`: pose library constants, validation, loading, selection, listing and contacts.
 - `skeleton.py`: 3D math, pose body and scene, shape builders and foot geometry.
 - `mesh.py`: hulls, surface meshes, z-buffer rasterization and clipping.
-- `camera.py`: camera ranges, presets, player viewpoints, validation, resolution and basis.
-- `describe.py`: camera, gaze, body-axis, foot, pose and support text built from geometry.
+- `camera.py`: camera ranges, presets, player viewpoints, validation, resolution, basis and world-fixed light parsing.
+- `describe.py`: camera, gaze, body-axis, foot, light, pose and support text built from geometry.
 - `render.py`: orthographic and perspective pose rendering and floor grids.
 - `sketches.py`: pose reference views, sketches, multi-view outputs and contact sheets.
 - `jobs.py`: stages, roles, aspects, workspace creation, job preparation and asset registration.
