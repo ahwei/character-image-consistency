@@ -101,6 +101,38 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。趴姿和躺姿用 3:2 橫幅。
 
+#### 透視與視角
+
+預設維持正交投影。`--camera` 以逗號分隔 `key=value`，可指定 `yaw`（−180～180）、`pitch`（−85～85，正值往下看）、`roll`（−45～45）、`distance`（40～2000 公分，相機到目標）、`lens`（14～200mm，35mm 等效，感光元件高度 24mm）及 `target=head|chest|pelvis`。缺少的值沿用預設機位，再補上 roll 0、lens 35、target chest；有 distance 才啟用透視。草圖會自動縮放以完整入鏡，因此改變透視強弱要調整距離，不能只換焦段。
+
+預設 JSON 的 `camera` 也可選填 `roll`、`distance_cm`、`lens_mm`、`target`，採用相同驗證範圍。
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --camera yaw=55,pitch=28,roll=-8,distance=110,lens=24,target=chest --grid --out project/blueprints/prone-perspective.png
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --viewer lying --viewer-distance 75 --viewer-yaw 20 --camera target=head,lens=24 --out project/blueprints/prone-player.png
+python3 scripts/character_assets.py pose-views --preset prone-elbows --spec examples/body_164.json --out-dir project/blueprints/prone-views
+```
+
+`--viewer standing|sitting|kneeling|lying` 由玩家眼高、目標高度與水平距離推導俯仰和相機距離，預設 24mm。`--viewer-yaw` 預設沿用姿勢 yaw，`--eye-height CM` 可覆寫眼高。搭配 `--camera` 時只可加 lens、roll、target，yaw、pitch、distance 會衝突而被拒絕。
+
+| 玩家姿態 | 眼高（公分） | 預設水平距離（公分） |
+|---|---:|---:|
+| standing（站立） | 160 | 100 |
+| sitting（坐著） | 115 | 100 |
+| kneeling（跪著） | 80 | 90 |
+| lying（趴在地上） | 20 | 75 |
+
+`pose-views` 產生 `three-quarter-high`、`standing-down`、`floor-level`、`side-level` 四種視角，各有 PNG、同名 JSON 和一張有標籤的總覽；可重複 `--view NAME` 篩選。有部位進入 10 公分近裁切面時，單張草圖會拒絕並提示可行距離；多視角命令則每次後退 10 公分直到安全，將調整量記入 metadata。輸出不覆蓋既有檔案。`--grid` 另外產生 `<stem>-grid.png`，含 25 公分地板格線與畫面內可見的地平線，只供人工檢查；給生圖工具的仍是無格線 PNG。
+
+透視草圖的 JSON 保存已解析相機、眼睛與目標的公分座標、玩家姿態、頭部與遠腳的投影尺寸比，以及繁體中文 `camera_text`。`prepare --stage pose` 會自動加入圖 1 草圖的相機描述；融合與最終階段須附上同一個 `--pose-preset`，再用 `--camera-sketch PATH` 指向最初的草圖 PNG，經預設 ID 與 SHA-256 檢查後帶入描述並記錄相機。
+
+```bash
+python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
+python3 scripts/character_assets.py prepare --stage final --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/fused/prone-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --out project/jobs/final-prone.json
+```
+
+影像模型容易逐步減弱透視；每個階段都要對照原始草圖，檢查俯仰、機位與近大遠小的縮短效果，偏移時先修正再進到下一階段。
+
 ### 2.4 資產歸檔（範例）
 
 以下指令必須等對應的生圖工具實際輸出 `project/outputs/face.png` 才能執行。其餘階段同理。
@@ -151,6 +183,7 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chai
 - **Codex 內建生圖（本次實跑已驗證）**。將 `job.prompt` 傳入 `prompt`，依 `index` 升序取出 `references` 的 `path`，作為 `referenced_image_paths` 的圖檔清單。畫幅只寫在提示詞裡。工具會自行保存全尺寸 PNG，將該檔原樣複製到 `project/outputs/`。工具未揭露底層模型，執行紀錄填工具名 `image_gen__imagegen`。
 - **OpenRouter Chat Completions 搭配影像模型（2026-12-09 另行驗證）**。送出一則 user 訊息，`content` 先放提示詞文字，再依 `index` 升序放入各張參考圖的 `image_url` part。設 `modalities: ["image","text"]`，並將 job 的比例填入 `image_config.aspect_ratio`。從 `choices[0].message.images` 取出影像。
 - **其他工具（未驗證）**。確認工具能依序接收所有參考圖，查明畫幅如何指定，保存原始輸出，並記錄實際工具與它揭露的模型名稱。若工具接不了所需張數，先回報限制。
+- 透視草圖的 `-grid.png` 只供人工檢查，不要當作參考圖傳給生圖工具。
 
 ## 5. 驗收及局部重試
 
@@ -168,6 +201,7 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chai
 | 服裝 | 所有已確認單品、印花、鞋包、配件 | 修正服裝卡或增加清楚參考 |
 | 身材 | 頭身比、肩腰臀、肢體比例符合 | 重建身材底稿或融合卡 |
 | 動作與機位 | 對照圖 1 的腳掌落點、相機位置與角度、頭部轉向、俯仰及視線 | 修正姿態卡或融合卡 |
+| 相機與透視 | 對照原始草圖的俯仰、前後遮擋與近大遠小，避免逐階段變平 | 確認相機描述有帶入，融合及最終階段沿用 `--camera-sketch`，從最早偏移的階段修正 |
 | 道具 | 灰色替代物和最終實物都在指定的手上，維持持物高度、握法和手指接觸面 | 確認三階段使用同一段 `--props`，從接觸最早偏移的階段修正 |
 | 支撐物 | 姿態卡與融合卡保留灰色支撐物及原有接觸點，成圖換成符合場景的實物 | 檢查是否沿用同一個 `--pose-preset`，從支撐物或接觸最早偏移的階段修正 |
 | 畫面 | 全身可見、無多餘肢體、無白模材質 | 修正最終 Prompt 或局部編輯 |

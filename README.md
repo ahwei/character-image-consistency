@@ -167,6 +167,36 @@ The 100 idol presets were checked only as local sketches and have yet to be run 
 
 ![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 
+## Perspective and viewpoints
+
+Pose sketches use orthographic projection by default. Add `--camera` with comma-separated `yaw,pitch,roll,distance,lens,target` assignments; a known distance enables perspective. Distance is camera-to-target in cm (40–2000), positive pitch looks down (−85–85°), yaw spans −180–180° and roll −45–45°. Lens is 14–200mm equivalent with a 24mm sensor height; targets are `head`, `chest` or `pelvis`. Missing values follow the preset, then roll 0, lens 35 and target chest. The figure fits the canvas automatically: distance controls foreshortening, while changing only the lens preserves the fitted silhouette.
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --camera yaw=55,pitch=28,roll=-8,distance=110,lens=24,target=chest --grid --out project/blueprints/prone-perspective.png
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --viewer lying --viewer-distance 75 --viewer-yaw 20 --camera target=head,lens=24 --out project/blueprints/prone-player.png
+python3 scripts/character_assets.py pose-views --preset prone-elbows --spec examples/body_164.json --out-dir project/blueprints/prone-views
+```
+
+Viewer mode derives pitch and distance from eye height and horizontal target distance, with a default 24mm lens and the preset yaw. Override them with `--eye-height CM`, `--viewer-distance CM` and `--viewer-yaw DEG`. With `--viewer`, `--camera` accepts only `lens`, `roll` and `target`.
+
+| `--viewer` | Eye height (cm) | Default horizontal distance (cm) |
+|---|---:|---:|
+| standing | 160 | 100 |
+| sitting | 115 | 100 |
+| kneeling | 80 | 90 |
+| lying | 20 | 75 |
+
+`pose-views` writes four PNG/JSON pairs and a labelled `<preset>-views.png` sheet. Repeat `--view NAME` to select `three-quarter-high`, `standing-down`, `floor-level` or `side-level`. Floor views adapt to taller poses; any near-clipping view moves back in 10cm steps and records the adjustment. A single sketch refuses body surfaces within 10cm of the camera and reports a workable distance. Outputs never overwrite existing files. `--grid` adds a separate `<stem>-grid.png` with a 25cm floor grid and the horizon when visible; this preview is for people only.
+
+Perspective metadata records the resolved camera, eye and target coordinates, viewer mode, projected head-to-far-foot size ratio and Traditional Chinese `camera_text`. The pose stage appends this text automatically when image 1 is the sketch. For fuse and final, pass the original PNG via `--camera-sketch` with the same `--pose-preset`; preset and SHA-256 checks protect the camera reference, and the job records the camera.
+
+```bash
+python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
+python3 scripts/character_assets.py prepare --stage final --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/fused/prone-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --out project/jobs/final-prone.json
+```
+
+Image models tend to soften perspective. At every stage, compare the camera angle, occlusion and foreshortening against the original sketch before continuing.
+
 ## Tests
 
 ```bash

@@ -167,6 +167,36 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 ![上方是三條從草圖到成圖的流程，下方原有類別各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 
+## 透視與視角
+
+姿勢草圖預設使用正交投影。`--camera` 接受逗號分隔的 `yaw,pitch,roll,distance,lens,target` 設定，有距離才啟用透視。distance 是相機到目標的公分距離（40～2000），pitch 為正時往下看（−85～85 度），yaw 範圍 −180～180 度，roll 為 −45～45 度。lens 為 14～200mm 等效焦段，感光元件高度 24mm；target 可用 `head`、`chest`、`pelvis`。省略的值沿用預設，再補上 roll 0、lens 35、target chest。草圖會自動縮放入鏡，近大遠小要靠距離調整，只換焦段不會改變縮放後的輪廓。
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --camera yaw=55,pitch=28,roll=-8,distance=110,lens=24,target=chest --grid --out project/blueprints/prone-perspective.png
+python3 scripts/character_assets.py pose-sketch --preset prone-elbows --viewer lying --viewer-distance 75 --viewer-yaw 20 --camera target=head,lens=24 --out project/blueprints/prone-player.png
+python3 scripts/character_assets.py pose-views --preset prone-elbows --spec examples/body_164.json --out-dir project/blueprints/prone-views
+```
+
+玩家視角會從眼高與到目標的水平距離推導俯仰及相機距離，預設 24mm、沿用姿勢 yaw。可用 `--eye-height CM`、`--viewer-distance CM`、`--viewer-yaw DEG` 覆寫；搭配 `--viewer` 時，`--camera` 只接受 lens、roll、target。
+
+| `--viewer` | 眼高（公分） | 預設水平距離（公分） |
+|---|---:|---:|
+| standing（站立） | 160 | 100 |
+| sitting（坐著） | 115 | 100 |
+| kneeling（跪著） | 80 | 90 |
+| lying（趴在地上） | 20 | 75 |
+
+`pose-views` 產生四組 PNG／JSON 與有標籤的 `<preset>-views.png` 總覽，可重複 `--view NAME` 選 `three-quarter-high`、`standing-down`、`floor-level`、`side-level`。地板視角會配合較高的姿勢調整；遇到近裁切時，每次後退 10 公分並記錄調整量。單張草圖若有部位進入相機前 10 公分會拒絕，並提示可行距離。既有檔案不會被覆蓋。`--grid` 另外產生 `<stem>-grid.png`，包含 25 公分地板格線與可見的地平線，只供人工檢查。
+
+透視 metadata 記錄相機、眼睛與目標座標、玩家姿態、頭部對遠腳的投影尺寸比，以及繁體中文 `camera_text`。姿態階段以草圖當圖 1 時會自動加入描述；融合與最終階段用 `--camera-sketch` 指向原始 PNG，搭配同一個 `--pose-preset`，驗證預設與 SHA-256 後帶入描述並記錄相機。
+
+```bash
+python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
+python3 scripts/character_assets.py prepare --stage final --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/fused/prone-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --out project/jobs/final-prone.json
+```
+
+影像模型容易逐步減弱透視。每個階段都要對照原始草圖的機位、前後遮擋與近大遠小，確認後再繼續。
+
 ## 測試
 
 ```bash
