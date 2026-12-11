@@ -213,6 +213,19 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset prone-el
 
 Image models tend to soften perspective, especially when the absolute camera pitch exceeds about 60°. A pitch of 60° or less is the practical range for high and low shots. At every stage, compare the camera angle, occlusion and foreshortening against the original sketch before continuing.
 
+### World-fixed key light
+
+Keep the light fixed like a lamp on a rooftop while the camera walks around the subject. In the 2026-12-11 twelve-view example, pass `--light yaw=60,elevation=10` to every view so they share one sun.
+
+Perspective `pose-sketch` (`--camera distance=...` or `--viewer`) and `pose-views` accept `--light yaw=<degrees>,elevation=<degrees>`. Both keys are required: yaw is −180–180° and elevation is 1–90° above the horizon. Yaw follows the camera convention: the light sits in the world direction occupied by a camera at the same yaw, with direction toward the light `(-sin(yaw)cos(elevation), sin(elevation), cos(yaw)cos(elevation))`. Pass the same light value for every view of one scene; change only the camera.
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=15,pitch=8,distance=230,lens=35 --light yaw=60,elevation=10 --out project/blueprints/hip-sun.png
+python3 scripts/character_assets.py pose-views --preset stand-hand-hip --light yaw=60,elevation=10 --out-dir project/blueprints/hip-sun-views
+```
+
+Metadata adds `light`, `light_text` and `measurements.light`, describing light visibility, the lit side and shadow direction/length for each camera. Only `prepare --stage final --camera-sketch ...` appends `light_text` after `camera_text` and records the light in `job.camera`; pose and fuse retain the white studio. Omitting `--light` preserves PNGs, metadata and prompts. Orthographic sketches reject it.
+
 ## Optional rendering with API or CLI backends
 
 Rendering is optional. `prepare`, blueprint drawing and `register` require no backend or key, and the job JSON still works with any other image tool that accepts reference images.
@@ -293,6 +306,10 @@ Only the camera settings change between views. The eight turnaround views use ya
 | -30° | 180 | 24 |
 | -50° | 150 | 24 |
 
+Every view adds `--light yaw=60,elevation=10`, which fixes the setting sun at her front right, 10° above the horizon. The first round had no light: all eight turnaround views put the sunset behind her, and the shadow fell toward screen left in almost every one. With the light set, only the final stage was rendered again; the mannequins are from the first round.
+
+![Before and after: the same 3 views without a light and with a fixed light](docs/images/fixed-light.jpg)
+
 ![One pose from 12 viewpoints: final images on a rooftop deck at dusk](docs/images/twelve-views.jpg)
 
 ![The grey mannequin pose cards for the same 12 viewpoints](docs/images/twelve-views-mannequins.jpg)
@@ -300,11 +317,13 @@ Only the camera settings change between views. The eight turnaround views use ya
 For one back view, prepare the face and clothing cards at the paths below first. This example uses the pose card directly for the final because it already has the intended body proportions; record that reason for skipping fuse. Each sketch also produces its JSON and same-side pose reference, which must remain available to `prepare`.
 
 ```bash
-python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --out project/blueprints/hip-yawm165.png
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --light yaw=60,elevation=10 --out project/blueprints/hip-yawm165.png
 python3 scripts/character_assets.py prepare --stage pose --pose-preset stand-hand-hip --image project/blueprints/hip-yawm165.png --out project/jobs/hip-yawm165-pose.json
 python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-pose.json --out project/outputs/hip-yawm165-pose.png
 python3 scripts/character_assets.py prepare --stage final --pose-preset stand-hand-hip --camera-sketch project/blueprints/hip-yawm165.png --image project/outputs/hip-yawm165-pose.png --image project/assets/clothing/rooftop-v1/image.png --image project/assets/face/rooftop-v1/image.png --style keep --scene 'a rooftop deck at dusk' --out project/jobs/hip-yawm165-final.json
 python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-final.json --out project/outputs/hip-yawm165-final.png
 ```
+
+With the fixed light, none of the 12 images draws the sun, and the shadow turns with the camera: away and to the right at yaw 15, toward screen left at yaw 150, and toward the camera in the backlit view at yaw -120. At yaw 60 the light is behind the camera, so the shadow should be mostly hidden behind her, but it still shows toward the back right; the backlit shadow also leans a little right.
 
 The eight turnaround views keep the hand on the correct hip, with the face hidden from behind and in profile from the side. The raised right heel is visible in the mannequins but mostly disappears under the block-heeled boots. The requested 75° pitch comes out at about 55° by visual estimate, and that mannequin still bows slightly; the -50° mannequins tilt the head up a little. These are observed model outputs, not changes to the FK pose. One render needed a retry because its image was saved to Codex's own folder; `render` now recovers that case as described in the backend section.

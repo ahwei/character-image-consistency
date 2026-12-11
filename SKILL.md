@@ -265,6 +265,19 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset prone-el
 
 影像模型容易逐步減弱透視，尤其俯仰角超過約 60° 時常被畫得較平；高、低機位實務上以絕對俯仰角 60° 以內為宜。每個階段都要對照原始草圖，檢查俯仰、機位與近大遠小的縮短效果，偏移時先修正再進到下一階段。
 
+### 固定世界光源
+
+像把一盞燈固定在屋頂，相機繞人走時燈不會跟著搬家。以 2026-12-11 的 12 視角測試為例，每張都傳入 `--light yaw=60,elevation=10`，讓所有視角共用同一個太陽，而不是各自在人物背後放一顆。
+
+`pose-sketch` 的透視模式（`--camera distance=...` 或 `--viewer`）及 `pose-views` 支援 `--light yaw=<角度>,elevation=<角度>`；兩個值都必填，yaw 為 −180～180°、elevation 為地平線以上 1～90°。yaw 與相機相同：光源位於相同 yaw 相機所在的世界方向，朝向光源的單位向量是 `(-sin(yaw)cos(elevation), sin(elevation), cos(yaw)cos(elevation))`。同一場景的每個視角都必須傳相同值，只改相機。
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=15,pitch=8,distance=230,lens=35 --light yaw=60,elevation=10 --out project/blueprints/hip-sun.png
+python3 scripts/character_assets.py pose-views --preset stand-hand-hip --light yaw=60,elevation=10 --out-dir project/blueprints/hip-sun-views
+```
+
+JSON 另存 `light`、`light_text` 與 `measurements.light`，依每個機位描述光源入鏡、受光面及影子方向與長度。`prepare --stage final --camera-sketch ...` 才在 `camera_text` 後加入 `light_text`，並記錄於 `job.camera`；姿態與融合階段維持純白攝影棚。未指定 `--light` 時，PNG、metadata 與提示不變；正交草圖不可指定光源。
+
 ## 共用工具：以 API 或 CLI 渲染 job
 
 `render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。

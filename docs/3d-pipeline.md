@@ -294,7 +294,75 @@ def foot_measurements(info):
 
 `camera.camera_differs` detects viewer mode, wrapped yaw differences above 30° or pitch differences above 20°. The main pose hint then uses `pose_description(..., filter_camera=True)`: split the preset description at Chinese commas/semicolons/full stops and omit clauses containing `鏡頭`. The appended pose truth always uses this filtered description, so the old preset camera cannot override the new view.
 
-## 7. What the image model receives
+## 7. Keep light and shadows in world space
+
+A rooftop lamp stays put while the camera walks around it. For the 2026-12-11 twelve-view `stand-hand-hip` example, use `--light yaw=60,elevation=10` in every view: yaw 60 sees front light, yaw 15 sees it behind the camera on the left with a shadow extending away and screen right, and yaw −120 looks toward it. One scene has one sun.
+
+`camera.parse_light` requires both yaw (−180–180°) and elevation (1–90°), with the same key/value and numeric validation style as `parse_camera`. Yaw locates the light on the same side as a camera at that yaw; it does not rotate with the current camera. Only perspective sketches and `pose-views` accept it. No light means no additional metadata or prompt changes.
+
+In `render.render_perspective`, the world direction toward the light is expressed in camera right/up/forward axes. A positive forward component is projected as a point at infinity through the figure's own `project` and `screen` transforms. `in_frame` checks the actual fitted canvas, which the final image retains. The shadow starts at the floor below the pelvis and steps 40 cm opposite the horizontal light direction, shortening to the near plane if necessary. Its projected vector determines screen left/right; its dot product with the normalized horizontal camera look direction determines toward/away. Shadow length divided by standing height is `1/tan(elevation)`.
+
+Verbatim measurement and metadata assembly from `render_perspective`:
+
+```python
+    if light is not None:
+        yaw, elevation = math.radians(light['yaw']), math.radians(light['elevation'])
+        direction = (-math.sin(yaw)*math.cos(elevation), math.sin(elevation), math.cos(yaw)*math.cos(elevation))
+        light_camera = [dot(direction, axis) for axis in (right, up, forward)]
+        position = screen(project(light_camera)) if light_camera[2] > 0 else None
+        shadow = (math.sin(yaw), 0, -math.cos(yaw))
+        start = view((info['pelvis'][0], 0, info['pelvis'][2]))
+        step = [dot(shadow, axis) for axis in (right, up, forward)]
+        distance = min(40, max(0, (start[2]-NEAR_CM)/-step[2])) if step[2] < 0 else 40
+        end = add(start, mul(step, distance))
+        a, b = screen(project(start)), screen(project(end))
+        horizontal = (forward[0], 0, forward[2])
+        measurements['light'] = {'relative_yaw_deg': (light['yaw']-camera['yaw']+180)%360-180,
+            'light_camera': light_camera, 'in_frame': position is not None and 0 <= position[0] < w and 0 <= position[1] < h,
+            'screen_px': position, 'shadow': {'screen_vector_px': [b[0]-a[0], b[1]-a[1]],
+                'away_from_camera': dot(shadow, horizontal)/math.hypot(horizontal[0], horizontal[2]),
+                'length_ratio': 1/math.tan(elevation)}}
+        extra.update(light=light, light_text=light_description(light, measurements['light'], w))
+```
+
+`describe.light_description` classifies absolute relative yaw at 30°, 75°, 105° and 150° into front, front-side, side, back-side and back light. Camera right/forward determine source placement; a quarter of horizontal length separates axial from diagonal/side placement and suppresses weak lit-side claims. Canvas thirds locate an in-frame source. Shadow depth and normalized screen-horizontal components use a 0.38 threshold; no screen up/down words are emitted. Length rounds to the nearest 0.5 height (minimum 0.5), becomes very long above four heights, and becomes very short at elevation ≥60°. Contact shadows and the studio-shadow override always close the sentence.
+
+Verbatim wording function from `describe.py`:
+
+```python
+def light_description(light, measurements, width):
+    angle = abs(measurements['relative_yaw_deg'])
+    kind = '順光' if angle <= 30 else '側順光' if angle <= 75 else '側光' if angle <= 105 else '側逆光' if angle <= 150 else '逆光'
+    right, _, forward = measurements['light_camera']
+    horizontal = math.hypot(right, forward)
+    side = '左' if right < 0 else '右'
+    where = (side if abs(right) >= horizontal*.25 else '正')+('前方' if forward > 0 else '後方')
+    if abs(forward) < horizontal*.25: where = side+'側'
+    clauses = [f'主光源（例如太陽）高度約 {light["elevation"]:g}°，在相機{where}，屬於{kind}']
+    if measurements['in_frame']:
+        x = measurements['screen_px'][0]
+        position = '左側' if x < width/3 else '右側' if x >= width*2/3 else '中間'
+        clauses.append(f'光源出現在畫面{position}的遠處，人物背光，輪廓有邊緣光')
+    else: clauses.append('光源不在畫面內，不要把太陽或光源畫進畫面')
+    if kind == '順光': clauses.append('人物正面受光')
+    elif kind == '逆光': clauses.append('人物大部分在背光陰影中')
+    elif abs(right) >= horizontal*.25: clauses.append(f'人物朝畫面{side}側的一面受光，另一側較暗')
+    shadow = measurements['shadow']
+    depth = '往遠離鏡頭的方向' if shadow['away_from_camera'] > .38 else '朝鏡頭方向' if shadow['away_from_camera'] < -.38 else ''
+    dx, dy = shadow['screen_vector_px']
+    screen_side = '畫面'+('右側' if dx > 0 else '左側') if abs(dx) > math.hypot(dx, dy)*.38 else ''
+    direction = depth+('、偏'+screen_side if depth and screen_side else '往'+screen_side if screen_side else '')
+    if direction: clauses.append('影子從腳下'+direction+'延伸'+('，大半被人物擋住' if kind == '順光' else ''))
+    ratio = shadow['length_ratio']
+    clauses.append('影子很短，集中在腳下' if light['elevation'] >= 60 else
+        ('影子很長，' if ratio > 4 else '')+f'長度約身高的 {max(.5, math.floor(ratio*2+.5)/2):g} 倍')
+    clauses.extend(('腳與地面接觸處要有接觸陰影', '圖 1 白模的地面陰影只是攝影棚示意，光線與影子方向以這段描述為準'))
+    return '光線：'+'；'.join(clauses)+'。'
+```
+
+Only final preparation with `--camera-sketch` appends this text after `camera_text` and saves `light`/`light_text` in `job.camera`. Pose and fuse keep the white studio; the sketch pixels remain unchanged even when lighting metadata is supplied.
+
+## 8. What the image model receives
 
 [`sketches.py`](../scripts/character_image/sketches.py), `make_pose_sketch`, writes a clean PNG, JSON metadata and, for perspective, a same-side pose reference. `make_pose_reference` uses the same pose/body and target yaw, the preset's default pitch, zero roll and orthographic projection. The “level” reference therefore does not force pitch to zero. The optional grid PNG is for human inspection only.
 
@@ -305,7 +373,7 @@ Verbatim sketch and reference creation:
     reference_path = out.with_name(out.stem+'-pose-ref.png') if 'distance_cm' in camera and not pose_reference else None
     outputs = [out, meta]+([grid_path] if grid else [])+([reference_path] if reference_path else [])
     if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists: {out}')
-    image, info = render_pose(pose, s, camera, viewer, grid)
+    image, info = render_pose(pose, s, camera, viewer, grid, light)
     out.parent.mkdir(parents=True, exist_ok=True)
     created = []
     try:
@@ -342,9 +410,10 @@ Verbatim prompt assembly after the perspective branch has been selected:
             prompt += '\n姿勢真值：'+pose_description(pose,True)
             if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
+        if stage=='final' and sketch.get('light_text'): prompt += '\n'+sketch['light_text']
 ```
 
-The appended order is reference instructions → filtered pose truth → foot text (when present) → camera text. Legacy perspective metadata without a pose reference does not get the pose-truth/foot block. The job records the resolved camera, source sketch, text and appended reference; `render` sends ordered images with the prepared prompt and aspect ratio. The sketch provides no face or clothing identity: those come from the separate cards in the final stage.
+The appended order is reference instructions → filtered pose truth → foot text (when present) → camera text → light text (final only, when present). Legacy perspective metadata without a pose reference does not get the pose-truth/foot block. The job records the resolved camera, source sketch, text and appended reference; `render` sends ordered images with the prepared prompt and aspect ratio. The sketch provides no face or clothing identity: those come from the separate cards in the final stage.
 
 ## Same pose, only the camera moves
 
@@ -360,6 +429,7 @@ The scene geometry and joint angles stay fixed while yaw or pitch changes. This 
 | Screen up/down gaze words made the model tilt the head | Use world-frame face elevation for tilt, with only left/right screen direction and a clause that gaze follows the head. |
 | A front-view reference mirrored left and right in back views | Generate a same-side orthographic reference for each distinct yaw and add the measured left/right limb clause when roots separate reliably. |
 | Feet became hidden or huge in steep views | Add geometry-derived foot contact, heel lift and ankle spacing text, plus the reminder for absolute pitch ≥30°. |
+| Each view placed its own sun behind the subject | Fix one light in world space and derive source visibility, lit side and shadow direction per camera; append the light text only for final. |
 
 The [12-view example](../README.md#example-one-pose-from-12-viewpoints) records the remaining drift: requested pitch 75° looks about 55° in the final, that mannequin bows slightly, and the -50° mannequin raises its head a little. The raised heel also becomes hard to see under block-heeled boots. These are visual observations, not measured camera recovery or a guarantee that the fixes eliminate drift.
 
@@ -373,7 +443,7 @@ There are no fingers, hair, clothes or muscles in the geometric model. The rende
 - **Add a camera preset:** add a named view to `camera.POSE_VIEWS`, or set the optional camera fields in a pose JSON. `sketches.make_pose_views` interprets named-view yaw relative to preset yaw and contains the floor-level adaptation/near-plane retreat. Update `PerspectiveCameraTests.test_pose_views_files_sheet_and_no_overwrite`, `test_pose_views_steps_out_for_near_clip` and `test_cli_camera_viewer_prepare_and_views`; update documentation that promises four views if that count changes.
 - **Add a text clause:** calculate any new measurement in `render.render_perspective` or `skeleton.foot_measurements`, format it in `describe.py`, and check `jobs.prepare` if the clause needs a new place in the prompt. Update the relevant `FootPositionTests` or `PerspectiveCameraTests` threshold tests, `test_foot_metadata_and_prepare_order_for_both_projections`, and `test_prepare_fuse_final_camera_sketch` when prompt order or propagation changes.
 
-These test classes are in [`tests/test_character_assets.py`](../tests/test_character_assets.py). Run the offline suite from the repository root:
+These test classes are in [`tests/test_character_assets.py`](../tests/test_character_assets.py); fixed light is covered by `FixedLightTests` in [`tests/test_light.py`](../tests/test_light.py). Run the offline suite from the repository root:
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -q

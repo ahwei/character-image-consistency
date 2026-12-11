@@ -213,6 +213,19 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset prone-el
 
 影像模型容易逐步減弱透視，俯仰角超過約 60° 時尤其容易被畫得較平，因此高、低機位實務上以絕對俯仰角 60° 以內為宜。每個階段都要對照原始草圖的機位、前後遮擋與近大遠小，確認後再繼續。
 
+### 固定世界光源
+
+像把一盞燈固定在屋頂，相機繞人走時燈不會跟著搬家。以 2026-12-11 的 12 視角測試為例，每張都傳入 `--light yaw=60,elevation=10`，讓所有視角共用同一個太陽，而不是各自在人物背後放一顆。
+
+`pose-sketch` 的透視模式（`--camera distance=...` 或 `--viewer`）及 `pose-views` 支援 `--light yaw=<角度>,elevation=<角度>`；兩個值都必填，yaw 為 −180～180°、elevation 為地平線以上 1～90°。yaw 與相機相同：光源位於相同 yaw 相機所在的世界方向，朝向光源的單位向量是 `(-sin(yaw)cos(elevation), sin(elevation), cos(yaw)cos(elevation))`。同一場景的每個視角都必須傳相同值，只改相機。
+
+```bash
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=15,pitch=8,distance=230,lens=35 --light yaw=60,elevation=10 --out project/blueprints/hip-sun.png
+python3 scripts/character_assets.py pose-views --preset stand-hand-hip --light yaw=60,elevation=10 --out-dir project/blueprints/hip-sun-views
+```
+
+JSON 另存 `light`、`light_text` 與 `measurements.light`，依每個機位描述光源入鏡、受光面及影子方向與長度。`prepare --stage final --camera-sketch ...` 才在 `camera_text` 後加入 `light_text`，並記錄於 `job.camera`；姿態與融合階段維持純白攝影棚。未指定 `--light` 時，PNG、metadata 與提示不變；正交草圖不可指定光源。
+
 ## 選用：以 API 或 CLI 渲染 job
 
 `render` 是選用步驟。`prepare`、底稿繪製與 `register` 都不需要後端或金鑰；job JSON 仍可交給任何支援參考圖的生圖工具。
@@ -293,6 +306,10 @@ python3 -m unittest discover -s tests -v
 | -30° | 180 | 24 |
 | -50° | 150 | 24 |
 
+所有視角都加上 `--light yaw=60,elevation=10`，把夕陽固定在人物右前方、離地平線 10° 的位置。第一輪沒有指定光源，8 張環繞視角每張都把夕陽畫在人物背後，影子也幾乎都往畫面左側倒；指定光源後只重跑最終階段，灰模沿用第一輪的結果。
+
+![修正前後：同樣 3 個視角在未指定光源與固定光源時的太陽與影子](docs/images/fixed-light.jpg)
+
 ![同一個姿勢的 12 個視角：黃昏屋頂露台成圖](docs/images/twelve-views.jpg)
 
 ![同樣 12 個視角的灰模姿態卡](docs/images/twelve-views-mannequins.jpg)
@@ -300,11 +317,13 @@ python3 -m unittest discover -s tests -v
 以下以其中一張背面視角為例，請先在指定路徑備妥臉卡與服裝卡。這次姿態卡已符合目標體型，直接作為最終階段的圖 1，執行紀錄需註明跳過融合的原因。每張草圖也會產生同名 JSON 與同方向姿勢參考圖，供 `prepare` 讀取，請一起保留。
 
 ```bash
-python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --out project/blueprints/hip-yawm165.png
+python3 scripts/character_assets.py pose-sketch --preset stand-hand-hip --camera yaw=-165,pitch=8,distance=230,lens=35 --light yaw=60,elevation=10 --out project/blueprints/hip-yawm165.png
 python3 scripts/character_assets.py prepare --stage pose --pose-preset stand-hand-hip --image project/blueprints/hip-yawm165.png --out project/jobs/hip-yawm165-pose.json
 python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-pose.json --out project/outputs/hip-yawm165-pose.png
 python3 scripts/character_assets.py prepare --stage final --pose-preset stand-hand-hip --camera-sketch project/blueprints/hip-yawm165.png --image project/outputs/hip-yawm165-pose.png --image project/assets/clothing/rooftop-v1/image.png --image project/assets/face/rooftop-v1/image.png --style keep --scene '黃昏的城市屋頂露台' --out project/jobs/hip-yawm165-final.json
 python3 scripts/character_assets.py render --backend codex --job project/jobs/hip-yawm165-final.json --out project/outputs/hip-yawm165-final.png
 ```
+
+固定光源後，12 張都沒有把太陽畫進畫面，影子方向跟著相機改變：yaw 15 往遠處偏右，yaw 150 往畫面左側，yaw -120 逆光時朝鏡頭延伸。順光的 yaw 60 影子應該大半被人物擋住，成圖仍往右後方露出一段；逆光那張的影子也略偏右。
 
 八張環繞視角都把手留在正確的髖側，背面不露臉、側面保留側臉。灰模看得到右腳跟抬起，成圖穿上粗跟短靴後大多看不出來。要求 pitch 75° 的成圖，目測約剩 55°，灰模也仍稍微彎腰；pitch -50° 的灰模則有一點抬頭。這些是影像模型的輸出偏移，FK 姿勢本身沒有改動。有一張因為圖片存到 Codex 自己的資料夾而重試；`render` 現在會依後端章節所述回收這種輸出。

@@ -294,7 +294,75 @@ def foot_measurements(info):
 
 `camera.camera_differs` 判斷是否使用玩家模式、環繞 yaw 差超過 30°，或 pitch 差超過 20°。符合時，主姿勢提示會用 `pose_description(..., filter_camera=True)`：依中文逗號、分號、句號拆句，省略包含「鏡頭」的子句。後面追加的姿勢真值一律使用這個過濾版本，避免舊預設機位蓋過新視角。
 
-## 7. 影像模型實際收到什麼
+## 7. 把光源與影子固定在世界座標
+
+像把一盞燈固定在屋頂，相機繞人走時不搬動燈。以 2026-12-11 的 `stand-hand-hip` 12 視角測試為例，每張都用 `--light yaw=60,elevation=10`：相機 yaw 60 看到順光，yaw 15 的光在相機左後方、影子往遠離鏡頭且偏畫面右側延伸，yaw −120 則朝向光源。同一場景只有一個太陽。
+
+`camera.parse_light` 要求 yaw（−180～180°）與 elevation（1～90°）都必填，沿用 `parse_camera` 的鍵值與數值錯誤格式。光源的 yaw 指向相同 yaw 相機所在的世界方向，不隨目前機位旋轉。只有透視草圖與 `pose-views` 接受光源設定；未指定時不增加 metadata，也不改提示。
+
+`render.render_perspective` 把朝向光源的世界向量轉到相機右、上、前軸。前向分量為正時，沿用人物的 `project` 與 `screen`，將光源視為無限遠點投影；`in_frame` 檢查實際自動取景後的畫布，最終圖也保留此構圖。影子從骨盆正下方的地板起算，沿光源水平方向的反向走 40 公分，若跨過近裁切面就縮短。投影向量決定畫面左右；與正規化後的相機水平觀看方向做內積，決定朝向或遠離鏡頭。影長除以站立身高為 `1/tan(elevation)`。
+
+`render_perspective` 的量測與 metadata 原始程式碼：
+
+```python
+    if light is not None:
+        yaw, elevation = math.radians(light['yaw']), math.radians(light['elevation'])
+        direction = (-math.sin(yaw)*math.cos(elevation), math.sin(elevation), math.cos(yaw)*math.cos(elevation))
+        light_camera = [dot(direction, axis) for axis in (right, up, forward)]
+        position = screen(project(light_camera)) if light_camera[2] > 0 else None
+        shadow = (math.sin(yaw), 0, -math.cos(yaw))
+        start = view((info['pelvis'][0], 0, info['pelvis'][2]))
+        step = [dot(shadow, axis) for axis in (right, up, forward)]
+        distance = min(40, max(0, (start[2]-NEAR_CM)/-step[2])) if step[2] < 0 else 40
+        end = add(start, mul(step, distance))
+        a, b = screen(project(start)), screen(project(end))
+        horizontal = (forward[0], 0, forward[2])
+        measurements['light'] = {'relative_yaw_deg': (light['yaw']-camera['yaw']+180)%360-180,
+            'light_camera': light_camera, 'in_frame': position is not None and 0 <= position[0] < w and 0 <= position[1] < h,
+            'screen_px': position, 'shadow': {'screen_vector_px': [b[0]-a[0], b[1]-a[1]],
+                'away_from_camera': dot(shadow, horizontal)/math.hypot(horizontal[0], horizontal[2]),
+                'length_ratio': 1/math.tan(elevation)}}
+        extra.update(light=light, light_text=light_description(light, measurements['light'], w))
+```
+
+`describe.light_description` 依相對 yaw 絕對值的 30°、75°、105°、150° 門檻，分成順光、側順光、側光、側逆光、逆光。相機右與前分量決定光源位置；以水平長度的四分之一區分正向、斜向與側向，也省略過弱的受光側判斷。入鏡光源依畫布寬度三等分描述左右或中間。影子的深度分量與正規化後畫面水平分量使用 0.38 門檻，不寫畫面上下。影長取最接近的 0.5 倍身高，最小 0.5 倍；超過 4 倍寫很長，仰角 ≥60° 改寫很短。每句最後固定要求接觸陰影，並以光線文字覆蓋白模的攝影棚示意影子。
+
+`describe.py` 的文字函式原始程式碼：
+
+```python
+def light_description(light, measurements, width):
+    angle = abs(measurements['relative_yaw_deg'])
+    kind = '順光' if angle <= 30 else '側順光' if angle <= 75 else '側光' if angle <= 105 else '側逆光' if angle <= 150 else '逆光'
+    right, _, forward = measurements['light_camera']
+    horizontal = math.hypot(right, forward)
+    side = '左' if right < 0 else '右'
+    where = (side if abs(right) >= horizontal*.25 else '正')+('前方' if forward > 0 else '後方')
+    if abs(forward) < horizontal*.25: where = side+'側'
+    clauses = [f'主光源（例如太陽）高度約 {light["elevation"]:g}°，在相機{where}，屬於{kind}']
+    if measurements['in_frame']:
+        x = measurements['screen_px'][0]
+        position = '左側' if x < width/3 else '右側' if x >= width*2/3 else '中間'
+        clauses.append(f'光源出現在畫面{position}的遠處，人物背光，輪廓有邊緣光')
+    else: clauses.append('光源不在畫面內，不要把太陽或光源畫進畫面')
+    if kind == '順光': clauses.append('人物正面受光')
+    elif kind == '逆光': clauses.append('人物大部分在背光陰影中')
+    elif abs(right) >= horizontal*.25: clauses.append(f'人物朝畫面{side}側的一面受光，另一側較暗')
+    shadow = measurements['shadow']
+    depth = '往遠離鏡頭的方向' if shadow['away_from_camera'] > .38 else '朝鏡頭方向' if shadow['away_from_camera'] < -.38 else ''
+    dx, dy = shadow['screen_vector_px']
+    screen_side = '畫面'+('右側' if dx > 0 else '左側') if abs(dx) > math.hypot(dx, dy)*.38 else ''
+    direction = depth+('、偏'+screen_side if depth and screen_side else '往'+screen_side if screen_side else '')
+    if direction: clauses.append('影子從腳下'+direction+'延伸'+('，大半被人物擋住' if kind == '順光' else ''))
+    ratio = shadow['length_ratio']
+    clauses.append('影子很短，集中在腳下' if light['elevation'] >= 60 else
+        ('影子很長，' if ratio > 4 else '')+f'長度約身高的 {max(.5, math.floor(ratio*2+.5)/2):g} 倍')
+    clauses.extend(('腳與地面接觸處要有接觸陰影', '圖 1 白模的地面陰影只是攝影棚示意，光線與影子方向以這段描述為準'))
+    return '光線：'+'；'.join(clauses)+'。'
+```
+
+只有最終階段搭配 `--camera-sketch` 時，才把這段文字接在 `camera_text` 後，並在 `job.camera` 保存 `light`／`light_text`。姿態與融合階段維持純白攝影棚；即使提供光源 metadata，草圖像素也不改變。
+
+## 8. 影像模型實際收到什麼
 
 [`sketches.py`](../scripts/character_image/sketches.py) 的 `make_pose_sketch` 寫出乾淨 PNG、JSON metadata，透視時再產生同方向姿勢參考圖。`make_pose_reference` 使用相同姿勢與身材、目標 yaw、姿勢預設的 pitch、零 roll 與正交投影。所以這張「平視」參考不會強制 pitch 為 0。選用格線 PNG 只供人工檢查。
 
@@ -305,7 +373,7 @@ def foot_measurements(info):
     reference_path = out.with_name(out.stem+'-pose-ref.png') if 'distance_cm' in camera and not pose_reference else None
     outputs = [out, meta]+([grid_path] if grid else [])+([reference_path] if reference_path else [])
     if any(p.exists() or p.is_symlink() for p in outputs): raise FileExistsError(f'Output or metadata exists: {out}')
-    image, info = render_pose(pose, s, camera, viewer, grid)
+    image, info = render_pose(pose, s, camera, viewer, grid, light)
     out.parent.mkdir(parents=True, exist_ok=True)
     created = []
     try:
@@ -342,9 +410,10 @@ def foot_measurements(info):
             prompt += '\n姿勢真值：'+pose_description(pose,True)
             if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
+        if stage=='final' and sketch.get('light_text'): prompt += '\n'+sketch['light_text']
 ```
 
-追加順序是參考圖說明 → 過濾後的姿勢真值 → 腳的位置（有內容時）→ 相機文字。舊版透視 metadata 若沒有姿勢參考圖，不會追加姿勢真值與腳部區塊。job 保存解析後的相機、原始草圖、文字與追加參考圖；`render` 依順序送出圖片，以及準備好的提示詞與畫幅。草圖不提供臉或衣服身分，最終階段由獨立資產卡補上。
+追加順序是參考圖說明 → 過濾後的姿勢真值 → 腳的位置（有內容時）→ 相機文字 → 光線文字（僅最終階段，存在時加入）。舊版透視 metadata 若沒有姿勢參考圖，不會追加姿勢真值與腳部區塊。job 保存解析後的相機、原始草圖、文字與追加參考圖；`render` 依順序送出圖片，以及準備好的提示詞與畫幅。草圖不提供臉或衣服身分，最終階段由獨立資產卡補上。
 
 ## 同一個姿勢，只移動相機
 
@@ -360,6 +429,7 @@ def foot_measurements(info):
 | 畫面上／下的視線詞讓模型抬頭或低頭 | 改用世界座標仰角描述頭部俯仰，畫面方向只寫左／右，並要求視線跟隨頭部。 |
 | 正面參考讓背面視角的左右手腳被對調 | 每個不同 yaw 產生同方向正交參考，根節點投影足夠分離時，再加上量測得出的畫面左右肢體說明。 |
 | 極端機位把腳藏起來或畫得很大 | 加入幾何算出的著地方式、腳跟高度與腳踝間距，絕對 pitch ≥30° 再加提醒。 |
+| 每個視角都在人物背後各放了一顆太陽 | 把同一光源固定在世界座標，依機位計算光源入鏡、受光面與影子方向，只在最終階段帶入光線文字。 |
 
 [12 視角範例](../README.zh-TW.md#範例同一個姿勢的-12-個視角) 保留了尚未解決的偏移：要求 pitch 75° 的成圖看起來約 55°，灰模稍微彎腰，-50° 灰模則有一點抬頭。粗跟短靴也讓抬起的腳跟不明顯。這些是視覺觀察，沒有反解相機參數，也不代表上述修正能消除所有偏移。
 
@@ -373,7 +443,7 @@ def foot_measurements(info):
 - **新增相機預設：** 在 `camera.POSE_VIEWS` 加入命名視角，或在姿勢 JSON 設定選用相機欄位。`sketches.make_pose_views` 的命名 yaw 是相對姿勢預設 yaw，地板視角調整與近裁切後退也在這裡。更新 `PerspectiveCameraTests.test_pose_views_files_sheet_and_no_overwrite`、`test_pose_views_steps_out_for_near_clip`、`test_cli_camera_viewer_prepare_and_views`；視角數變動時，一起更新寫明四個視角的文件。
 - **新增文字子句：** 在 `render.render_perspective` 或 `skeleton.foot_measurements` 計算需要的量測，再由 `describe.py` 組字。若要改提示插入位置，也要檢查 `jobs.prepare`。更新對應的 `FootPositionTests` 或 `PerspectiveCameraTests` 邊界測試；提示順序或傳遞方式改變時，也更新 `test_foot_metadata_and_prepare_order_for_both_projections` 與 `test_prepare_fuse_final_camera_sketch`。
 
-這些測試類別都在 [`tests/test_character_assets.py`](../tests/test_character_assets.py)。從 repo 根目錄執行離線測試：
+這些測試類別位於 [`tests/test_character_assets.py`](../tests/test_character_assets.py)；固定光源由 [`tests/test_light.py`](../tests/test_light.py) 的 `FixedLightTests` 驗證。從 repo 根目錄執行離線測試：
 
 ```bash
 .venv/bin/python -m unittest discover -s tests -q
