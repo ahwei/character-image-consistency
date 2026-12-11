@@ -124,7 +124,7 @@ python3 scripts/character_assets.py pose-views --preset prone-elbows --spec exam
 
 `pose-views` 產生 `three-quarter-high`、`standing-down`、`floor-level`、`side-level` 四種視角，各有 PNG、同名 JSON 和一張有標籤的總覽；可重複 `--view NAME` 篩選。有部位進入 10 公分近裁切面時，單張草圖會拒絕並提示可行距離；多視角命令則每次後退 10 公分直到安全，將調整量記入 metadata。輸出不覆蓋既有檔案。`--grid` 另外產生 `<stem>-grid.png`，含 25 公分地板格線與畫面內可見的地平線，只供人工檢查；給生圖工具的仍是無格線 PNG。
 
-透視草圖的 JSON 保存已解析相機、眼睛與目標的公分座標、玩家姿態、頭部與遠腳的投影尺寸比，以及繁體中文 `camera_text`。`prepare --stage pose` 會自動加入圖 1 草圖的相機描述；融合與最終階段須附上同一個 `--pose-preset`，再用 `--camera-sketch PATH` 指向最初的草圖 PNG，經預設 ID 與 SHA-256 檢查後帶入描述並記錄相機。
+透視草圖的 JSON 保存已解析相機、眼睛與目標的公分座標、玩家姿態、頭部與遠腳的投影尺寸比，以及繁體中文 `camera_text`。程式依頭部朝向與相機位置判斷臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）：背對鏡頭或只見側臉時，`camera_text` 會寫明看不到臉或只有側面輪廓；最終階段帶入 `--camera-sketch` 時，也會把「臉部清楚可辨」改成依機位呈現，避免模型把臉轉向鏡頭。相機偏離預設機位時，描述會註明姿勢說明裡的「鏡頭」指預設機位。`prepare --stage pose` 會自動加入圖 1 草圖的相機描述；融合與最終階段須附上同一個 `--pose-preset`，再用 `--camera-sketch PATH` 指向最初的草圖 PNG，經預設 ID 與 SHA-256 檢查後帶入描述並記錄相機。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json

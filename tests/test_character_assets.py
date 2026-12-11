@@ -843,6 +843,30 @@ class PerspectiveCameraTests(unittest.TestCase):
         self.assertIn('從人物背面的', text('yaw=180,pitch=40,distance=200,lens=35'))
         self.assertIn('從人物側面的', text('yaw=90,pitch=40,distance=200,lens=35'))
 
+    def test_face_visibility_follows_the_camera(self):
+        cases = {'front': ('yaw=0,pitch=8,distance=230,lens=35', 'visible', None),
+            'back': ('yaw=180,pitch=8,distance=230,lens=35', 'hidden', '畫面中看不到臉'),
+            'side': ('yaw=90,pitch=8,distance=230,lens=35', 'profile', '側面輪廓'),
+            'top': ('yaw=0,pitch=75,distance=190,lens=24', 'profile', '主要看到頭頂與額頭')}
+        sketches = {}
+        for name, (camera, visibility, phrase) in cases.items():
+            with self.subTest(name=name):
+                sketches[name] = m.make_pose_sketch('stand-front', self.p/f'face-{name}.png', self.spec, camera=camera)
+                data = m.load_json(sketches[name].with_suffix('.json'))
+                self.assertEqual(data['face_visibility'], visibility)
+                if phrase: self.assertIn(phrase, data['camera_text'])
+                else: self.assertNotIn('臉', data['camera_text'])
+        self.assertIn('預設機位', m.load_json(sketches['back'].with_suffix('.json'))['camera_text'])
+        refs = [self.p/f'final-ref-{i}.png' for i in range(3)]
+        for i, path in enumerate(refs): Image.new('RGB', (40+i, 60), 'white').save(path)
+        for name, kept in (('back', False), ('front', True)):
+            with self.subTest(final=name):
+                job = m.prepare('final', [str(p) for p in refs], self.p/f'final-{name}.json', pose_preset='stand-front',
+                    camera_sketch=str(sketches[name]))
+                self.assertEqual('臉部與鞋履清楚可辨' in job['prompt'], kept)
+                self.assertEqual('不要把臉轉向鏡頭' in job['prompt'], not kept)
+                self.assertEqual(job['camera']['face_visibility'], m.load_json(sketches[name].with_suffix('.json'))['face_visibility'])
+
     def test_prepare_pose_automatically_appends_camera(self):
         job = m.prepare('pose', [self.sketch], self.p/'pose.json', pose_preset='prone-elbows')
         self.assertTrue(job['prompt'].endswith(self.metadata['camera_text']))

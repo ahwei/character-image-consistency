@@ -699,6 +699,14 @@ def camera_description(pose, camera, measurements, viewer=None):
         front = '、'.join(names[k] for k, v in groups.items() if v <= near*1.08)
         rear = '、'.join(names[k] for k, v in groups.items() if v >= far/1.08)
         text += f'，{front}靠近鏡頭而明顯放大，{rear}離鏡頭最遠而明顯縮小、向遠處收束'
+    face = measurements.get('face_visibility')
+    if face == 'hidden': text += '；人物的臉朝向遠離鏡頭的方向，畫面中看不到臉，只看到後腦勺與頭髮，不要把頭或臉轉向鏡頭'
+    elif face and pitch >= 60: text += '；鏡頭從上方往下看，臉部因俯角明顯縮短，主要看到頭頂與額頭，不要把臉抬起來正對鏡頭'
+    elif face and pitch <= -60: text += '；鏡頭從下方往上看，臉部因仰角縮短，看得到下巴底面，不要把臉低下來正對鏡頭'
+    elif face == 'profile': text += '；鏡頭只拍到臉的側面輪廓，不要把臉轉成正面'
+    yaw_gap = abs((camera['yaw']-pose['camera']['yaw']+180)%360-180)
+    if viewer or yaw_gap > 30 or abs(pitch-pose['camera']['pitch']) > 20:
+        text += '；姿勢描述裡提到的「鏡頭」是指預設機位，這張以這裡的相機位置為準'
     text += '；請保留此機位、角度與透視'
     if abs(pitch) >= 10: text += '，不要拉平成平視'
     if side != '側面': text += '，不要改成一般側面構圖'
@@ -760,10 +768,16 @@ def render_perspective(pose, s, camera, viewer=None, grid=False):
     for part in parts:
         if part['group'] not in ('torso', 'head', 'arm', 'leg'): continue
         groups.setdefault(part['chain'] or part['group'], []).append(view(ball_center(part['balls']))[2])
+    mark = next(p for p in parts if p['group'] == 'face')['balls']
+    face_dir = add(mark[0][0], mul(ball_center(mark[1:3]), -1))
+    to_eye = add(eye, mul(ball_center(head['balls']), -1))
+    face_angle = math.degrees(math.acos(max(-1, min(1, dot(face_dir, to_eye)/math.sqrt(dot(face_dir, face_dir)*dot(to_eye, to_eye))))))
     measurements = {'head_to_far_foot_ratio': extent(head)/extent(foot),
         'far_foot_chain': foot['chain'], 'body_groups': {k: sum(v)/len(v) for k, v in groups.items()},
-        'depth_only_magnification_ratio': view(ball_center(foot['balls']))[2]/view(ball_center(head['balls']))[2]}
+        'depth_only_magnification_ratio': view(ball_center(foot['balls']))[2]/view(ball_center(head['balls']))[2],
+        'face_angle_deg': face_angle, 'face_visibility': 'visible' if face_angle < 70 else 'profile' if face_angle < 115 else 'hidden'}
     extra = {'projection': 'perspective', 'camera': camera, 'eye_world_cm': eye, 'target_world_cm': target,
+        'face_visibility': measurements['face_visibility'],
         'viewer': viewer, 'near_clip_cm': NEAR_CM, 'minimum_body_depth_cm': minimum,
         'sensor_height_mm': 24, 'vertical_fov_deg': math.degrees(2*math.atan(12/focal)),
         'measurements': measurements, 'head_to_far_foot_ratio': measurements['head_to_far_foot_ratio'],
@@ -1067,6 +1081,9 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
     if sketch and sketch.get('projection')=='perspective':
         if not isinstance(sketch.get('camera_text'),str) or not sketch['camera_text'].strip():
             raise ValueError('Perspective sketch is missing camera_text; redraw it with pose-sketch')
+        face_rule={'hidden':'全身入鏡，鞋履清楚可辨；依圖 1 的機位，臉部背對鏡頭而不入鏡，不要把臉轉向鏡頭。',
+            'profile':'全身入鏡，鞋履清楚可辨；依圖 1 的機位，臉部只呈現側面輪廓。'}.get(sketch.get('face_visibility'))
+        if face_rule: prompt=prompt.replace('全身入鏡，臉部與鞋履清楚可辨。',face_rule)
         prompt += '\n'+sketch['camera_text']
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':aspect_ratio,
          'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,
@@ -1074,7 +1091,7 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
     if sketch:
         job['camera']={'projection':sketch.get('projection','orthographic'),'resolved':sketch['camera'],
             'sketch':camera_source,'camera_text':sketch.get('camera_text','')}
-        for key in ('eye_world_cm','target_world_cm','viewer','head_to_far_foot_ratio'):
+        for key in ('eye_world_cm','target_world_cm','viewer','head_to_far_foot_ratio','face_visibility'):
             if key in sketch: job['camera'][key]=sketch[key]
     write_json(out,job); return job
 

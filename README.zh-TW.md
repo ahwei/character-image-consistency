@@ -188,7 +188,7 @@ python3 scripts/character_assets.py pose-views --preset prone-elbows --spec exam
 
 `pose-views` 產生四組 PNG／JSON 與有標籤的 `<preset>-views.png` 總覽，可重複 `--view NAME` 選 `three-quarter-high`、`standing-down`、`floor-level`、`side-level`。地板視角會配合較高的姿勢調整；遇到近裁切時，每次後退 10 公分並記錄調整量。單張草圖若有部位進入相機前 10 公分會拒絕，並提示可行距離。既有檔案不會被覆蓋。`--grid` 另外產生 `<stem>-grid.png`，包含 25 公分地板格線與可見的地平線，只供人工檢查。
 
-透視 metadata 記錄相機、眼睛與目標座標、玩家姿態、頭部對遠腳的投影尺寸比，以及繁體中文 `camera_text`。姿態階段以草圖當圖 1 時會自動加入描述；融合與最終階段用 `--camera-sketch` 指向原始 PNG，搭配同一個 `--pose-preset`，驗證預設與 SHA-256 後帶入描述並記錄相機。
+透視 metadata 記錄相機、眼睛與目標座標、玩家姿態、頭部對遠腳的投影尺寸比，以及繁體中文 `camera_text`。臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）由頭部朝向與相機位置算出：背對鏡頭或只見側臉時，`camera_text` 會寫明，最終階段也不再要求臉部清楚可辨，避免模型把臉轉向鏡頭。姿態階段以草圖當圖 1 時會自動加入描述；融合與最終階段用 `--camera-sketch` 指向原始 PNG，搭配同一個 `--pose-preset`，驗證預設與 SHA-256 後帶入描述並記錄相機。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
