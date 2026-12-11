@@ -124,14 +124,18 @@ python3 scripts/character_assets.py pose-views --preset prone-elbows --spec exam
 
 `pose-views` 產生 `three-quarter-high`、`standing-down`、`floor-level`、`side-level` 四種視角，各有 PNG、同名 JSON 和一張有標籤的總覽；可重複 `--view NAME` 篩選。有部位進入 10 公分近裁切面時，單張草圖會拒絕並提示可行距離；多視角命令則每次後退 10 公分直到安全，將調整量記入 metadata。輸出不覆蓋既有檔案。`--grid` 另外產生 `<stem>-grid.png`，含 25 公分地板格線與畫面內可見的地平線，只供人工檢查；給生圖工具的仍是無格線 PNG。
 
-透視草圖的 JSON 保存已解析相機、眼睛與目標的公分座標、玩家姿態、頭部與遠腳的投影尺寸比，以及繁體中文 `camera_text`。程式依頭部朝向與相機位置判斷臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）：背對鏡頭或只見側臉時，`camera_text` 會寫明看不到臉或只有側面輪廓；最終階段帶入 `--camera-sketch` 時，也會把「臉部清楚可辨」改成依機位呈現，避免模型把臉轉向鏡頭。相機偏離預設機位時，描述會註明姿勢說明裡的「鏡頭」指預設機位。`prepare --stage pose` 會自動加入圖 1 草圖的相機描述；融合與最終階段須附上同一個 `--pose-preset`，再用 `--camera-sketch PATH` 指向最初的草圖 PNG，經預設 ID 與 SHA-256 檢查後帶入描述並記錄相機。
+透視草圖另外產生 `<stem>-pose-ref.png`：相同姿勢與身材，以預設本身的機位及投影繪製，作為核對姿勢的基準。`pose-views` 則共用一張 `<preset>-pose-ref.png`，每個視角的 metadata 都以 `pose_reference: {path, sha256}` 指向它。這張圖會傳給影像模型；格線預覽仍只供人工檢查。`prepare` 在姿態、融合、最終階段依序把它附為圖 2、圖 3、圖 4，角色為 `pose_reference_view`，驗證 PNG 與 SHA-256，並記入 `job.camera.pose_reference`。提示明定它只核對姿勢、重心與頭部角度，不決定機位、服裝或臉部；機位與透視以圖 1 為準。
+
+透視草圖的 JSON 保存已解析相機、眼睛與目標的公分座標、玩家姿態、頭部與遠腳的投影尺寸比，以及繁體中文 `camera_text`。程式依頭部朝向與相機位置判斷臉部可見度（`face_visibility`：`visible`、`profile`、`hidden`）：背對鏡頭或只見側臉時，`camera_text` 會寫明看不到臉或只有側面輪廓；最終階段帶入 `--camera-sketch` 時，也會把「臉部清楚可辨」改成依機位呈現，避免模型把臉轉向鏡頭。身體軸線由骨盆到頸部計算：與朝向相機的方向夾角在 40° 以內或大於 140° 時，分別說明俯拍或仰拍的強烈縮短效果，要求保留身體姿勢，不前傾、後仰或抬低頭迎向鏡頭。臉部偏離相機至少 30° 且仍可見時，另以畫面上、下、左、右或斜向標示頭部朝向，要求視線跟隨頭部，不看鏡頭。
+
+玩家視角、yaw 偏離預設超過 30° 或 pitch 偏離超過 20° 時，主提示的姿勢說明會移除含「鏡頭」的子句，避免把原本的預設機位誤當成新機位。姿勢參考圖的說明後，也會立即附上移除這些子句的「姿勢真值」，保留其餘姿勢與重心敘述。`prepare --stage pose` 自動讀取圖 1 草圖；融合與最終階段須附上同一個 `--pose-preset`，再用 `--camera-sketch PATH` 指向最初的草圖 PNG，經預設 ID 與 SHA-256 檢查後帶入描述、姿勢參考圖並記錄相機。
 
 ```bash
 python3 scripts/character_assets.py prepare --stage fuse --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/pose/prone-v1/image.png --image project/assets/body/body164-v1/image.png --out project/jobs/fuse-prone.json
 python3 scripts/character_assets.py prepare --stage final --pose-preset prone-elbows --camera-sketch project/blueprints/prone-perspective.png --image project/assets/fused/prone-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --out project/jobs/final-prone.json
 ```
 
-影像模型容易逐步減弱透視；每個階段都要對照原始草圖，檢查俯仰、機位與近大遠小的縮短效果，偏移時先修正再進到下一階段。
+影像模型容易逐步減弱透視，尤其俯仰角超過約 60° 時常被畫得較平；高、低機位實務上以絕對俯仰角 60° 以內為宜。每個階段都要對照原始草圖，檢查俯仰、機位與近大遠小的縮短效果，偏移時先修正再進到下一階段。
 
 ### 2.4 資產歸檔（範例）
 
