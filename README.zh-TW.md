@@ -135,7 +135,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 ### 姿勢庫
 
-手邊沒有姿勢照片時，可從 15 類共 211 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+手邊沒有姿勢照片時，可從 17 類共 278 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -150,15 +150,17 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 | 類別 | 預設數 | ID 範例 |
 |---|---:|---|
 | `standing`（站姿） | 12 | `stand-front`、`stand-hands-behind`、`stand-wave` |
-| `walking`（步態） | 6 | `walk`、`walk-side`、`stride-long` |
-| `sitting`（坐姿） | 14 | `sit-chair`、`sit-cross-legged`、`sit-high-stool` |
-| `kneeling`（跪蹲） | 8 | `kneel-one`、`squat-deep`、`squat-tie-shoe` |
+| `walking`（步態） | 7 | `walk`、`walk-side`、`stride-long` |
+| `sitting`（坐姿） | 20 | `sit-chair`、`sit-cross-legged`、`sit-high-stool` |
+| `kneeling`（跪蹲） | 10 | `kneel-one`、`squat-deep`、`squat-tie-shoe` |
 | `prone`（趴姿） | 4 | `prone-elbows`、`prone-sleep`、`prone-book` |
-| `lying`（躺姿） | 6 | `lie-back`、`lie-side`、`lie-side-curl` |
-| `sports`（運動） | 18 | `run`、`sprint-start`、`yoga-warrior2` |
+| `lying`（躺姿） | 7 | `lie-back`、`lie-side`、`lie-side-curl` |
+| `sports`（運動） | 20 | `run`、`sprint-start`、`yoga-warrior2` |
 | `sports-props`（運動道具） | 16 | `basketball-shoot`、`tennis-forehand`、`golf-address` |
 | `fashion`（時裝） | 14 | `lean-wall`、`runway-walk`、`look-back` |
-| `daily`（日常） | 9 | `umbrella`、`phone-call-board`、`laptop-sit` |
+| `daily`（日常） | 26 | `umbrella`、`phone-call-board`、`laptop-sit` |
+| `office`（辦公） | 24 | `folder-hug`、`desk-lean-point`、`board-present` |
+| `interaction`（互動） | 14 | `hold-hands-side`、`hug-embrace`、`sit-hold-baby` |
 | `dance`（舞蹈） | 4 | `ballet-arabesque`、`dance-spin`、`hiphop-freeze` |
 | `idol-gesture`（手勢與自拍） | 25 | `finger-heart`、`v-sign-eye`、`mirror-selfie` |
 | `idol-stage`（舞台） | 25 | `ending-fairy`、`stage-bow`、`mic-sing` |
@@ -169,11 +171,15 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 ![100 個偶像姿勢的骨架草圖圖鑑，涵蓋手勢與自拍、舞台、畫報與概念照及場外日常](docs/images/pose-library-idol.jpg)
 
+![67 個場景姿勢的骨架草圖圖鑑，涵蓋辦公、雙人互動、用餐、沙發、欄杆與水邊](docs/images/pose-library-scene.jpg)
+
 草圖把每隻手畫成一個沒有手指的膠囊形，因此手指愛心、比 V、OK 手勢和手指槍等細節，由預設的 `description` 帶入提示詞。
 
 2026-12-09 的 OpenAI Images API 實跑只涵蓋原有的 110 個預設，每個都有採用的姿態卡。首試通過 78 個，重試後通過 10 個，複審採用 19 個，修正預設後採用 3 個。三條完整流程都把主要動作帶到成圖，也都漏掉服裝卡上的棕色斜背包。[姿勢庫實跑紀錄](docs/test-run.md#2026-12-09-姿勢庫實跑)
 
 新增的 100 個偶像預設只做過本機草圖檢查，尚未用影像模型實跑。
+
+2026-12-28 新增 67 個場景姿勢，全部做過本機草圖檢查，其中 22 個用 Codex 內建生圖工具畫過人台姿態卡。20 個首試通過，`hug-embrace` 和 `desk-feet-up` 修正描述後通過，其餘 45 個尚未用影像模型實跑。草圖不畫桌子、欄杆和抽屜，由預設的 `description` 寫明物件與高度，讓影像模型補上。`interaction` 類的預設只畫一個人，對方由多人同框流程或成圖的 `--scene` 帶入。
 
 ![上方是三條從草圖到成圖的流程，下方原有類別各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 

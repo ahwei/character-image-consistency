@@ -280,5 +280,37 @@
     },
     "support": "mat",
     "description": "右側略偏正面，左右手肘在肩膀正下方，前臂和手都平放在瑜伽墊上，雙腳尖撐墊，頭、背、骨盆到腳跟大致成一直線。"
+  },
+  "rope-pull": {
+    "label": "後仰拉繩",
+    "category": "sports",
+    "aspect": "2:3",
+    "camera": {"yaw": 66, "pitch": 3},
+    "body": {"pitch": -22},
+    "joints": {
+      "head": {"pitch": 10},
+      "left_leg": {"raise": 20, "dir": 4, "knee": 2, "ankle": -12},
+      "right_leg": {"raise": 32, "dir": 12, "knee": 82, "ankle": -26},
+      "left_arm": {"raise": 43.3, "dir": 15.8, "twist": -60.2, "elbow": 68.8, "wrist": -36.3},
+      "right_arm": {"raise": 44.6, "dir": 38.8, "twist": -74.9, "elbow": 104.7, "wrist": -55.9}
+    },
+    "props": {"description": "雙手一前一後握緊同一條繩子，繩子向前方拉直。", "shape": "rod", "hand": "both", "axis": "along", "length_cm": 75, "radius_cm": 1},
+    "description": "從右側看，左腳在前踩地，右膝彎曲在後方，身體向後仰。雙手一前一後在胸前握緊繩子往回拉，手肘彎曲，眼睛望向繩子的另一端。"
+  },
+  "swim-kickboard": {
+    "label": "扶浮板打水",
+    "category": "sports",
+    "aspect": "3:2",
+    "camera": {"yaw": 66, "pitch": 16},
+    "body": {"pitch": 86, "airborne_cm": 30},
+    "joints": {
+      "head": {"pitch": -44},
+      "left_leg": {"raise": 8, "dir": 0, "knee": 6, "ankle": 60},
+      "right_leg": {"raise": 10, "dir": 180, "knee": 10, "ankle": 60},
+      "left_arm": {"raise": 156.7, "dir": -7.4, "twist": -14.9, "elbow": 32.4, "wrist": -13.5},
+      "right_arm": {"raise": 156.7, "dir": -7.3, "twist": -15.2, "elbow": 32.3, "wrist": -13.1}
+    },
+    "props": {"description": "雙手掌心朝下，扶住平放浮板的左右兩側。", "shape": "box", "hand": "both", "width_cm": 30, "height_cm": 42, "depth_cm": 4},
+    "description": "從右側俯視，身體俯臥水平浮在水面，雙腿向後伸直，左右腳上下交替打水。雙臂向前伸直，雙手扶住浮板兩側，抬頭望向前方。"
   }
 }

@@ -225,5 +225,103 @@
       "right_arm": {"raise": 57.1, "dir": 4.9, "twist": -51.3, "elbow": 30.9, "wrist": 4.7}
     },
     "description": "接近正面俯視，臀部貼地，左右膝向兩側打開，雙腳腳底在身前相貼，雙手各握住同側前腳掌，背部微微前傾。"
+  },
+  "sit-hands-lap": {
+    "label": "坐著雙手放腿上",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": -24, "pitch": 6},
+    "joints": {
+      "head": {"yaw": 20},
+      "left_leg": {"raise": 90, "dir": -2, "knee": 90},
+      "right_leg": {"raise": 90, "dir": -2, "knee": 90},
+      "left_arm": {"raise": 8.9, "dir": 51.3, "twist": -38.8, "elbow": 91.5, "wrist": -6.4},
+      "right_arm": {"raise": 9.3, "dir": 57.5, "twist": -39.4, "elbow": 98.1, "wrist": -7.8}
+    },
+    "support": "seat",
+    "description": "從左前方看，臀部坐在椅子上，雙膝併攏，雙腳踩地，背部挺直。雙手在大腿上交疊，臉轉向鏡頭。"
+  },
+  "sofa-legs-tucked": {
+    "label": "坐沙發收起雙腳",
+    "category": "sitting",
+    "aspect": "3:2",
+    "camera": {"yaw": 50, "pitch": 10},
+    "body": {"pitch": -28, "airborne_cm": 42},
+    "joints": {
+      "spine": {"flex": 22},
+      "head": {"yaw": -30, "pitch": 10},
+      "left_leg": {"raise": 108, "dir": 3, "knee": 134, "ankle": 14},
+      "right_leg": {"raise": 100, "dir": 6, "knee": 130, "ankle": 14},
+      "left_arm": {"raise": 10, "dir": 113.6, "twist": -27.8, "elbow": 108.8, "wrist": 26.3},
+      "right_arm": {"raise": 37.6, "dir": 59.3, "twist": -51.1, "elbow": 124.1, "wrist": -46.2}
+    },
+    "support": "seat",
+    "props": {"description": "雙手從左右兩側捧住直立的馬克杯。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 9, "radius_cm": 4},
+    "description": "從右前方略俯視，臀部坐在沙發上，背部往後靠，雙膝彎起，雙腳腳掌踩在座墊上。雙手在膝蓋前捧住杯子，臉轉向鏡頭。"
+  },
+  "sofa-nap": {
+    "label": "靠在沙發上睡著",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 40, "pitch": 8},
+    "body": {"pitch": -34},
+    "joints": {
+      "spine": {"flex": 10},
+      "head": {"roll": 24, "yaw": -14, "pitch": 8},
+      "left_leg": {"raise": 56, "dir": 5, "knee": 78, "ankle": -10},
+      "right_leg": {"raise": 56, "dir": 8, "knee": 70, "ankle": -4},
+      "left_arm": {"raise": 5.1, "dir": 102.2, "twist": -25.8, "elbow": 94.8, "wrist": -40.1},
+      "right_arm": {"raise": 9, "dir": 152.1, "twist": -5.2, "elbow": 94.8, "wrist": -32}
+    },
+    "support": "seat",
+    "description": "從右前方看，臀部坐在沙發前緣，上身往後斜靠在椅背上，雙腳踩地。頭歪向右肩、閉著眼睛，雙手鬆鬆地放在大腿上。"
+  },
+  "sofa-arm-back": {
+    "label": "手臂搭在椅背上",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": -22, "pitch": 6},
+    "joints": {
+      "head": {"yaw": 18},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"raise": 115.9, "dir": -10.3, "twist": 37.7, "knee": 73.5, "ankle": 30},
+      "left_arm": {"raise": 40.8, "dir": 151, "twist": 95, "elbow": 125.9, "wrist": -46.5},
+      "right_arm": {"raise": 13.6, "dir": 145.1, "twist": -10, "elbow": 122.7, "wrist": -21.1}
+    },
+    "support": "seat",
+    "description": "從左前方看，臀部坐在沙發上，左腳掌踩地，右腿跨在左膝上，右腳懸空。左臂向身體左側伸開，搭在沙發椅背上緣，右手放在右大腿上，臉轉向鏡頭。"
+  },
+  "bar-stool-crossed": {
+    "label": "吧台高腳椅翹腳",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 34, "pitch": 2},
+    "body": {"airborne_cm": 18},
+    "joints": {
+      "head": {"yaw": -24},
+      "left_leg": {"raise": 70, "dir": 4, "knee": 72, "ankle": 8},
+      "right_leg": {"raise": 96, "dir": -12, "twist": 18, "knee": 62, "ankle": 32},
+      "left_arm": {"raise": 68.3, "dir": 103.2, "twist": -6.1, "elbow": 114.6, "wrist": -17.8},
+      "right_arm": {"raise": 14.5, "dir": 130.8, "twist": -18.8, "elbow": 118.3, "wrist": -17.5}
+    },
+    "support": "seat",
+    "props": {"description": "左手在吧台上握住直立的玻璃杯。", "shape": "rod", "hand": "left", "axis": "across", "length_cm": 10, "radius_cm": 3.5},
+    "description": "從右前方看，臀部坐在高腳椅上，左腳踩在椅子的腳踏上，右腿跨在左膝上，右腳懸空。左前臂靠在約 100 公分高的吧台上，左手握著酒杯，右手放在右大腿上，臉轉向鏡頭。"
+  },
+  "edge-feet-dangle": {
+    "label": "坐在邊緣垂著腳",
+    "category": "sitting",
+    "aspect": "2:3",
+    "camera": {"yaw": 58, "pitch": 6},
+    "body": {"pitch": -14, "airborne_cm": 20},
+    "joints": {
+      "head": {"yaw": -38},
+      "left_leg": {"raise": 78, "dir": 3, "knee": 84, "ankle": 26},
+      "right_leg": {"raise": 80, "dir": 5, "knee": 70, "ankle": 26},
+      "left_arm": {"raise": 52.8, "dir": 115.4, "twist": -94.8, "elbow": 61.3, "wrist": 45},
+      "right_arm": {"raise": 59.3, "dir": 152.9, "twist": -30.3, "elbow": 79.6, "wrist": -60}
+    },
+    "support": "seat",
+    "description": "從右側看，臀部坐在碼頭或平台邊緣，雙腿從膝蓋自然垂下，雙腳懸空。上身微微往後，左右手掌撐在臀部兩側後方，臉轉向鏡頭。"
   }
 }

@@ -9,7 +9,7 @@ from .skeleton import pose_scene
 POSE_ASPECTS = {'2:3': (1024, 1536), '3:2': (1536, 1024)}
 
 POSE_CATEGORIES = ('standing', 'walking', 'sitting', 'kneeling', 'prone', 'lying', 'sports', 'sports-props',
-    'fashion', 'daily', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
+    'fashion', 'daily', 'office', 'interaction', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
 
 POSE_SUPPORTS = ('none', 'seat', 'wall', 'mat')
 

@@ -1,0 +1,207 @@
+{
+  "hand-out-invite": {
+    "label": "伸手邀請",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 26, "pitch": 3},
+    "joints": {
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 38.1, "dir": -5.3, "twist": -8.5, "elbow": 61.1, "wrist": -8.6}
+    },
+    "description": "從右前方看，雙腳踩地，重心落在左腳。右手在腰部以上向前伸出，掌心朝上邀請對方牽手，左臂垂在身側，眼睛望向前方的對象。"
+  },
+  "lead-by-hand": {
+    "label": "回頭牽著人走",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 142, "pitch": 4},
+    "joints": {
+      "spine": {"twist": -34, "flex": 4},
+      "head": {"yaw": -72},
+      "left_leg": {"raise": 30, "knee": 12, "ankle": -8},
+      "right_leg": {"raise": 26, "dir": 180, "knee": 18, "ankle": 0},
+      "left_arm": {"raise": 28, "dir": 10, "elbow": 40},
+      "right_arm": {"raise": 47.1, "dir": 168.6, "twist": 69.2, "elbow": 77.4, "wrist": -42.8}
+    },
+    "description": "從身體右後方看，大步向前走，左腳在前、右腳在後。右臂向身後伸直，手掌牽住後方的人，上身與頭轉回來望向鏡頭。"
+  },
+  "hold-hands-side": {
+    "label": "並肩牽手",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 8, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 36},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 29.3, "dir": 147.5, "twist": 22, "elbow": 80.3, "wrist": -40.8},
+      "right_arm": {"raise": 8, "dir": 95, "elbow": 12}
+    },
+    "description": "正面略偏右前方看，雙腳踩地。左臂向左下方伸出，左手牽住站在左側的人，右臂垂在身側，頭轉向左側望著對方。"
+  },
+  "hug-embrace": {
+    "label": "張臂擁抱",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -46, "pitch": 3},
+    "joints": {
+      "spine": {"flex": 8},
+      "head": {"roll": 10, "yaw": 14},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 85.6, "dir": 17.5, "twist": -65.7, "elbow": 82.3, "wrist": 28.7},
+      "right_arm": {"raise": 71, "dir": 15.5, "twist": -67.7, "elbow": 69.8, "wrist": 39.3}
+    },
+    "description": "從左前方看，雙腳踩地，上身微微前傾。雙臂在胸口高度向前圍成一圈，雙手在前方交疊，做出擁抱的動作。兩臂之間留出一個人的空位，空位裡不畫任何東西，頭微微側向左邊。"
+  },
+  "link-arms": {
+    "label": "挽著手臂",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 4, "pitch": 3},
+    "joints": {
+      "spine": {"side": -8},
+      "head": {"roll": -14, "yaw": 12},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 17.8, "dir": 127.6, "twist": 6.5, "elbow": 105.3, "wrist": -6.5},
+      "right_arm": {"raise": 27.9, "dir": -12, "twist": -63.1, "elbow": 83.6, "wrist": -2.7}
+    },
+    "description": "正面看，雙腳踩地。左臂彎肘勾住站在左側的人的手臂，右手橫過身前搭在對方前臂上，頭靠向左側。"
+  },
+  "sit-shoulder-lean": {
+    "label": "坐著靠在肩上",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 5},
+    "joints": {
+      "spine": {"side": -16},
+      "head": {"roll": -20, "pitch": 6},
+      "left_leg": {"raise": 90, "dir": 0, "knee": 90},
+      "right_leg": {"raise": 90, "dir": -3, "knee": 90},
+      "left_arm": {"raise": 15.2, "dir": 59, "twist": -41.3, "elbow": 95.5, "wrist": -15.9},
+      "right_arm": {"raise": 6.3, "dir": 60.4, "twist": -37, "elbow": 97.1, "wrist": 0.4}
+    },
+    "support": "seat",
+    "description": "正面看，臀部坐在椅子上，雙膝併攏，雙腳踩地。上身向左側傾斜，頭靠在左側的人肩上，雙手在大腿上交疊，閉著眼睛。"
+  },
+  "hand-on-shoulder": {
+    "label": "把手搭在對方肩上",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 38, "pitch": 3},
+    "joints": {
+      "head": {"pitch": 2},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 61.2, "dir": -3.6, "twist": -4, "elbow": 84, "wrist": -49}
+    },
+    "description": "從右前方看，雙腳踩地。右手在肩膀高度向前伸，掌心朝下搭在對面的人肩上，左臂垂在身側，眼睛望向對方。"
+  },
+  "fix-tie": {
+    "label": "幫對方整理領帶",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 50, "pitch": 3},
+    "joints": {
+      "head": {"pitch": 4},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 83.3, "dir": 32.5, "twist": -40.2, "elbow": 113.1, "wrist": -46},
+      "right_arm": {"raise": 83.2, "dir": 33.4, "twist": -42.8, "elbow": 113.7, "wrist": -47}
+    },
+    "description": "從右前方看，雙腳踩地，面向身前的人。雙手在對方領口高度捏住領帶結，手肘彎曲，眼睛看著雙手的位置。"
+  },
+  "handshake": {
+    "label": "握手",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 42, "pitch": 3},
+    "joints": {
+      "spine": {"flex": 6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 63.4, "dir": 20.1, "twist": -73.8, "elbow": 64.7, "wrist": -38.1}
+    },
+    "description": "從右前方看，雙腳踩地，上身微微前傾。右手在腰部以上向前伸出，掌心朝左，與對面的人握手，左臂垂在身側，眼睛望向對方。"
+  },
+  "kneel-offer-ring": {
+    "label": "單膝跪地遞戒指盒",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 48, "pitch": 4},
+    "joints": {
+      "head": {"pitch": -20},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"knee": 102, "ankle": 24.6},
+      "left_arm": {"raise": 34.8, "dir": 16, "twist": -23.6, "elbow": 107.7, "wrist": -39.5},
+      "right_arm": {"raise": 37.1, "dir": 20.7, "twist": -25.6, "elbow": 107.3, "wrist": -36.5}
+    },
+    "props": {"description": "雙手捧住打開的小戒指盒底部，盒口朝前。", "shape": "box", "hand": "both", "width_cm": 6, "height_cm": 6, "depth_cm": 5},
+    "description": "從右前方看，左腳踩地、右膝跪地。雙手在胸前捧著打開的小戒指盒向前遞出，抬頭望向站在前方的人。"
+  },
+  "hold-baby": {
+    "label": "站著抱嬰兒",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -18, "pitch": 4},
+    "joints": {
+      "head": {"pitch": 26, "yaw": 12},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 35.5, "dir": 8.3, "twist": -79.5, "elbow": 81.5, "wrist": 9.4},
+      "right_arm": {"raise": 27.3, "dir": 8.1, "twist": -75.7, "elbow": 65.7, "wrist": 27.9}
+    },
+    "props": {"description": "左右前臂上下交疊，托住裹著布巾的嬰兒，嬰兒的頭枕在左手肘彎。", "shape": "box", "hand": "both", "width_cm": 14, "height_cm": 40, "depth_cm": 14},
+    "description": "從左前方看，雙腳踩地。左右前臂在胸前上下交疊，橫抱裹著布巾的嬰兒，嬰兒的頭枕在左手肘彎，低頭看著嬰兒。"
+  },
+  "sit-hold-baby": {
+    "label": "坐著抱嬰兒",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -18, "pitch": 7},
+    "joints": {
+      "head": {"pitch": 26, "yaw": 12},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 32.7, "dir": 7.4, "twist": -76.6, "elbow": 79.5, "wrist": 16.4},
+      "right_arm": {"raise": 27.7, "dir": 9.6, "twist": -76.3, "elbow": 67.4, "wrist": 24.9}
+    },
+    "support": "seat",
+    "props": {"description": "左右前臂上下交疊，托住裹著布巾的嬰兒，嬰兒的頭枕在左手肘彎。", "shape": "box", "hand": "both", "width_cm": 14, "height_cm": 40, "depth_cm": 14},
+    "description": "從左前方略俯視，臀部坐在椅子上，雙腳踩地。左右前臂在胸前上下交疊，橫抱裹著布巾的嬰兒，嬰兒的頭枕在左手肘彎，低頭看著嬰兒。"
+  },
+  "hands-clasped-chest": {
+    "label": "雙手在胸前合握",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 14, "pitch": 3},
+    "joints": {
+      "head": {"pitch": -6, "yaw": -6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 11.9, "dir": 9.6, "twist": -36.8, "elbow": 124.5, "wrist": 34.6},
+      "right_arm": {"raise": 11.8, "dir": 7.4, "twist": -36.6, "elbow": 124.4, "wrist": 34.9}
+    },
+    "description": "從右前方看，雙腳併攏踩地。雙手在胸口前十指合握，手肘彎曲垂在身側，抬頭望向前方的對象。"
+  },
+  "run-open-arms": {
+    "label": "張開雙臂跑過去",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 36, "pitch": 3},
+    "body": {"pitch": 8},
+    "joints": {
+      "spine": {"flex": -4},
+      "left_leg": {"raise": 25, "dir": 180, "knee": 95, "ankle": 30},
+      "right_leg": {"raise": 55, "knee": 60, "ankle": -5},
+      "left_arm": {"raise": 89.8, "dir": 12.4, "twist": 87.6, "elbow": 92.8, "wrist": -23.7},
+      "right_arm": {"raise": 92, "dir": 12.1, "twist": 89.8, "elbow": 93.1, "wrist": -25.5}
+    },
+    "description": "從右前方看，向前奔跑，右膝抬起、左腳在後方蹬地。雙臂向左右兩側張開準備擁抱，掌心朝前，臉望向前方。"
+  }
+}

@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 211 built-in poses, place 2 to 16 people in one group scene, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 278 built-in poses, place 2 to 16 people in one group scene, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -95,7 +95,7 @@ python3 scripts/character_assets.py prepare --stage pose --image project/sources
 
 ##### 沒有姿勢照片時
 
-姿勢庫有 15 類共 211 個預設。先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
+姿勢庫有 17 類共 278 個預設。先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -105,7 +105,7 @@ python3 scripts/character_assets.py pose-sketch --preset sit-chair --spec exampl
 python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair --image project/blueprints/sit-chair.png --out project/jobs/pose-sit-chair.json
 ```
 
-草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。趴姿和躺姿用 3:2 橫幅。
+草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。`office`、`daily` 等類別提到的桌子、欄杆和抽屜不畫在草圖上，由預設的 `description` 寫明物件與高度。`interaction` 類只畫一個人，對方由多人同框流程或成圖的 `--scene` 帶入。趴姿和躺姿用 3:2 橫幅。
 
 需要透視機位、玩家視角或多張視角時，先依下方「多視角」建立草圖，再回到本節準備姿態卡；融合與最終階段沿用同一個 `--camera-sketch`。
 

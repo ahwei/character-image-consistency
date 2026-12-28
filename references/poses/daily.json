@@ -137,5 +137,267 @@
     "support": "seat",
     "props": {"description": "筆電底座橫放在左右大腿上，左右手從兩側上方搭在鍵盤上。", "shape": "box", "hand": "both", "width_cm": 32, "height_cm": 22, "depth_cm": 2},
     "description": "從右前方略往下看，臀部坐在方凳上，左右大腿朝前，雙腳腳掌踩地。筆電底座平放在大腿上，左右手在腿上方搭著鍵盤打字，視線向下看著螢幕。"
+  },
+  "pour-coffee": {
+    "label": "站著倒咖啡",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -30, "pitch": 8},
+    "joints": {
+      "spine": {"flex": 10},
+      "head": {"pitch": 20},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 9.7, "dir": 53.1, "twist": 7.4, "elbow": 75.9, "wrist": 16.7},
+      "right_arm": {"raise": 75.6, "dir": 45, "twist": -54.5, "elbow": 116.8, "wrist": -51.1}
+    },
+    "props": {"description": "右手握住咖啡壺側面的把手，壺嘴朝前下方傾斜，對準檯面上的杯口。", "shape": "box", "hand": "right", "width_cm": 16, "height_cm": 14, "depth_cm": 13},
+    "description": "從左前方略俯視，雙腳踩地，站在約 88 公分高的檯面前。右手握住咖啡壺把手，把壺身傾斜倒進桌上的杯子，左手掌扶著檯面，低頭看著杯口。"
+  },
+  "cook-stir": {
+    "label": "站著攪拌湯鍋",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 30, "pitch": 10},
+    "joints": {
+      "spine": {"flex": 8},
+      "head": {"pitch": 22},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 58.2, "dir": 61.5, "twist": -42.2, "elbow": 97.7, "wrist": -30.9},
+      "right_arm": {"raise": 85.9, "dir": 41.3, "twist": -56.5, "elbow": 117.8, "wrist": -40.2}
+    },
+    "props": {"description": "右手握住湯勺長柄的上端，勺頭朝下伸進鍋裡。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 32, "radius_cm": 0.8},
+    "description": "從右前方略俯視，雙腳踩地，站在約 88 公分高的爐台前。右手握住湯勺在鍋裡攪拌，左手扶住鍋子的把手，低頭看著鍋裡。"
+  },
+  "place-cup": {
+    "label": "彎腰上茶",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -34, "pitch": 8},
+    "body": {"pitch": 24},
+    "joints": {
+      "spine": {"flex": 20},
+      "head": {"pitch": 4},
+      "left_leg": {"raise": 24, "dir": 8},
+      "right_leg": {"raise": 24, "dir": 8},
+      "left_arm": {"raise": 64.2, "dir": 32.6, "twist": -48.3, "elbow": 92.7, "wrist": -34.3},
+      "right_arm": {"raise": 50.8, "dir": 29.1, "twist": -35.3, "elbow": 88.9, "wrist": -15.6}
+    },
+    "props": {"description": "雙手捧住茶杯與杯碟的左右兩側，杯底貼近桌面。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 7, "radius_cm": 5},
+    "description": "從左前方略俯視，雙腳踩地，上身從髖部前傾。雙手捧住杯碟的左右兩側，放到約 75 公分高的桌面上，低頭看著杯子。"
+  },
+  "toast-standing": {
+    "label": "站著舉杯",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 18, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -10},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 85, "dir": 39.7, "twist": -26.1, "elbow": 104.7, "wrist": -46.8}
+    },
+    "props": {"description": "右手握住直立玻璃杯的杯身，杯口朝上。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 15, "radius_cm": 3},
+    "description": "從右前方看，雙腳踩地，重心落在左腳。右手在肩膀高度把玻璃杯向前舉起，手肘微彎，左臂垂在身側，臉轉向鏡頭微笑。"
+  },
+  "toast-sitting": {
+    "label": "坐著碰杯",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -32, "pitch": 6},
+    "joints": {
+      "spine": {"flex": 6},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 64.2, "dir": 56.1, "twist": -36.4, "elbow": 111.2, "wrist": -18.8},
+      "right_arm": {"raise": 83.1, "dir": 31.8, "twist": -61.5, "elbow": 89.3, "wrist": -43.5}
+    },
+    "support": "seat",
+    "props": {"description": "右手握住直立玻璃杯的杯身，杯口朝上。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 14, "radius_cm": 3.5},
+    "description": "從左前方看，臀部坐在椅子上，雙腳踩地。右手在胸口高度把玻璃杯向前伸出去碰杯，左前臂靠在約 72 公分高的桌面上，眼睛望向前方的對象。"
+  },
+  "sit-cup-hands": {
+    "label": "坐著雙手捧杯",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 22, "pitch": 5},
+    "joints": {
+      "head": {"yaw": -14, "pitch": 6},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 47.5, "dir": 51.1, "twist": -56.6, "elbow": 127.8, "wrist": -51.5},
+      "right_arm": {"raise": 41.3, "dir": 55.5, "twist": -50.9, "elbow": 127.8, "wrist": -48.2}
+    },
+    "support": "seat",
+    "props": {"description": "雙手從左右兩側捧住直立的馬克杯。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 9, "radius_cm": 4},
+    "description": "從右前方看，臀部坐在椅子上，雙腳踩地。雙手在胸前捧住馬克杯，手肘彎曲垂在身側，頭微低，臉轉向鏡頭。"
+  },
+  "sit-cup-sip": {
+    "label": "翹腳喝咖啡",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 31, "pitch": 8},
+    "joints": {
+      "head": {"yaw": -20},
+      "left_leg": {"raise": 90, "knee": 90},
+      "right_leg": {"raise": 115.9, "dir": -10.3, "twist": 37.7, "knee": 73.5, "ankle": 30},
+      "left_arm": {"raise": 12, "dir": 12.4, "twist": -45.5, "elbow": 95, "wrist": -13.3},
+      "right_arm": {"raise": 85, "dir": 18.9, "twist": -25.8, "elbow": 137.7, "wrist": -36.2}
+    },
+    "support": "seat",
+    "props": {"description": "右手握住咖啡杯，杯緣貼近嘴唇。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 8, "radius_cm": 3.5},
+    "description": "從右前方看，臀部坐在椅子上，左腳掌踩地，右腿跨在左膝上，右腳懸空。右手把咖啡杯舉到嘴邊，左手放在右大腿上，視線越過杯緣望向鏡頭。"
+  },
+  "sit-chopsticks": {
+    "label": "坐著用筷子吃麵",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -28, "pitch": 8},
+    "joints": {
+      "spine": {"flex": 14},
+      "head": {"pitch": 14},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 27.4, "dir": -3.2, "twist": -18.3, "elbow": 140.6, "wrist": -48.6},
+      "right_arm": {"raise": 95.3, "dir": 55.8, "twist": -5.1, "elbow": 129.5, "wrist": -23.5}
+    },
+    "support": "seat",
+    "props": {"description": "右手以拿筷子的方式握住一雙筷子，筷尖朝向左手托著的碗。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 22, "radius_cm": 0.6},
+    "description": "從左前方略俯視，臀部坐在椅子上，雙腳踩地，上身微微前傾。左手在胸前托住碗底，右手拿筷子把食物夾到碗口上方，低頭看著碗。"
+  },
+  "snack-bite": {
+    "label": "雙手拿點心咬一口",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -20, "pitch": 4},
+    "joints": {
+      "head": {"pitch": 8},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 82.6, "dir": 28.1, "twist": -23.3, "elbow": 142.8, "wrist": -44.3},
+      "right_arm": {"raise": 82.2, "dir": 28.1, "twist": -23.1, "elbow": 142.9, "wrist": -43.1}
+    },
+    "support": "seat",
+    "props": {"description": "雙手手指在嘴邊捏住一塊小點心的左右兩側。", "shape": "sphere", "hand": "both", "radius_cm": 3.5},
+    "description": "從左前方看，臀部坐在椅子上，雙腳踩地。雙手把小點心拿到嘴邊，手肘彎曲靠近身側，頭微低，閉眼咬一口。"
+  },
+  "drink-bottle": {
+    "label": "仰頭喝飲料",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 52, "pitch": 3},
+    "joints": {
+      "spine": {"flex": -6},
+      "head": {"pitch": -22},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 84, "dir": -2.6, "twist": -30.7, "elbow": 134.9, "wrist": -35.1}
+    },
+    "props": {"description": "右手握住飲料瓶的瓶身，瓶口貼近嘴唇，瓶底朝前上方。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 17, "radius_cm": 3},
+    "description": "從右前方看，雙腳踩地，重心落在左腳。右手把飲料瓶舉到嘴邊，仰頭喝，手肘抬到胸口高度，左臂垂在身側，眼睛望向斜上方。"
+  },
+  "towel-dry-hair": {
+    "label": "用毛巾擦頭髮",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 14, "pitch": 3},
+    "joints": {
+      "head": {"pitch": 10, "yaw": -8},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 92, "dir": -6.5, "twist": -13, "elbow": 131.2, "wrist": -21},
+      "right_arm": {"raise": 92.1, "dir": -6.2, "twist": -10.6, "elbow": 131.6, "wrist": -21.1}
+    },
+    "description": "從右前方看，雙腳踩地。頭上披著毛巾，雙手在耳朵上方隔著毛巾按住頭部兩側，手肘向左右打開，頭微低，臉轉向鏡頭。"
+  },
+  "jacket-over-head": {
+    "label": "外套撐過頭擋雨",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 24, "pitch": 2},
+    "joints": {
+      "head": {"pitch": 8, "yaw": 14},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 126, "dir": 17.3, "twist": 34.6, "elbow": 85.6, "wrist": -30.6},
+      "right_arm": {"raise": 128.9, "dir": 6.8, "twist": 25.4, "elbow": 86.9, "wrist": -34.9}
+    },
+    "description": "從右前方看，雙腳踩地。雙手在頭頂兩側高舉，撐開外套蓋過頭頂擋雨，手肘微彎，頭微低，眼睛望向身旁。"
+  },
+  "rail-lean-front": {
+    "label": "前臂靠欄杆",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 46, "pitch": 4},
+    "body": {"pitch": 18},
+    "joints": {
+      "spine": {"flex": 16},
+      "head": {"pitch": -24},
+      "left_leg": {"raise": 18, "dir": 8},
+      "right_leg": {"raise": 18, "dir": 8},
+      "left_arm": {"raise": 80, "dir": 27, "twist": -64.2, "elbow": 116.7, "wrist": -10.6},
+      "right_arm": {"raise": 80.9, "dir": 24.8, "twist": -63.4, "elbow": 120.5, "wrist": -12.2}
+    },
+    "description": "從右前方看，雙腳踩地，上身前傾。左右前臂平放在約 100 公分高的欄杆上，雙手在身前交疊，眼睛望向遠方。"
+  },
+  "rail-lean-side": {
+    "label": "側身倚欄杆",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 14, "pitch": 3},
+    "body": {"roll": -5},
+    "joints": {
+      "spine": {"side": 12},
+      "head": {"yaw": -10, "roll": -6},
+      "left_leg": {"raise": 12, "dir": -40, "knee": 8},
+      "right_leg": {"raise": 9, "dir": -90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 48.7, "dir": 124.5, "twist": 21.7, "elbow": 106.5, "wrist": 1.7}
+    },
+    "description": "從右前方看，身體向右側倚著約 100 公分高的欄杆，右前臂平放在欄杆上承受重量，左腳跨到右腳前方，左臂垂在身側，臉轉向鏡頭。"
+  },
+  "window-touch": {
+    "label": "手扶窗戶看外面",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -52, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 59.9, "dir": 1.4, "twist": -4.7, "elbow": 76.8, "wrist": 35.1},
+      "right_arm": {"raise": 8, "dir": 95, "elbow": 12}
+    },
+    "description": "從左前方看，雙腳踩地，面向身前直立的窗戶。左手掌在肩膀高度貼住窗面，手肘微彎，右臂垂在身側，眼睛望向窗外。"
+  },
+  "wipe-tear": {
+    "label": "擦眼淚",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -14, "pitch": 3},
+    "joints": {
+      "head": {"pitch": 12, "yaw": 6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 35.2, "dir": 25.1, "twist": -86.5, "elbow": 97.3, "wrist": 4.8},
+      "right_arm": {"raise": 85.2, "dir": 6.4, "twist": -19.4, "elbow": 129.2, "wrist": -28.5}
+    },
+    "description": "從左前方看，雙腳踩地。右手手指在右眼下方擦眼淚，手肘彎曲靠近身側，左前臂橫在腰前，頭微低。"
+  },
+  "signal-arms": {
+    "label": "揮臂打信號",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 3},
+    "joints": {
+      "left_leg": {"raise": 9, "dir": 90},
+      "right_leg": {"raise": 9, "dir": 90},
+      "left_arm": {"raise": 90.5, "dir": 115.3, "twist": 26.5, "elbow": 61.9, "wrist": -32.2},
+      "right_arm": {"raise": 162.2, "dir": 11.4, "twist": 22.8, "elbow": 36.8, "wrist": -18.6}
+    },
+    "description": "正面看，雙腳打開踩地。右臂在頭側向上伸直，手掌朝前；左臂向身體左側水平伸直，手掌朝前，眼睛望向鏡頭。"
   }
 }

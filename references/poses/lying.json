@@ -90,5 +90,21 @@
       "right_arm": {"raise": 62.9, "dir": 107.4, "twist": 56.6, "elbow": 17.6, "wrist": 1.4}
     },
     "description": "從右前方略往下看，背、臀和後腦貼地。雙膝朝上，左右腳掌並排平踩地面；左右手臂向兩側斜斜攤開，手肘與手掌貼地，臉朝上、微轉向鏡頭。"
+  },
+  "lie-reach-up": {
+    "label": "仰躺伸手向上",
+    "category": "lying",
+    "aspect": "3:2",
+    "camera": {"yaw": 74, "pitch": 24},
+    "body": {"pitch": -90},
+    "joints": {
+      "head": {"pitch": -8},
+      "left_leg": {"raise": 38, "dir": 2, "knee": 90, "ankle": 38},
+      "right_leg": {"raise": 38, "dir": 2, "knee": 90, "ankle": 38},
+      "left_arm": {"raise": 30.7, "dir": 89.9, "twist": -45.3, "elbow": 132.4, "wrist": -11.6},
+      "right_arm": {"raise": 90.3, "dir": 22.2, "twist": -68.6, "elbow": 56.2, "wrist": -30.2}
+    },
+    "props": {"description": "右手握住手電筒，燈頭朝正上方。", "shape": "rod", "hand": "right", "axis": "along", "length_cm": 18, "radius_cm": 1.8},
+    "description": "從右側俯視，仰躺在地上，雙膝立起，腳掌踩地。右臂向正上方伸直，握著手電筒照向上方，左手放在腹部，眼睛望向上方。"
   }
 }

@@ -1,0 +1,373 @@
+{
+  "folder-hug": {
+    "label": "單手抱資料夾",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 20, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -16},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 53.6, "dir": 32.6, "twist": -82.3, "elbow": 125.1, "wrist": -8.8},
+      "right_arm": {"raise": 8, "dir": 95, "elbow": 12}
+    },
+    "props": {"description": "左前臂把直立的 A4 資料夾抱在胸前，手掌與手指貼住資料夾外側。", "shape": "box", "hand": "left", "width_cm": 30, "height_cm": 23, "depth_cm": 2},
+    "description": "從右前方看，雙腳踩地，重心落在左腳。左前臂橫過胸前，把資料夾抱在胸口，左手手指扣住資料夾外側。右臂自然垂在身側，臉轉向鏡頭。"
+  },
+  "folder-offer": {
+    "label": "單手遞出文件",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 28, "pitch": 4},
+    "joints": {
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 30.5, "dir": -0.2, "twist": -11.8, "elbow": 73, "wrist": -8.3}
+    },
+    "props": {"description": "右手在胸口高度托住平放的 A4 資料夾一端，拇指壓在上面，另一端朝向對方。", "shape": "box", "hand": "right", "width_cm": 23, "height_cm": 31, "depth_cm": 2},
+    "description": "從右前方看，雙腳踩地。右手在胸口高度向前伸，把資料夾遞給對面的人，掌心向上托住資料夾靠近身體的一端。左臂垂在身側，眼睛望向前方的對象。"
+  },
+  "offer-both-hands": {
+    "label": "雙手遞出物品",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 24, "pitch": 5},
+    "joints": {
+      "spine": {"flex": 12},
+      "head": {"pitch": -4},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 77.8, "dir": 37.1, "twist": -62.6, "elbow": 103.3, "wrist": -60},
+      "right_arm": {"raise": 76.6, "dir": 37.2, "twist": -61.4, "elbow": 103.1, "wrist": -60}
+    },
+    "props": {"description": "雙手在胸前夾住小禮盒的左右兩側，手指朝前，盒子水平不傾斜。", "shape": "box", "hand": "both", "width_cm": 9, "height_cm": 15, "depth_cm": 18},
+    "description": "從右前方看，雙腳併攏踩地，上身微微前傾。雙手在胸前夾住小盒子的左右兩側，向前遞給對面的人，頭微低，視線望向前方。"
+  },
+  "tablet-show": {
+    "label": "舉平板給人看",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -18, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 14},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 10.8, "dir": 17.4, "twist": -6.6, "elbow": 108.1, "wrist": 51.1},
+      "right_arm": {"raise": 11.8, "dir": 7.2, "twist": -5.3, "elbow": 106.6, "wrist": 55}
+    },
+    "props": {"description": "雙手在胸前握住橫放平板的左右兩側，螢幕朝外面向觀看者，拇指在螢幕邊緣。", "shape": "box", "hand": "both", "width_cm": 26, "height_cm": 18, "depth_cm": 1},
+    "description": "從左前方看，雙腳踩地。雙手在胸前握住橫放平板的左右兩側，螢幕朝向鏡頭，手肘彎曲靠近身側，臉轉向鏡頭。"
+  },
+  "papers-compare": {
+    "label": "雙手各舉一份文件",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 0, "pitch": 3},
+    "joints": {
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 21.7, "dir": 3.8, "twist": 31.2, "elbow": 131.6, "wrist": 18.1},
+      "right_arm": {"raise": 20, "dir": 19.7, "twist": 30.1, "elbow": 130.4, "wrist": 22.8}
+    },
+    "props": {"description": "左右手在肩膀高度各捏住一張直立的 A4 紙，紙面朝向鏡頭，拇指在前、其餘手指在後。", "shape": "box", "hand": "right", "width_cm": 21, "height_cm": 29, "depth_cm": 0.6},
+    "description": "正面看，雙腳踩地。雙手在肩膀兩側各舉一張紙，紙面朝向鏡頭，手肘彎曲垂在身側，眼睛望向鏡頭。"
+  },
+  "board-present": {
+    "label": "指著身後的簡報",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 8, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 52.1, "dir": 33.7, "twist": -80.8, "elbow": 125.1, "wrist": -7.4},
+      "right_arm": {"raise": 101.2, "dir": 115, "twist": 40, "elbow": 60.1, "wrist": -29.2}
+    },
+    "props": {"description": "左前臂把直立的 A4 資料夾抱在胸前，手掌與手指貼住資料夾外側。", "shape": "box", "hand": "left", "width_cm": 30, "height_cm": 23, "depth_cm": 2},
+    "description": "正面略偏右前方看，雙腳踩地，重心落在左腳。右臂向身體右側斜上方伸直，手掌指向身後的牆面。左前臂把資料夾抱在胸前，臉轉向鏡頭。"
+  },
+  "board-write": {
+    "label": "在白板上寫字",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 48, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -6, "pitch": -6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 109.2, "dir": 29.5, "twist": -50.4, "elbow": 78.5, "wrist": -34}
+    },
+    "props": {"description": "右手以握筆方式拿短白板筆，筆尖碰到身前直立的板面。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 13, "radius_cm": 0.9},
+    "description": "從右前方看，雙腳踩地，面向身前直立的板面。右手在臉部高度握筆寫字，手肘微彎，左臂垂在身側，眼睛看著筆尖。"
+  },
+  "desk-lean": {
+    "label": "雙手撐桌前傾",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 22, "pitch": 4},
+    "body": {"pitch": 17},
+    "joints": {
+      "spine": {"flex": 12},
+      "head": {"pitch": -22, "yaw": -8},
+      "left_leg": {"raise": 17, "dir": 8},
+      "right_leg": {"raise": 17, "dir": 8},
+      "left_arm": {"raise": 33.5, "dir": 17.4, "twist": 12.1, "elbow": 42.8, "wrist": 40.2},
+      "right_arm": {"raise": 32.1, "dir": 20.4, "twist": 9.2, "elbow": 47, "wrist": 31.9}
+    },
+    "description": "從右前方看，雙腳踩地，上身從髖部前傾。左右手掌平放在約 75 公分高的桌面上，手臂伸直撐住身體，兩手比肩略寬，抬頭望向前方。"
+  },
+  "desk-lean-point": {
+    "label": "撐桌指著文件",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -26, "pitch": 8},
+    "body": {"pitch": 26},
+    "joints": {
+      "spine": {"flex": 18},
+      "head": {"pitch": 8},
+      "left_leg": {"raise": 26, "dir": 8},
+      "right_leg": {"raise": 26, "dir": 8},
+      "left_arm": {"raise": 12.7, "dir": 4.2, "twist": 17.4, "elbow": 82.7, "wrist": 34.1},
+      "right_arm": {"raise": 41, "dir": -6.9, "twist": -20.7, "elbow": 77.6, "wrist": 2.7}
+    },
+    "description": "從左前方略俯視，雙腳踩地，上身前傾。左手掌撐在約 75 公分高的桌面上，右手食指點在桌面中央的文件上，低頭看著指尖的位置。"
+  },
+  "desk-lean-write": {
+    "label": "站著彎腰寫字",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 32, "pitch": 8},
+    "body": {"pitch": 30},
+    "joints": {
+      "spine": {"flex": 22},
+      "head": {"pitch": 12},
+      "left_leg": {"raise": 30, "dir": 8},
+      "right_leg": {"raise": 30, "dir": 8},
+      "left_arm": {"raise": 29.6, "dir": 50, "twist": -11.5, "elbow": 94.8, "wrist": 30.1},
+      "right_arm": {"raise": 23.6, "dir": 2.1, "twist": -12.6, "elbow": 102.6, "wrist": 10.5}
+    },
+    "props": {"description": "右手以握筆方式拿筆，筆尖碰到桌上的紙面。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 14, "radius_cm": 0.6},
+    "description": "從右前方略俯視，雙腳踩地，上身前傾靠近約 75 公分高的桌面。右手握筆在紙上寫字，左手掌壓住紙張邊緣，低頭看著筆尖。"
+  },
+  "desk-sit-write": {
+    "label": "坐在桌前寫字",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 30, "pitch": 10},
+    "joints": {
+      "spine": {"flex": 20},
+      "head": {"pitch": 22},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 73.8, "dir": 58.3, "twist": -30.4, "elbow": 126.1, "wrist": -12.1},
+      "right_arm": {"raise": 99.4, "dir": 46.7, "twist": -48, "elbow": 130, "wrist": -55}
+    },
+    "support": "seat",
+    "props": {"description": "右手以握筆方式拿筆，筆尖碰到桌上的紙面。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 14, "radius_cm": 0.6},
+    "description": "從右前方略俯視，臀部坐在椅子上，雙腳踩地。上身微微前傾，右手握筆在約 72 公分高的桌面上寫字，左前臂平放桌面、手掌壓住紙張，低頭看著筆尖。"
+  },
+  "desk-sit-read": {
+    "label": "坐著翻看文件",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -28, "pitch": 6},
+    "joints": {
+      "spine": {"flex": 6},
+      "head": {"pitch": 20},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 8.6, "dir": 32.6, "twist": -3.7, "elbow": 94.4, "wrist": 49.1},
+      "right_arm": {"raise": 11.3, "dir": 47.8, "twist": -6.5, "elbow": 94.3, "wrist": 49.5}
+    },
+    "support": "seat",
+    "props": {"description": "雙手握住攤開文件夾的左右兩側，紙面朝向自己，拇指壓在內頁邊緣。", "shape": "box", "hand": "both", "width_cm": 30, "height_cm": 22, "depth_cm": 1.5},
+    "description": "從左前方看，臀部坐在椅子上，雙腳踩地。雙手在胸前握住攤開文件的左右兩側，紙面朝向自己，手肘彎曲靠近身側，視線落在文件上。"
+  },
+  "desk-hands-folded": {
+    "label": "坐著雙手交疊桌上",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 16, "pitch": 5},
+    "joints": {
+      "spine": {"flex": 5},
+      "head": {"yaw": -12},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 65.4, "dir": 32.3, "twist": -57.3, "elbow": 92.3, "wrist": 12.1},
+      "right_arm": {"raise": 67.3, "dir": 33.5, "twist": -53.1, "elbow": 101.4, "wrist": -3.4}
+    },
+    "support": "seat",
+    "description": "從右前方看，臀部坐在椅子上，雙腳踩地，背部挺直。左右前臂平放在約 72 公分高的桌面上，雙手在身前交疊，臉轉向鏡頭。"
+  },
+  "desk-nap": {
+    "label": "趴在桌上睡著",
+    "category": "office",
+    "aspect": "3:2",
+    "camera": {"yaw": -42, "pitch": 14},
+    "body": {"pitch": 10},
+    "joints": {
+      "spine": {"flex": 50},
+      "head": {"yaw": 78, "pitch": 4},
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 130.7, "dir": 21.1, "twist": -56.4, "elbow": 114.9, "wrist": -10.7},
+      "right_arm": {"raise": 133.1, "dir": 23.1, "twist": -45.3, "elbow": 107.7, "wrist": 0.9}
+    },
+    "support": "seat",
+    "description": "從左前方略俯視，臀部坐在椅子上，雙腳踩地，上身向前趴在約 72 公分高的桌面上。左右前臂在桌面交疊，側臉枕在前臂上，臉朝向鏡頭，閉著眼睛。"
+  },
+  "desk-edge-sit": {
+    "label": "坐在桌緣抱胸",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 30, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -22},
+      "left_leg": {"raise": 46, "dir": 4, "knee": 40, "ankle": -4},
+      "right_leg": {"raise": 80, "dir": -14, "twist": 14, "knee": 52, "ankle": 25},
+      "left_arm": {"raise": 39.4, "dir": 12.4, "twist": -79.3, "elbow": 76.5, "wrist": 38},
+      "right_arm": {"raise": 51.4, "dir": 17.8, "twist": -80.1, "elbow": 112.3, "wrist": 9.5}
+    },
+    "support": "seat",
+    "description": "從右前方看，臀部坐在約 72 公分高的桌緣，左腳掌踩地，右腿跨在左膝上，右腳懸空。雙臂在胸前交叉，臉轉向鏡頭。"
+  },
+  "desk-feet-up": {
+    "label": "坐著雙腳抬上桌",
+    "category": "office",
+    "aspect": "3:2",
+    "camera": {"yaw": 62, "pitch": 8},
+    "body": {"pitch": -22, "airborne_cm": 44},
+    "joints": {
+      "spine": {"flex": 8},
+      "head": {"yaw": -40, "pitch": 12},
+      "left_leg": {"raise": 90, "dir": 2, "knee": 4, "ankle": 10},
+      "right_leg": {"raise": 97, "dir": -5, "knee": 6, "ankle": 10},
+      "left_arm": {"raise": 39.4, "dir": 12.4, "twist": -79.3, "elbow": 76.5, "wrist": 38},
+      "right_arm": {"raise": 51.4, "dir": 17.8, "twist": -80.1, "elbow": 112.3, "wrist": 9.5}
+    },
+    "support": "seat",
+    "description": "從右側略俯視，臀部坐在椅子上，上身往後靠。雙腿向前伸直，雙腳跟放在身前約 70 公分高的桌面上，桌子完整入鏡，右腳踝疊在左腳踝上。雙臂在胸前交叉，臉轉向鏡頭。"
+  },
+  "drawer-crouch": {
+    "label": "蹲著翻找抽屜",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 48, "pitch": 10},
+    "body": {"pitch": 15},
+    "joints": {
+      "spine": {"flex": 24},
+      "head": {"pitch": 10},
+      "left_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2},
+      "right_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2},
+      "left_arm": {"raise": 28.2, "dir": -10.9, "twist": -1.8, "elbow": 103, "wrist": 0.4},
+      "right_arm": {"raise": 33.8, "dir": -9.5, "twist": -9, "elbow": 107.8, "wrist": -24.3}
+    },
+    "description": "從右前方略俯視，蹲低，前腳掌著地。雙手向前伸進約 40 公分高的抽屜裡翻找，低頭看著手的位置。"
+  },
+  "radio-talk": {
+    "label": "拿對講機說話",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -24, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 12},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 57.5, "dir": 129.3, "twist": -47.8, "elbow": 139.5, "wrist": -44.7},
+      "right_arm": {"raise": 74.6, "dir": 6.1, "twist": -26.5, "elbow": 136.5, "wrist": -30.4}
+    },
+    "props": {"description": "右手在嘴巴前方握住直立對講機的機身，天線朝上。", "shape": "box", "hand": "right", "width_cm": 6, "height_cm": 16, "depth_cm": 4},
+    "description": "從左前方看，雙腳踩地。右手把對講機舉到嘴邊，手肘彎曲垂在身側，左手叉腰，臉轉向鏡頭。"
+  },
+  "podium-speech": {
+    "label": "講台演講",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -22, "pitch": 2},
+    "joints": {
+      "head": {"pitch": -6, "yaw": 6},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 6.6, "dir": 40.1, "twist": 4.1, "elbow": 111.1, "wrist": -26.3},
+      "right_arm": {"raise": 21.7, "dir": 65.5, "twist": 19.1, "elbow": 117.8, "wrist": -25.5}
+    },
+    "description": "從左前方看，雙腳踩地。左手掌扶在約 105 公分高的講台檯面上，右手在身側前方攤開手掌做手勢，抬頭望向前方的聽眾。"
+  },
+  "facepalm": {
+    "label": "單手遮臉",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 16, "pitch": 3},
+    "joints": {
+      "head": {"pitch": 20},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 30.5, "dir": 17, "twist": -85.6, "elbow": 93, "wrist": 4.5},
+      "right_arm": {"raise": 88.8, "dir": -5.9, "twist": -33.2, "elbow": 112.8, "wrist": -17.7}
+    },
+    "description": "從右前方看，雙腳踩地。右手掌遮住額頭與眼睛，左前臂橫在腰前，頭低下來。"
+  },
+  "sit-controls": {
+    "label": "坐著握操縱桿",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 38, "pitch": 8},
+    "joints": {
+      "left_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "right_leg": {"raise": 90, "dir": 5, "knee": 90},
+      "left_arm": {"raise": 30.9, "dir": -6.3, "twist": 0, "elbow": 98.3, "wrist": -34.3},
+      "right_arm": {"raise": 30.8, "dir": -8.3, "twist": 0.6, "elbow": 98.2, "wrist": -33.5}
+    },
+    "support": "seat",
+    "props": {"description": "雙手掌心朝下，分別握住橫向把手的左右兩端。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 40, "radius_cm": 1.6},
+    "description": "從右前方略俯視，臀部坐在椅子上，雙腳踩地，背部挺直。左右手在膝蓋上方向前握住橫向的操縱把手，手肘彎曲，眼睛望向前方。"
+  },
+  "push-cart": {
+    "label": "推著推車走",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 44, "pitch": 5},
+    "joints": {
+      "spine": {"flex": 10},
+      "left_leg": {"raise": 22, "knee": 6, "ankle": -12},
+      "right_leg": {"raise": 18, "dir": 180, "knee": 22, "ankle": -12.5},
+      "left_arm": {"raise": 26.4, "dir": 9.7, "twist": 0.7, "elbow": 76.1, "wrist": -0.2},
+      "right_arm": {"raise": 26.2, "dir": -1.4, "twist": 5.9, "elbow": 76.3, "wrist": 0.4}
+    },
+    "props": {"description": "雙手掌心朝下，在腰部高度握住推車橫向把手的左右兩端。", "shape": "rod", "hand": "both", "axis": "across", "length_cm": 50, "radius_cm": 1.5},
+    "description": "從右前方看，身體微微前傾向前走，左腳在前、右腳在後，右腳以腳尖著地。雙手在腰部高度握住推車的橫向把手，手肘微彎，眼睛望向前方。"
+  },
+  "carry-box": {
+    "label": "雙手抱紙箱",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": 30, "pitch": 3},
+    "joints": {
+      "spine": {"flex": -4},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 55.1, "dir": 64.2, "twist": -59.3, "elbow": 90.7, "wrist": -35.5},
+      "right_arm": {"raise": 56.6, "dir": 61.8, "twist": -63.1, "elbow": 90.9, "wrist": -40.1}
+    },
+    "props": {"description": "雙手在腹部高度夾住紙箱的左右兩側，手指朝前，箱底水平。", "shape": "box", "hand": "both", "width_cm": 26, "height_cm": 30, "depth_cm": 38},
+    "description": "從右前方看，雙腳踩地。雙手在腹部前方夾抱住紙箱的左右兩側，手肘彎曲，紙箱靠近身體，眼睛望向前方。"
+  },
+  "card-show": {
+    "label": "叉腰亮出卡片",
+    "category": "office",
+    "aspect": "2:3",
+    "camera": {"yaw": -10, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 8},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 13, "dir": 35, "knee": 20, "ankle": 0},
+      "left_arm": {"raise": 57.5, "dir": 129.3, "twist": -47.8, "elbow": 139.5, "wrist": -44.7},
+      "right_arm": {"raise": 54, "dir": 11.5, "twist": 8.9, "elbow": 127.5, "wrist": -2.8}
+    },
+    "props": {"description": "右手食指與中指夾住一張直立的卡片，卡面朝向鏡頭。", "shape": "box", "hand": "right", "width_cm": 7, "height_cm": 11, "depth_cm": 0.6},
+    "description": "正面略偏左前方看，雙腳踩地，重心落在左腳。右手在臉旁用手指夾住一張卡片，卡面朝向鏡頭，左手叉腰，眼睛望向鏡頭。"
+  }
+}
