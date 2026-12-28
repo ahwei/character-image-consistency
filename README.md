@@ -135,7 +135,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ### Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 211 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 278 presets across 17 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -150,15 +150,17 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 | Category | Presets | Example IDs |
 |---|---:|---|
 | `standing` | 12 | `stand-front`, `stand-hands-behind`, `stand-wave` |
-| `walking` | 6 | `walk`, `walk-side`, `stride-long` |
-| `sitting` | 14 | `sit-chair`, `sit-cross-legged`, `sit-high-stool` |
-| `kneeling` | 8 | `kneel-one`, `squat-deep`, `squat-tie-shoe` |
+| `walking` | 7 | `walk`, `walk-side`, `stride-long` |
+| `sitting` | 20 | `sit-chair`, `sit-cross-legged`, `sit-high-stool` |
+| `kneeling` | 10 | `kneel-one`, `squat-deep`, `squat-tie-shoe` |
 | `prone` | 4 | `prone-elbows`, `prone-sleep`, `prone-book` |
-| `lying` | 6 | `lie-back`, `lie-side`, `lie-side-curl` |
-| `sports` | 18 | `run`, `sprint-start`, `yoga-warrior2` |
+| `lying` | 7 | `lie-back`, `lie-side`, `lie-side-curl` |
+| `sports` | 20 | `run`, `sprint-start`, `yoga-warrior2` |
 | `sports-props` | 16 | `basketball-shoot`, `tennis-forehand`, `golf-address` |
 | `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
-| `daily` | 9 | `umbrella`, `phone-call-board`, `laptop-sit` |
+| `daily` | 26 | `umbrella`, `phone-call-board`, `laptop-sit` |
+| `office` | 24 | `folder-hug`, `desk-lean-point`, `board-present` |
+| `interaction` | 14 | `hold-hands-side`, `hug-embrace`, `sit-hold-baby` |
 | `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
 | `idol-gesture` | 25 | `finger-heart`, `v-sign-eye`, `mirror-selfie` |
 | `idol-stage` | 25 | `ending-fairy`, `stage-bow`, `mic-sing` |
@@ -169,11 +171,15 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 
 ![Catalogue of 100 idol pose sketches for gestures and selfies, stage, editorials and concept photos, and offstage activities](docs/images/pose-library-idol.jpg)
 
+![Catalogue of 67 scene pose sketches for office work, two-person interaction, dining, sofas, railings and water](docs/images/pose-library-scene.jpg)
+
 Each hand in the sketch is a single capsule without fingers, so gestures such as finger hearts, V signs, OK signs and finger guns are specified in the preset `description` passed into the prompt.
 
 On 2026-12-09, the OpenAI Images API run covered the original 110 presets, all of which had accepted pose cards. Of those, 78 passed on the first attempt, 10 passed after retries, 19 were accepted on review and 3 were accepted after preset fixes. The three full chains carried the main poses into the final images. All three dropped the brown crossbody bag from the outfit card. [Pose library test record](docs/test-run.md#2026-12-09-姿勢庫實跑)
 
 The 100 idol presets were checked only as local sketches and have yet to be run through an image model.
+
+The 67 scene presets were added on 2026-12-28. The Codex image tool drew a mannequin pose card for every one, and each card was compared with its sketch. 57 passed on the first attempt. Nine passed after a description fix: five had drawn a face, and the others had an invented partner, a missing desk or window, or the wrong kind of cart. `run-open-arms` matched its sketch, but its text named the wrong leg and was corrected. Desks, railings and drawers are not in the sketch, so each preset's `description` names them with a height and the image model draws them. Descriptions leave out closed eyes and smiles, because those words put a face on the mannequin. Give expressions through `--face-details` in the final stage. `interaction` presets draw one person. The partner comes from a group scene or from the final `--scene` text.
 
 ![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 

@@ -448,7 +448,7 @@ class PosePresetTests(unittest.TestCase):
 
     def test_category_file_names_and_order(self):
         categories = ('standing', 'walking', 'sitting', 'kneeling', 'prone', 'lying', 'sports', 'sports-props',
-                      'fashion', 'daily', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
+                      'fashion', 'daily', 'office', 'interaction', 'dance', 'idol-gesture', 'idol-stage', 'idol-photo', 'idol-offstage')
         self.assertEqual(poses.POSE_CATEGORIES, categories)
         self.assertCountEqual([file.stem for file in POSE_DIRECTORY.glob('*.json')], categories)
         self.assertEqual(list(poses.load_poses()), list(raw_presets()))

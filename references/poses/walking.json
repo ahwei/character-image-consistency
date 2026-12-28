@@ -88,5 +88,20 @@
       "right_leg": {"raise": 40, "dir": 7, "knee": 42, "ankle": 3}
     },
     "description": "右後偏側視角，左腳在身下踩地承重，右腳離地往前擺、右膝微彎，左臂向前、右臂向後擺，上身和臉向右後方轉看鏡頭。"
+  },
+  "wade-kick": {
+    "label": "走在水邊踢水",
+    "category": "walking",
+    "aspect": "2:3",
+    "camera": {"yaw": 46, "pitch": 5},
+    "body": {"pitch": -5},
+    "joints": {
+      "head": {"pitch": 14},
+      "left_leg": {"raise": 3, "dir": 90},
+      "right_leg": {"raise": 46, "dir": 4, "knee": 8, "ankle": 44},
+      "left_arm": {"raise": 48, "dir": 80, "elbow": 14},
+      "right_arm": {"raise": 44, "dir": 115, "elbow": 14}
+    },
+    "description": "從右前方看，左腳踩在淺水裡支撐身體，右腿向前伸直踢起水花，腳尖朝前。雙臂向兩側微微張開保持平衡，頭微低看著腳尖。"
   }
 }

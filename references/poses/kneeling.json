@@ -124,5 +124,37 @@
       "left_arm": {"raise": 9.8, "dir": 35.9, "twist": -16.6, "elbow": 55.5, "wrist": -12.0}
     },
     "description": "右前方略俯視，左右膝同時跪地，兩條小腿向後平放，腳背貼地。上身前傾，左手靠在左大腿上，右臂向身前斜下方伸出，右手離地。"
+  },
+  "fall-hands-knees": {
+    "label": "跌倒雙手撐地",
+    "category": "kneeling",
+    "aspect": "3:2",
+    "camera": {"yaw": 28, "pitch": 8},
+    "body": {"pitch": 76},
+    "joints": {
+      "spine": {"flex": 6},
+      "head": {"pitch": -50},
+      "left_leg": {"raise": 68, "dir": 8, "knee": 84, "ankle": 60},
+      "right_leg": {"raise": 56, "dir": 8, "knee": 72, "ankle": 60},
+      "left_arm": {"raise": 72.5, "dir": -0.6, "twist": 12.4, "elbow": 55.8, "wrist": 36.1},
+      "right_arm": {"raise": 83.3, "dir": 0.7, "twist": 12.8, "elbow": 45, "wrist": 38.2}
+    },
+    "description": "從右前方略俯視，雙膝跪地，上身向前，左右手掌撐在地上，手臂微彎，抬頭望向前方，像剛絆倒的樣子。"
+  },
+  "crouch-point": {
+    "label": "蹲著指向遠方",
+    "category": "kneeling",
+    "aspect": "2:3",
+    "camera": {"yaw": -34, "pitch": 5},
+    "body": {"pitch": 15},
+    "joints": {
+      "spine": {"flex": 10},
+      "head": {"pitch": -28},
+      "left_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2},
+      "right_leg": {"raise": 115.8, "dir": 26, "twist": 14, "knee": 142.4, "ankle": -2},
+      "left_arm": {"raise": 53.6, "dir": 63.4, "twist": -25.4, "elbow": 115.9, "wrist": 6},
+      "right_arm": {"raise": 140.3, "dir": 31.1, "twist": -47, "elbow": 45.5, "wrist": -23.8}
+    },
+    "description": "從左前方看，蹲低，前腳掌著地。右臂向前上方伸直，食指指向遠方，左前臂靠在左膝上，抬頭望向手指的方向。"
   }
 }
