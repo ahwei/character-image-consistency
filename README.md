@@ -177,6 +177,22 @@ The 100 idol presets were checked only as local sketches and have yet to be run 
 
 ![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 
+### Group scenes
+
+A group scene has 2 to 16 people. Make each person's fused card and single-person final first, in the same pose on a white background. Then place the poses in one scene, merge them into a group mannequin and dress it from those pictures.
+
+1. `group-sketch` places built-in poses on one floor and draws them through one perspective camera, with a colour per person.
+2. `prepare --stage group` takes the sketch, then every fused card. Register the result with `--kind group`.
+3. `prepare --stage group-final` takes the group mannequin, then every person's single-person final. Four people need 5 references, which is the most Codex's built-in image tool accepted on 2026-12-28.
+
+```bash
+python3 scripts/character_assets.py group-sketch --person 'id=ann,preset=phone-call,x=-72,turn=40' --person 'id=bea,preset=coffee-hold,x=-14,z=45,turn=42' --person 'id=cam,preset=stand-point,x=92,turn=12' --shot medium --out project/blueprints/trio.png
+```
+
+`x` is centimetres towards screen right, `y` is the height of a step, `z` is centimetres towards the camera and `turn` is degrees towards screen right. Keep the people in the same order in every step. `--person-notes id=text` adds details for one person, such as glasses or build. The sketch is refused when two people stand less than 30 cm apart or a head is covered. Your image tool must accept every reference at once.
+
+From 5 people up, the group mannequin is drawn from the sketch alone and people are dressed in passes of up to 4. `--dress a,b,c,d` names the people for this pass; the rest stay as coloured mannequins. Each later pass takes the previous picture as image 1 and lists finished people in `--done`, with the original mannequin picture in `--group-image`. `register` refuses a pass when someone was skipped, dressed too early or redrawn, and names them. Draw the back row first and the main characters last. Faces are small in a crowd, so a model sheet can replace the single-person final. The full commands and review checklist are in the [skill instructions](SKILL.md).
+
 ## Multi-view
 
 Implementation details: [How the 3D pipeline works](docs/3d-pipeline.md).

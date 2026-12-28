@@ -177,6 +177,22 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 ![上方是三條從草圖到成圖的流程，下方原有類別各有兩組草圖與已歸檔姿態卡](docs/images/pose-library-run.jpg)
 
+### 多人同框
+
+多人圖支援 2 到 16 個人。先做好每個人的融合卡，再用同一個姿勢、純白背景出一張單人成圖。接著把姿勢排進同一個場景，合成群體人台，最後照單人成圖換上衣服和臉。
+
+1. `group-sketch` 把內建姿勢放在同一塊地板上，用同一個透視機位畫出來，每個人有自己的代表色。
+2. `prepare --stage group` 依序放站位草圖和每個人的融合卡，成品用 `--kind group` 歸檔。
+3. `prepare --stage group-final` 依序放群體人台和每個人的單人成圖。四個人共需 5 張參考圖，這也是 2026-12-28 實測 Codex 內建生圖一次能收的上限。
+
+```bash
+python3 scripts/character_assets.py group-sketch --person 'id=ann,preset=phone-call,x=-72,turn=40' --person 'id=bea,preset=coffee-hold,x=-14,z=45,turn=42' --person 'id=cam,preset=stand-point,x=92,turn=12' --shot medium --out project/blueprints/trio.png
+```
+
+`x` 是往畫面右側的公分數，`y` 是台階高度，`z` 是往鏡頭的公分數，`turn` 是往畫面右側轉的角度。每個步驟的人物順序都要相同。`--person-notes id=文字` 可補充單一人物的細節，例如眼鏡或體型。兩人相距不到 30 公分，或臉被別人擋住時，站位草圖會拒絕輸出。生圖工具必須能一次收下所有參考圖。
+
+5 個人以上時，群體人台只用站位草圖產生，再分批換裝，每輪最多 4 個人。`--dress a,b,c,d` 列出這一輪的人，其他人保持單色人台。之後每一輪把上一輪的成品當圖 1，用 `--done` 列出已經畫好的人，並用 `--group-image` 附上最初的群體人台。漏換、提早換或把畫好的人重畫時，`register` 會拒絕歸檔並列出名字。先畫後排，主角留到最後一輪。大合照的臉很小，可以用角色設定圖代替單人成圖。完整指令與驗收項目請看 [Skill 指引](SKILL.md)。
+
 ## 多視角
 
 實作說明：[3D 流程如何運作](docs/3d-pipeline.zh-TW.md)。

@@ -421,6 +421,10 @@ The scene geometry and joint angles stay fixed while yaw or pitch changes. This 
 
 ![The same pose seen by orbiting the camera](images/3d-orbit.jpg)
 
+## Several people in one scene
+
+`group.render_group` builds every person with `pose_scene`, turns each body around its pelvis with `ry(turn)` and moves it to `(x, y, z)`, where `y` is the height of a step. One camera aims at the average of the chosen targets, and all surfaces go through the same depth buffer, so people cover each other correctly. `--shot medium` and `--shot close` fit the frame to the points above each person's mid-thigh or chest; the rest runs off the bottom edge. `group.face_direction` turns each measured head direction into a sentence, because models tend to turn a three-quarter head into a profile. The sketch is refused when a head is covered: `head_visibility` samples each head and checks for that person's own colour. Above 255 parts, `merge_meshes` joins the parts of one limb, because the rasterizer has 255 labels.
+
 ## Lessons from live tests
 
 | Observed problem | Fix or mitigation in this pipeline |

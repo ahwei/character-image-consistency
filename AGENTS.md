@@ -19,6 +19,7 @@ Modules in `scripts/character_image/`:
 - `describe.py`: camera, gaze, body-axis, foot, light, pose and support text built from geometry.
 - `render.py`: orthographic and perspective pose rendering and floor grids.
 - `sketches.py`: pose reference views, sketches, multi-view outputs and contact sheets.
+- `group.py`: group scenes with 2 to 16 people: layout sketch, group mannequin and group final jobs in passes of 4.
 - `jobs.py`: stages, roles, aspects, workspace creation, job preparation and asset registration.
 - `backends.py`: the `render` command's API and CLI backends.
 

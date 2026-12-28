@@ -3,9 +3,10 @@ from pathlib import Path
 from .camera import camera_differs
 from .common import ID_RE, ROOT, inspect_image, load_json, sha, write_json
 from .describe import pose_description, pose_hint
+from .group import GROUP_STAGES, check_pass, group_job_roles
 from .poses import get_pose
 
-KINDS = ('face', 'clothing', 'body', 'pose', 'fused', 'final')
+KINDS = ('face', 'clothing', 'body', 'pose', 'fused', 'group', 'final')
 
 ROLES = {
     'face': ('face_source',),
@@ -20,7 +21,7 @@ ASPECT = {'face': '2:3', 'clothing': '1:1', 'body': '1:1', 'pose': '2:3', 'fuse'
 
 FINAL_ASPECTS = {'2:3': '直幅', '3:2': '橫幅', '16:9': '橫幅', '1:1': '方形'}
 
-STAGE_KIND = {**{k: k for k in ROLES}, 'fuse': 'fused'}
+STAGE_KIND = {**{k: k for k in ROLES}, 'fuse': 'fused', 'group': 'group', 'group-final': 'final'}
 
 def init_workspace(path):
     root=Path(path).expanduser().resolve()
@@ -134,13 +135,14 @@ def register(workspace,kind,asset_id,source,job_path=None):
         job=load_json(job_path)
         if not isinstance(job,dict): raise ValueError('Job must be a JSON object')
         stage=job.get('stage')
-        if not isinstance(stage,str) or stage not in ROLES:
+        if not isinstance(stage,str) or stage not in STAGE_KIND:
             raise ValueError(f'Unknown job stage: {stage!r}')
         output_kind=job.get('output_kind')
         if output_kind!=STAGE_KIND[stage]:
             raise ValueError(f'Job output kind for stage {stage!r} must be {STAGE_KIND[stage]!r}, got {output_kind!r}')
         if output_kind!=kind: raise ValueError('Job output kind does not match asset kind')
-        roles=ROLES[stage]; refs=job.get('references')
+        roles=group_job_roles(job) if stage in GROUP_STAGES else ROLES[stage]
+        refs=job.get('references')
         camera=job.get('camera')
         reference=camera.get('pose_reference') if isinstance(camera,dict) else None
         if reference is not None:
@@ -168,6 +170,7 @@ def register(workspace,kind,asset_id,source,job_path=None):
         if deviation>.05:
             raise ValueError(f'Expected aspect ratio {aspect_ratio}, got {width} x {height} px '
                 f'({deviation:.2%} deviation, maximum 5%)')
+        if stage=='group-final': check_pass(job,data['path'])
     root=init_workspace(workspace); dest=root/'assets'/kind/asset_id
     dest.mkdir(exist_ok=False)
     ext={'PNG':'.png','JPEG':'.jpg','WEBP':'.webp'}[data['format']]
