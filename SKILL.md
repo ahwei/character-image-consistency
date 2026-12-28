@@ -105,7 +105,7 @@ python3 scripts/character_assets.py pose-sketch --preset sit-chair --spec exampl
 python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair --image project/blueprints/sit-chair.png --out project/jobs/pose-sit-chair.json
 ```
 
-草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。`office`、`daily` 等類別提到的桌子、欄杆和抽屜不畫在草圖上，由預設的 `description` 寫明物件與高度。`interaction` 類只畫一個人，對方由多人同框流程或成圖的 `--scene` 帶入。趴姿和躺姿用 3:2 橫幅。
+草圖是簡化的正向運動學（FK）骨架的二維投影，只供姿勢與機位參考，無法當作精確的三維模型。較深的肢體離鏡頭較遠，頭部前方的深色楔形指向臉的朝向。灰色方塊表示支撐物，可為座面（`seat`）、牆（`wall`）或墊子（`mat`）。手持道具以灰色球體、桿或方盒表示。`office`、`daily` 等類別提到的桌子、欄杆和抽屜不畫在草圖上，由預設的 `description` 寫明物件與高度。新增預設時不要在 `description` 寫閉眼或微笑，否則人台會長出五官；表情在成圖階段用 `--face-details` 指定。`interaction` 類只畫一個人，對方由多人同框流程或成圖的 `--scene` 帶入。趴姿和躺姿用 3:2 橫幅。
 
 需要透視機位、玩家視角或多張視角時，先依下方「多視角」建立草圖，再回到本節準備姿態卡；融合與最終階段沿用同一個 `--camera-sketch`。
 

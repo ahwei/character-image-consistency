@@ -200,7 +200,7 @@
       "right_arm": {"raise": 85, "dir": 39.7, "twist": -26.1, "elbow": 104.7, "wrist": -46.8}
     },
     "props": {"description": "右手握住直立玻璃杯的杯身，杯口朝上。", "shape": "rod", "hand": "right", "axis": "across", "length_cm": 15, "radius_cm": 3},
-    "description": "從右前方看，雙腳踩地，重心落在左腳。右手在肩膀高度把玻璃杯向前舉起，手肘微彎，左臂垂在身側，臉轉向鏡頭微笑。"
+    "description": "從右前方看，雙腳踩地，重心落在左腳。右手在肩膀高度把玻璃杯向前舉起，手肘微彎，左臂垂在身側，臉轉向鏡頭。"
   },
   "toast-sitting": {
     "label": "坐著碰杯",
@@ -281,7 +281,7 @@
     },
     "support": "seat",
     "props": {"description": "雙手手指在嘴邊捏住一塊小點心的左右兩側。", "shape": "sphere", "hand": "both", "radius_cm": 3.5},
-    "description": "從左前方看，臀部坐在椅子上，雙腳踩地。雙手把小點心拿到嘴邊，手肘彎曲靠近身側，頭微低，閉眼咬一口。"
+    "description": "從左前方看，臀部坐在椅子上，雙腳踩地。雙手把小點心拿到嘴邊，手肘彎曲靠近身側，頭微低，點心貼近嘴巴的位置。"
   },
   "drink-bottle": {
     "label": "仰頭喝飲料",
@@ -371,7 +371,7 @@
       "left_arm": {"raise": 59.9, "dir": 1.4, "twist": -4.7, "elbow": 76.8, "wrist": 35.1},
       "right_arm": {"raise": 8, "dir": 95, "elbow": 12}
     },
-    "description": "從左前方看，雙腳踩地，面向身前直立的窗戶。左手掌在肩膀高度貼住窗面，手肘微彎，右臂垂在身側，眼睛望向窗外。"
+    "description": "從左前方看，雙腳踩地，面向身前一扇直立的落地窗，窗框完整入鏡。左手掌在肩膀高度貼住窗面，手肘微彎，右臂垂在身側，眼睛望向窗外。"
   },
   "wipe-tear": {
     "label": "擦眼淚",

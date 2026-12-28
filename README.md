@@ -179,7 +179,7 @@ On 2026-12-09, the OpenAI Images API run covered the original 110 presets, all o
 
 The 100 idol presets were checked only as local sketches and have yet to be run through an image model.
 
-The 67 scene presets were added on 2026-12-28. All of them were checked as local sketches. The Codex image tool drew mannequin pose cards for 22 of them: 20 passed on the first attempt, and `hug-embrace` and `desk-feet-up` passed after their descriptions were fixed. The other 45 have yet to be run through an image model. Desks, railings and drawers are not in the sketch, so each preset's `description` names them with a height and the image model draws them. `interaction` presets draw one person. The partner comes from a group scene or from the final `--scene` text.
+The 67 scene presets were added on 2026-12-28. The Codex image tool drew a mannequin pose card for every one, and each card was compared with its sketch. 57 passed on the first attempt. Nine passed after a description fix: five had drawn a face, and the others had an invented partner, a missing desk or window, or the wrong kind of cart. `run-open-arms` matched its sketch, but its text named the wrong leg and was corrected. Desks, railings and drawers are not in the sketch, so each preset's `description` names them with a height and the image model draws them. Descriptions leave out closed eyes and smiles, because those words put a face on the mannequin. Give expressions through `--face-details` in the final stage. `interaction` presets draw one person. The partner comes from a group scene or from the final `--scene` text.
 
 ![Three full chains from sketch to final, followed by two sketch and registered pose card pairs per original category](docs/images/pose-library-run.jpg)
 
