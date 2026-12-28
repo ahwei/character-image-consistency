@@ -129,7 +129,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ### Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 210 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 211 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -152,7 +152,7 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 | `sports` | 18 | `run`, `sprint-start`, `yoga-warrior2` |
 | `sports-props` | 16 | `basketball-shoot`, `tennis-forehand`, `golf-address` |
 | `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
-| `daily` | 8 | `umbrella`, `carry-shopping-bag`, `laptop-sit` |
+| `daily` | 9 | `umbrella`, `phone-call-board`, `laptop-sit` |
 | `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
 | `idol-gesture` | 25 | `finger-heart`, `v-sign-eye`, `mirror-selfie` |
 | `idol-stage` | 25 | `ending-fairy`, `stage-bow`, `mic-sing` |

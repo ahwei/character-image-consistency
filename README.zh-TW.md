@@ -129,7 +129,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 ### 姿勢庫
 
-手邊沒有姿勢照片時，可從 15 類共 210 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+手邊沒有姿勢照片時，可從 15 類共 211 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -152,7 +152,7 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 | `sports`（運動） | 18 | `run`、`sprint-start`、`yoga-warrior2` |
 | `sports-props`（運動道具） | 16 | `basketball-shoot`、`tennis-forehand`、`golf-address` |
 | `fashion`（時裝） | 14 | `lean-wall`、`runway-walk`、`look-back` |
-| `daily`（日常） | 8 | `umbrella`、`carry-shopping-bag`、`laptop-sit` |
+| `daily`（日常） | 9 | `umbrella`、`phone-call-board`、`laptop-sit` |
 | `dance`（舞蹈） | 4 | `ballet-arabesque`、`dance-spin`、`hiphop-freeze` |
 | `idol-gesture`（手勢與自拍） | 25 | `finger-heart`、`v-sign-eye`、`mirror-selfie` |
 | `idol-stage`（舞台） | 25 | `ending-fairy`、`stage-bow`、`mic-sing` |
