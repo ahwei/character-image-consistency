@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 211 built-in poses, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 211 built-in poses, place 2 to 16 people in one group scene, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -189,6 +189,50 @@ python3 scripts/character_assets.py prepare --stage final --pose-preset sit-chai
 先修正有問題的資產。一般單階段最多嘗試 2 次額外生成，有額外成本時依使用者授權。`register` 若因畫幅不符而拒收，保留原始輸出，在剩餘次數內重試。額度用完後，將該檔留在 `outputs/`，並在交付時註明畫幅不符、未歸檔。
 
 視覺驗收仍不合格時，交付現有結果、說明差異並請使用者決定。身份相似度或身高只能在有證據時報數值。若有人體關鍵點工具，可比較相同機位的比例，並註明透視與遮擋的影響。
+
+### 5.1 多人同框
+
+一張圖有 2 到 16 個人時，不要把每個人的卡一次全部交給最終階段。先照第 2 到 4 節替每個人做好融合卡和單人成圖（以下稱定裝圖），逐一驗收，再排站位、合成群體人台，最後成圖。定裝圖用同一個姿勢、純白背景，建議加 `--shot medium` 讓臉夠大；手臂伸得遠時用 `--aspect 3:2`。
+
+| 階段 | 指令 | 參考圖順序 | 歸檔 |
+|---|---|---|---|
+| 站位草圖 | `group-sketch` | 無 | 不歸檔 |
+| 群體人台 | `prepare --stage group` | 站位草圖，再依序放每個人的融合卡 | `--kind group` |
+| 群像 | `prepare --stage group-final` | 群體人台，再依序放每個人的定裝圖 | `--kind final` |
+
+例如三個人的群像用 4 張參考圖：群體人台 1 張，加上每人 1 張定裝圖。這樣四個人也只要 5 張，2026-12-28 實測 Codex 內建生圖一次最多收 5 張。人物順序就是 `group-sketch` 裡 `--person` 的順序，三個指令都要一樣。
+
+```bash
+python3 scripts/character_assets.py group-sketch --person 'id=ann,preset=phone-call,x=-72,turn=40,spec=examples/body_175.json' --person 'id=bea,preset=coffee-hold,x=-14,z=45,turn=42' --person 'id=cam,preset=stand-point,x=92,turn=12' --shot medium --out project/blueprints/trio.png
+python3 scripts/character_assets.py prepare --stage group --image project/blueprints/trio.png --image project/assets/fused/ann-v1/image.png --image project/assets/fused/bea-v1/image.png --image project/assets/fused/cam-v1/image.png --out project/jobs/group-trio.json
+python3 scripts/character_assets.py prepare --stage group-final --style keep --group-sketch project/blueprints/trio.png --image project/assets/group/trio-v1/image.png --image project/assets/final/ann-v1/image.png --image project/assets/final/bea-v1/image.png --image project/assets/final/cam-v1/image.png --person-notes 'ann=戴著眼鏡，正在講電話' --scene '傍晚的辦公室' --out project/jobs/final-trio.json
+```
+
+- `x` 是左右位置，往畫面右側為正；`y` 是台階高度；`z` 是前後位置，往鏡頭為正，單位都是公分。`turn` 是身體轉向，往畫面右側為正，省略時沿用姿勢圖鑑裡的角度。
+- `--shot` 和 `--aspect` 在站位草圖就決定，後面兩個階段會沿用。`--camera` 的欄位與「透視與視角」相同，預設是俯角 4 度、距離 420 公分、50mm。
+- 每個人台有自己的代表色，用來分辨定裝圖該給誰，成圖不會保留。
+- 兩人相距不到 30 公分、頭部在畫面上重疊過多，或頭被前面的人擋住時，指令會拒絕。手被別人擋住時不會報錯，請自己看草圖。
+- `--person-notes id=文字` 補充單一人物的細節，例如體型、眼鏡或表情。群體階段不接受 `--hair`、`--props` 等單人選項。
+- 驗收時逐一檢查：人數與左右順序、每隻手屬於誰、頭部角度有沒有轉得比草圖更側、每張臉是否與自己的臉卡和定裝圖相符，以及眼鏡、髮飾和衣服有沒有戴到別人身上。
+- 生圖工具必須收得下全部參考圖。上限不足時先回報，不要自行拼圖或刪減。
+
+#### 5 到 16 人的大合照
+
+一張圖最多同時交 4 個人的卡片，所以大合照要分批換裝。
+
+1. 用 `group-sketch` 把所有人排進同一張草圖。後排加 `y` 站上台階，前排改用蹲姿或跪姿，臉才不會被擋住。穿裙子的人不要用深蹲。
+2. `prepare --stage group` 只放站位草圖一張，不放融合卡。
+3. 第一輪 `group-final` 用 `--dress` 列出最多 4 個人。其他人保持單色人台，`--scene` 也在這一輪決定。
+4. 之後每一輪把上一輪的成品當圖 1，用 `--done` 列出已經換好的人，用 `--dress` 列出這一輪的人。另外用 `--group-image` 附上最初的群體人台，它不會傳給生圖工具，只供歸檔檢查。
+5. 先畫後排，再畫前排，主角留到最後一輪，被重畫的次數才最少。
+
+```bash
+python3 scripts/character_assets.py prepare --stage group --image project/blueprints/photo.png --out project/jobs/group-photo.json
+python3 scripts/character_assets.py prepare --stage group-final --style keep --group-sketch project/blueprints/photo.png --dress eli,fay,gus,hal --image project/assets/group/photo-v1/image.png --image project/assets/final/eli-v1/image.png --image project/assets/final/fay-v1/image.png --image project/assets/final/gus-v1/image.png --image project/assets/final/hal-v1/image.png --scene '晴天的廣場' --out project/jobs/photo-pass1.json
+python3 scripts/character_assets.py prepare --stage group-final --style keep --group-sketch project/blueprints/photo.png --group-image project/assets/group/photo-v1/image.png --done eli,fay,gus,hal --dress ann,bea,cam,dan --image project/assets/final/photo-pass1/image.png --image project/assets/final/ann-v1/image.png --image project/assets/final/bea-v1/image.png --image project/assets/final/cam-v1/image.png --image project/assets/final/dan-v1/image.png --out project/jobs/photo-pass2.json
+```
+
+大合照裡的臉很小，可以直接用角色的多角度設定圖代替定裝圖，不必為每個人重做整套卡片。每一輪畫完都要用 `register --job` 歸檔。它會比對代表色與上一輪的成品，該換的人沒換、還沒輪到的人先被換掉，或畫好的人被明顯重畫，都會拒絕並列出名字。被拒絕就重畫這一輪，不要拿錯的圖接著畫。這項檢查不看臉像不像，長相、背景和取景仍要自己比對。
 
 ### 6. 重用策略
 

@@ -421,6 +421,10 @@ def light_description(light, measurements, width):
 
 ![相機環繞同一個姿勢的結果](images/3d-orbit.jpg)
 
+## 多人同場
+
+`group.render_group` 用 `pose_scene` 建出每個人，以骨盆為中心用 `ry(turn)` 轉身，再移到 `(x, y, z)`，`y` 是台階高度。所有人共用一台相機，鏡頭對準各人目標點的平均位置；表面也共用同一個深度緩衝，前後遮擋因此正確。`--shot medium` 和 `--shot close` 只用每個人大腿中段或胸口以上的點決定取景，其餘部分從畫面下緣裁掉。影像模型容易把四分之三側臉畫成正側面，所以 `group.face_direction` 會把量到的頭部方向寫成一句話。頭被擋住時會拒絕草圖，`head_visibility` 在每顆頭上取樣，檢查是不是本人的代表色。部位超過 255 個時，`merge_meshes` 會合併同一肢體的部位，因為光柵化最多支援 255 個標籤。
+
 ## 實跑學到的問題與修正
 
 | 觀察到的問題 | 流程中的修正或緩解方式 |
