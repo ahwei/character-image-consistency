@@ -5,7 +5,7 @@ from pathlib import Path
 from character_image.body import make_blueprint
 from character_image.camera import POSE_VIEWS, VIEWERS
 from character_image.common import load_json
-from character_image.jobs import FINAL_ASPECTS, KINDS, ROLES, init_workspace, prepare, register
+from character_image.jobs import FINAL_ASPECTS, KINDS, ROLES, SHOTS, init_workspace, prepare, register
 from character_image.poses import POSE_CATEGORIES, list_poses
 from character_image.sketches import make_pose_sheet, make_pose_sketch, make_pose_views
 
@@ -20,6 +20,7 @@ def main(argv=None):
     q.add_argument('--style',choices=('keep','photoreal'),help='Face or final style: follow the face source or face card, or render photoreal (default: face keep, final photoreal)')
     q.add_argument('--hair',default='',help='Replace the face hairstyle; keep hair color and only explicitly named hair accessories')
     q.add_argument('--aspect',choices=FINAL_ASPECTS,help='Final output aspect ratio (default: the pose preset aspect or 2:3); only supported for the final stage')
+    q.add_argument('--shot',choices=SHOTS,help='Final framing: full body, medium (mid-thigh up) or close (chest up); the fused card still sets the pose (default: full)')
     q.add_argument('--pose-preset',default='',help='Built-in pose ID for pose, fuse, or final; use the same ID in all three stages')
     q.add_argument('--camera-sketch',help='Original pose sketch PNG carrying the camera for fuse or final; requires --pose-preset')
     q=sub.add_parser('render',help='Optionally render a prepared job with an API or CLI backend'); q.add_argument('--job',required=True); q.add_argument('--out',required=True); q.add_argument('--backend',choices=('openrouter','openai','gemini','codex','agy'),required=True)
@@ -50,7 +51,7 @@ def main(argv=None):
         if a.command=='init': result=init_workspace(a.workspace)
         elif a.command=='blueprint': result=make_blueprint(load_json(a.spec),a.out)
         elif a.command=='prepare':
-            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props,a.style,a.hair,a.aspect,a.pose_preset,a.camera_sketch); result=Path(a.out)
+            prepare(a.stage,a.image,a.out,a.body_label,a.outfit_details,a.face_details,a.scene,a.props,a.style,a.hair,a.aspect,a.pose_preset,a.camera_sketch,a.shot); result=Path(a.out)
         elif a.command=='render': from character_image.backends import render; return render(a)
         elif a.command == 'poses': result = list_poses(a.category, a.contacts)
         elif a.command=='pose-sketch':

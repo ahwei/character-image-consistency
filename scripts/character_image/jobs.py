@@ -30,6 +30,12 @@ def init_workspace(path):
 
 POSE_STAGES = ('pose','fuse','final')
 
+SHOTS = {'full': '全身圖', 'medium': '中景圖', 'close': '近景圖'}
+
+FULL_BODY_RULE = '全身入鏡，臉部與鞋履清楚可辨。'
+
+CROPPED_RULE = '臉部五官與髮型細節清楚，與人臉卡是同一個人。'
+
 def aspect_value(aspect):
     w,h=map(int,aspect.split(':')); return w/h
 
@@ -40,12 +46,16 @@ def pose_sketch_meta(path):
     except ValueError: return None
     return data if isinstance(data,dict) and data.get('type')=='pose_sketch' else None
 
-def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props='',style=None,hair='',aspect=None,pose_preset='',camera_sketch=None):
+def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene='',props='',style=None,hair='',aspect=None,pose_preset='',camera_sketch=None,shot=None):
     if style is None: style='photoreal' if stage=='final' else 'keep'
     if style not in ('keep','photoreal'): raise ValueError('style must be keep or photoreal')
     if aspect is not None:
         if stage!='final': raise ValueError('--aspect is only supported for the final stage')
         if aspect not in FINAL_ASPECTS: raise ValueError('aspect must be 2:3, 3:2, 16:9, or 1:1')
+    if shot is not None and stage!='final': raise ValueError('--shot is only supported for the final stage')
+    if shot is not None and shot not in SHOTS: raise ValueError('shot must be full, medium, or close')
+    cropped=shot in ('medium','close')
+    if cropped and camera_sketch: raise ValueError('--shot medium or close cannot be combined with --camera-sketch')
     pose=None
     if pose_preset:
         if stage not in POSE_STAGES: raise ValueError('--pose-preset is only supported for the pose, fuse, and final stages')
@@ -70,11 +80,12 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
         if sketch.get('sha256')!=camera_source['sha256']: raise ValueError('Pose sketch changed since it was drawn; redraw it with pose-sketch')
     props=props.strip() or (pose['props']['description'] if pose and pose['props'] else ''); hair=hair.strip()
     template='pose_sketch' if sketch and stage=='pose' else 'final_keep' if stage=='final' and style=='keep' else stage
-    prompt=load_json(ROOT/'references'/'prompts.json')[template].format(
+    prompts=load_json(ROOT/'references'/'prompts.json')
+    prompt=prompts[template].format(
         aspect_ratio=aspect_ratio,orientation=FINAL_ASPECTS[aspect_ratio],
         pose_hint=pose_hint(pose,stage,bool(sketch and camera_differs(pose,sketch['camera'],sketch.get('viewer')))),
-        figure_scale='' if landscape else '人物在畫面中的大小及',
-        framing='保持圖 1 的人物姿勢、相機位置與角度及接觸位置，向兩側擴展畫面以呈現更多場景，不拉伸人物或改變身材比例。' if landscape else '',
+        figure_scale='' if landscape or cropped else '人物在畫面中的大小及',
+        framing=prompts['shot_'+shot] if cropped else '保持圖 1 的人物姿勢、相機位置與角度及接觸位置，向兩側擴展畫面以呈現更多場景，不拉伸人物或改變身材比例。' if landscape else '',
         body_label=body_label or '以指定身材參考圖為準',outfit_details=outfit_details or '以服裝卡可見單品為準',
         face_details=face_details or '以人臉卡為準',scene=scene or '純白攝影棚、柔光、全身可見',
         props=props or '未指定道具，維持圖 1 的手勢與接觸位置，不另外加入手持道具',
@@ -100,9 +111,11 @@ def prepare(stage,refs,out,body_label='',outfit_details='',face_details='',scene
             if sketch.get('foot_text'): prompt += '\n'+sketch['foot_text']
         prompt += '\n'+sketch['camera_text']
         if stage=='final' and sketch.get('light_text'): prompt += '\n'+sketch['light_text']
+    if cropped: prompt=prompt.replace('人物全身圖','人物'+SHOTS[shot]).replace(FULL_BODY_RULE,CROPPED_RULE)
     job={'schema_version':1,'stage':stage,'output_kind':STAGE_KIND[stage],'aspect_ratio':aspect_ratio,
          'references':images,'prompt':prompt,'props':props,'style':style,'hair':hair,
          'pose_preset':pose['id'] if pose else '','status':'prepared_not_generated'}
+    if stage=='final': job['shot']=shot or 'full'
     if sketch:
         job['camera']={'projection':sketch.get('projection','orthographic'),'resolved':sketch['camera'],
             'sketch':camera_source,'camera_text':sketch.get('camera_text',''),'foot_text':sketch.get('foot_text','')}

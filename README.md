@@ -113,6 +113,12 @@ python3 scripts/character_assets.py prepare --stage face --image project/sources
 
 For the final stage, `--style photoreal` is the default. Use `--style keep` for illustrated characters or game art so the face card (Fig. 3) sets the rendering style. The frame follows the pose preset when one is set and defaults to `2:3` otherwise. Use `--aspect` on `final` to override it with `2:3`, `3:2`, `16:9` or `1:1`. Landscape frames show more scene while preserving the figure's pose, camera and contact points without stretching it.
 
+`--shot` on `final` sets the framing. `full` is the default and shows the whole body. `medium` crops from mid-thigh up and `close` from the chest up, which gives the face enough pixels to stay on model in a landscape scene. The fused card still sets the pose and camera angle. Cropped shots cannot be combined with `--camera-sketch`.
+
+```bash
+python3 scripts/character_assets.py prepare --stage final --style keep --shot medium --aspect 3:2 --pose-preset phone-call-board --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --scene 'an office on a rainy night' --out project/jobs/final-medium-v1.json
+```
+
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
 ```
@@ -129,7 +135,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ### Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 210 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 211 presets across 15 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -152,7 +158,7 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 | `sports` | 18 | `run`, `sprint-start`, `yoga-warrior2` |
 | `sports-props` | 16 | `basketball-shoot`, `tennis-forehand`, `golf-address` |
 | `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
-| `daily` | 8 | `umbrella`, `carry-shopping-bag`, `laptop-sit` |
+| `daily` | 9 | `umbrella`, `phone-call-board`, `laptop-sit` |
 | `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
 | `idol-gesture` | 25 | `finger-heart`, `v-sign-eye`, `mirror-selfie` |
 | `idol-stage` | 25 | `ending-fairy`, `stage-bow`, `mic-sing` |

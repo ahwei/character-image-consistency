@@ -29,6 +29,21 @@
     "props": {"description": "右手在耳朵高度握住直立手機，手指扣住機身外側，手機內側貼住右耳。", "shape": "box", "hand": "right", "width_cm": 7, "height_cm": 15, "depth_cm": 0.8},
     "description": "從右前方看，雙腳腳掌踩地，右手彎肘把直立手機貼在右耳，手指扣住機身外側。左臂自然垂在身側，頭輕輕偏向右手，眼睛望向前方。"
   },
+  "phone-call-board": {
+    "label": "講電話邊畫白板",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 36, "pitch": 3},
+    "joints": {
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "head": {"yaw": -30, "roll": -5},
+      "left_arm": {"raise": 72.3, "dir": -14.9, "twist": -24.7, "elbow": 144.2, "wrist": -18.8},
+      "right_arm": {"raise": 64, "dir": -32, "elbow": 32}
+    },
+    "props": {"description": "左手在耳朵高度握住直立手機，手指扣住機身外側，手機內側貼住左耳；右手以握筆方式拿短白板筆，筆尖碰到身前直立的板面。", "shape": "box", "hand": "left", "width_cm": 7, "height_cm": 15, "depth_cm": 0.8},
+    "description": "從右前方看，雙腳踩地，身體側向畫面右側的直立板面。左手彎肘把手機貼在左耳，左肘垂在身側；右臂橫過胸前伸向板面，手拿短筆。頭轉回右前方，眼睛望向鏡頭。"
+  },
   "coffee-hold": {
     "label": "雙手捧咖啡杯",
     "category": "daily",
