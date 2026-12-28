@@ -68,7 +68,7 @@ python3 scripts/character_assets.py prepare --stage clothing --image project/sou
 python3 scripts/character_assets.py prepare --stage face --image project/sources/face.jpg --style photoreal --hair 'shoulder-length layered bob with curtain bangs' --out project/jobs/face-v2.json
 ```
 
-兩個選項可分開使用，也會記錄在 job 的 `style` 和 `hair`。省略 `--hair` 時保留來源髮型。
+兩個選項可分開使用，也會記錄在 job 的 `style` 和 `hair`。省略 `--hair` 時保留來源髮型。來源有必須保留的髮飾時，在 `--hair` 點名款式、顏色和位置。
 
 人臉卡檢查身份特徵、髮型、正面光與乾淨背景；服裝卡檢查可見單品、材質、正背展示、鞋包飾品。未拍攝的背面及被遮住的單品是推測，請勿當作已確認的真實資訊。需要精確背面時，先取得額外來源，製成一張明確的服裝參考拼圖再進行此步。
 
@@ -144,6 +144,8 @@ python3 scripts/character_assets.py prepare --stage fuse --pose-preset sit-chair
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/body164-walking-v1/image.png --image project/assets/clothing/dress-v1/image.png --image project/assets/face/alice-v1/image.png --body-label '164cm' --outfit-details '米白洋裝、平底鞋' --face-details '自然髮型' --scene '純白攝影棚、自然柔光' --props '右手在下胸前握住直立的白色無品牌外帶咖啡杯，手指貼住杯身' --out project/jobs/final-v1.json
 ```
+
+橫幅場景的主角用 `--shot medium`（大腿中段以上）或 `--shot close`（胸口以上），讓臉部有足夠的像素。預設 `--shot full` 為全身。中景與近景仍以圖 1 決定姿勢與機位角度，不能搭配 `--camera-sketch`；驗收時「全身可見」與腳掌落點改查實際入鏡的部分。
 
 最終參考順序固定為**融合姿態白模 → 服裝卡 → 人臉卡**。圖 1 決定頭部轉向、俯仰、視線方向、機位和腳掌落點。圖 2 提供服裝，圖 3 提供臉部特徵和髮型，使用 `--style keep` 時也決定整體風格。沿用同一段 `--props`，讓成圖依描述畫出道具，取代灰色替代物並維持原來的握持位置。
 

@@ -113,6 +113,12 @@ python3 scripts/character_assets.py prepare --stage face --image project/sources
 
 最終階段預設為 `--style photoreal`。插畫角色或遊戲美術用 `--style keep`，讓人臉卡（圖 3）決定成圖風格。畫幅沿用姿勢預設，未指定預設時用 2:3。`--aspect` 僅限 `final`，可用 `2:3`（直幅）、`3:2`、`16:9`（橫幅）或 `1:1`（方形）覆寫。橫幅會呈現更多場景，保留人物姿勢、機位與接觸點，不拉伸人物。
 
+`final` 可用 `--shot` 指定分鏡。預設 `full` 為全身，`medium` 從大腿中段往上取景，`close` 從胸口往上取景。橫幅場景採用中景或近景時，臉部有足夠的像素，比較不會跑掉。姿勢與機位角度仍由融合卡決定。中景與近景不能搭配 `--camera-sketch`。
+
+```bash
+python3 scripts/character_assets.py prepare --stage final --style keep --shot medium --aspect 3:2 --pose-preset phone-call-board --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --scene '雨夜的辦公室' --out project/jobs/final-medium-v1.json
+```
+
 ```bash
 python3 scripts/character_assets.py prepare --stage final --image project/assets/fused/pose-v1/image.png --image project/assets/clothing/outfit-v1/image.png --image project/assets/face/character-v1/image.png --style keep --aspect 3:2 --scene 'a quiet garden' --out project/jobs/final-landscape-v1.json
 ```

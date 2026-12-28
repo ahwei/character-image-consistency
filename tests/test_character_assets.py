@@ -147,6 +147,31 @@ class WorkflowTests(unittest.TestCase):
         for phrase in ('真實人物','自然膚質','布料依實際材質自然垂墜','只提供可見的臉部特徵和髮型'):
             self.assertNotIn(phrase,job['prompt'])
         self.assertEqual(job,common.load_json(out))
+    def test_final_shots(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        images=[arg for path in paths for arg in ('--image',str(path))]
+        plain=jobs.prepare('final',paths,self.p/'plain.json',aspect='3:2')
+        full=jobs.prepare('final',paths,self.p/'full.json',aspect='3:2',shot='full')
+        self.assertEqual(plain,full)
+        for style in ('keep','photoreal'):
+            for shot in ('medium','close'):
+                with self.subTest(style=style,shot=shot):
+                    out=self.p/f'{style}-{shot}.json'
+                    with redirect_stdout(StringIO()):
+                        self.assertEqual(cli.main(['prepare','--stage','final',*images,'--out',str(out),'--style',style,'--shot',shot,'--aspect','3:2']),0)
+                    job=common.load_json(out)
+                    self.assertEqual(job['shot'],shot)
+                    self.assertIn(f'人物{jobs.SHOTS[shot]}。',job['prompt'])
+                    self.assertIn(jobs.CROPPED_RULE,job['prompt'])
+                    for phrase in ('全身圖','全身入鏡','向兩側擴展畫面'): self.assertNotIn(phrase,job['prompt'])
+    def test_invalid_shots(self):
+        paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
+        out=self.p/'invalid.json'
+        with self.assertRaisesRegex(ValueError,'only supported for the final stage'): jobs.prepare('face',paths[:1],out,shot='medium')
+        with self.assertRaisesRegex(ValueError,'shot must be'): jobs.prepare('final',paths,out,shot='wide')
+        with self.assertRaisesRegex(ValueError,'--camera-sketch'):
+            jobs.prepare('final',paths,out,shot='close',pose_preset='phone-call',camera_sketch=paths[0])
+        self.assertFalse(out.exists())
     def test_final_cli_options(self):
         paths=[self.img(f'{i}.png',c) for i,c in enumerate(('red','green','blue'))]
         images=[arg for path in paths for arg in ('--image',str(path))]
