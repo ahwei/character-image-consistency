@@ -399,5 +399,50 @@
       "right_arm": {"raise": 162.2, "dir": 11.4, "twist": 22.8, "elbow": 36.8, "wrist": -18.6}
     },
     "description": "正面看，雙腳打開踩地。右臂在頭側向上伸直，手掌朝前；左臂向身體左側水平伸直，手掌朝前，眼睛望向鏡頭。"
+  },
+  "sit-window-turn": {
+    "label": "坐在窗邊手貼玻璃",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": -26, "pitch": 4},
+    "joints": {
+      "head": {"yaw": 14},
+      "left_leg": {"raise": 90, "dir": -2, "knee": 90},
+      "right_leg": {"raise": 90, "dir": -2, "knee": 90},
+      "left_arm": {"raise": 60, "dir": 60, "twist": 60, "elbow": 75, "wrist": 25},
+      "right_arm": {"raise": 9.3, "dir": 57.5, "twist": -39.4, "elbow": 98.1, "wrist": -7.8}
+    },
+    "support": "seat",
+    "description": "從左前方看，臀部坐在椅子上，雙膝併攏，雙腳踩地，背部挺直。左手在肩膀高度貼住身側的窗戶玻璃，手肘微彎，右手放在大腿上，臉轉向對面的人。"
+  },
+  "carry-shoes": {
+    "label": "拎著鞋子停下來",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 34, "pitch": 4},
+    "joints": {
+      "spine": {"twist": -8},
+      "head": {"yaw": -26, "pitch": -4},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 9, "dir": 30, "knee": 10, "ankle": 0},
+      "left_arm": {"raise": 10, "dir": 90, "elbow": 14},
+      "right_arm": {"raise": 18, "dir": 30, "twist": -18, "elbow": 84, "wrist": 0}
+    },
+    "props": {"description": "右手在腰部高度用食指和中指勾住一雙低跟鞋的鞋跟，鞋子自然垂在大腿前面。", "shape": "box", "hand": "right", "width_cm": 10, "height_cm": 22, "depth_cm": 12},
+    "description": "從右前方看，雙腳踩地，走到一半停下來。右手在腰部高度拎著一雙鞋，左臂垂在身側，頭轉回來看向鏡頭。"
+  },
+  "rail-back-stand": {
+    "label": "背對欄杆扶著",
+    "category": "daily",
+    "aspect": "2:3",
+    "camera": {"yaw": 24, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -4},
+      "left_leg": {"raise": 5, "dir": 60},
+      "right_leg": {"raise": 5, "dir": 60},
+      "left_arm": {"raise": 24, "dir": 165, "elbow": 22, "wrist": 0},
+      "right_arm": {"raise": 24, "dir": 165, "elbow": 22, "wrist": 0}
+    },
+    "description": "從右前方看，雙腳平踩地面，上身挺直，背靠約 100 公分高的欄杆。雙手在身體兩側往後扶住欄杆上緣，手肘微彎，臉轉向前方的人。"
   }
 }
