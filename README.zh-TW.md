@@ -135,7 +135,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 ### 姿勢庫
 
-手邊沒有姿勢照片時，可從 17 類共 279 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+手邊沒有姿勢照片時，可從 17 類共 286 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -149,7 +149,7 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 
 | 類別 | 預設數 | ID 範例 |
 |---|---:|---|
-| `standing`（站姿） | 12 | `stand-front`、`stand-hands-behind`、`stand-wave` |
+| `standing`（站姿） | 13 | `stand-front`、`stand-hands-behind`、`stand-wave` |
 | `walking`（步態） | 7 | `walk`、`walk-side`、`stride-long` |
 | `sitting`（坐姿） | 20 | `sit-chair`、`sit-cross-legged`、`sit-high-stool` |
 | `kneeling`（跪蹲） | 10 | `kneel-one`、`squat-deep`、`squat-tie-shoe` |
@@ -158,9 +158,9 @@ python3 scripts/character_assets.py prepare --stage pose --pose-preset sit-chair
 | `sports`（運動） | 20 | `run`、`sprint-start`、`yoga-warrior2` |
 | `sports-props`（運動道具） | 16 | `basketball-shoot`、`tennis-forehand`、`golf-address` |
 | `fashion`（時裝） | 14 | `lean-wall`、`runway-walk`、`look-back` |
-| `daily`（日常） | 26 | `umbrella`、`phone-call-board`、`laptop-sit` |
+| `daily`（日常） | 29 | `umbrella`、`phone-call-board`、`laptop-sit` |
 | `office`（辦公） | 24 | `folder-hug`、`desk-lean-point`、`board-present` |
-| `interaction`（互動） | 14 | `hold-hands-side`、`hug-embrace`、`sit-hold-baby` |
+| `interaction`（互動） | 18 | `hold-hands-side`、`hug-embrace`、`sit-hold-baby` |
 | `dance`（舞蹈） | 4 | `ballet-arabesque`、`dance-spin`、`hiphop-freeze` |
 | `idol-gesture`（手勢與自拍） | 25 | `finger-heart`、`v-sign-eye`、`mirror-selfie` |
 | `idol-stage`（舞台） | 25 | `ending-fairy`、`stage-bow`、`mic-sing` |

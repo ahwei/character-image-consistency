@@ -135,7 +135,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ### Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 279 presets across 17 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 286 presets across 17 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
@@ -149,7 +149,7 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 
 | Category | Presets | Example IDs |
 |---|---:|---|
-| `standing` | 12 | `stand-front`, `stand-hands-behind`, `stand-wave` |
+| `standing` | 13 | `stand-front`, `stand-hands-behind`, `stand-wave` |
 | `walking` | 7 | `walk`, `walk-side`, `stride-long` |
 | `sitting` | 20 | `sit-chair`, `sit-cross-legged`, `sit-high-stool` |
 | `kneeling` | 10 | `kneel-one`, `squat-deep`, `squat-tie-shoe` |
@@ -158,9 +158,9 @@ Pass the same `--pose-preset sit-chair` to `prepare --stage fuse` and `prepare -
 | `sports` | 20 | `run`, `sprint-start`, `yoga-warrior2` |
 | `sports-props` | 16 | `basketball-shoot`, `tennis-forehand`, `golf-address` |
 | `fashion` | 14 | `lean-wall`, `runway-walk`, `look-back` |
-| `daily` | 26 | `umbrella`, `phone-call-board`, `laptop-sit` |
+| `daily` | 29 | `umbrella`, `phone-call-board`, `laptop-sit` |
 | `office` | 24 | `folder-hug`, `desk-lean-point`, `board-present` |
-| `interaction` | 14 | `hold-hands-side`, `hug-embrace`, `sit-hold-baby` |
+| `interaction` | 18 | `hold-hands-side`, `hug-embrace`, `sit-hold-baby` |
 | `dance` | 4 | `ballet-arabesque`, `dance-spin`, `hiphop-freeze` |
 | `idol-gesture` | 25 | `finger-heart`, `v-sign-eye`, `mirror-selfie` |
 | `idol-stage` | 25 | `ending-fairy`, `stage-bow`, `mic-sing` |

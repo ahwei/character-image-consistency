@@ -203,5 +203,62 @@
       "right_arm": {"raise": 92, "dir": 12.1, "twist": 89.8, "elbow": 93.1, "wrist": -25.5}
     },
     "description": "從右前方看，向前奔跑，右腳在前、膝蓋微彎、腳掌著地，左腳在後屈膝向上收起。雙臂向左右兩側張開準備擁抱，掌心朝前，臉望向前方。"
+  },
+  "hold-hands-side-right": {
+    "label": "並肩牽手（右手）",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -8, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -36},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "right_arm": {"raise": 29.3, "dir": 147.5, "twist": 22, "elbow": 80.3, "wrist": -40.8}
+    },
+    "description": "正面略偏左前方看，雙腳踩地。右臂向右下方伸出，右手牽住站在右側的人，左臂垂在身側，頭轉向右側望著對方。"
+  },
+  "hand-out-left": {
+    "label": "伸出左手",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -22, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 10},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_leg": {"raise": 8, "dir": 40, "knee": 8, "ankle": 0},
+      "right_arm": {"raise": 8, "dir": 95, "elbow": 12},
+      "left_arm": {"raise": 36, "dir": 12, "twist": -8.5, "elbow": 52, "wrist": -8.6}
+    },
+    "description": "從左前方看，雙腳踩地，重心落在右腳。左手在腰部高度向前伸出，掌心朝上讓對方牽，右臂垂在身側，眼睛望向前方的對象。"
+  },
+  "back-hands-both": {
+    "label": "背影雙手各牽一人",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": 180, "pitch": 3},
+    "joints": {
+      "head": {"yaw": 0},
+      "left_leg": {"raise": 6, "dir": 90},
+      "right_leg": {"raise": 6, "dir": 90},
+      "left_arm": {"raise": 32, "dir": 70, "elbow": 24, "wrist": 0},
+      "right_arm": {"raise": 32, "dir": 70, "elbow": 24, "wrist": 0}
+    },
+    "description": "從正後方看，雙腳踩地站直。左右兩手在腰部高度往兩側前方伸出，各牽住一個站在前面的人，只看得到背影。"
+  },
+  "palm-write": {
+    "label": "在對方掌心寫字",
+    "category": "interaction",
+    "aspect": "2:3",
+    "camera": {"yaw": -28, "pitch": 5},
+    "joints": {
+      "spine": {"flex": 6},
+      "head": {"pitch": 8},
+      "left_leg": {"raise": 5, "dir": 90},
+      "right_leg": {"raise": 5, "dir": 90},
+      "left_arm": {"raise": 34, "dir": 30, "twist": -30, "elbow": 72, "wrist": 0},
+      "right_arm": {"raise": 52, "dir": 48, "twist": -52, "elbow": 104, "wrist": -34}
+    },
+    "description": "從左前方看，雙腳踩地。左手在胸口下方掌心朝上，托住對面的人伸過來的手，右手食指在上方輕點那隻手的掌心寫字，頭微低。"
   }
 }

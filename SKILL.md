@@ -1,6 +1,6 @@
 ---
 name: character-image-consistency
-description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 279 built-in poses, place 2 to 16 people in one group scene, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
+description: Build reusable face, outfit, body and pose cards for AI characters, virtual models, outfit swaps, pose changes, character sheets and video pre-production. Use the Python CLI to draw body blueprints, sketch any of 286 built-in poses, place 2 to 16 people in one group scene, prepare jobs and archive assets. Use an image generation tool that accepts reference images to render the cards and final images.
 ---
 
 # AI 人物一致性生成 Skill
@@ -95,7 +95,7 @@ python3 scripts/character_assets.py prepare --stage pose --image project/sources
 
 ##### 沒有姿勢照片時
 
-姿勢庫有 17 類共 279 個預設。先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
+姿勢庫有 17 類共 286 個預設。先用 `poses` 看全部預設，或用 `--category` 篩選。`pose-sheet` 會把草圖排成圖鑑。選定 ID 後用 `pose-sketch --preset` 畫單張草圖，可加 `--spec` 讀取身材規格 JSON。準備姿態卡 job 時，把草圖傳給 `--image`，並用 `--pose-preset` 指定同一個 ID。
 
 ```bash
 python3 scripts/character_assets.py poses
