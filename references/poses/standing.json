@@ -172,5 +172,19 @@
       "right_leg": {"raise": 4, "dir": 135, "ankle": -2.8}
     },
     "description": "右前三分之四視角，左腳在前、右腳稍靠後，雙腳踩地。左前臂橫過腰前、左手托住右手肘，右手在下巴旁輕托，頭向右手微低。"
+  },
+  "stand-pockets-gaze": {
+    "label": "插口袋站直望遠處",
+    "category": "standing",
+    "aspect": "2:3",
+    "camera": {"yaw": 40, "pitch": 3},
+    "joints": {
+      "head": {"yaw": -18, "pitch": -12},
+      "left_arm": {"raise": 18, "dir": 140, "twist": -30, "elbow": 58, "wrist": -6},
+      "right_arm": {"raise": 18, "dir": 140, "twist": -30, "elbow": 58, "wrist": -6},
+      "left_leg": {"raise": 4, "dir": 90},
+      "right_leg": {"raise": 4, "dir": 90}
+    },
+    "description": "右前三分之四視角，雙腳與髖同寬、整個腳底踩地，重心平均落在雙腳。脊椎垂直，肩線與骨盆都水平，雙手插在外套口袋，頭抬起約十二度、略轉回鏡頭，約四分之三側的臉望向遠方高處。"
   }
 }

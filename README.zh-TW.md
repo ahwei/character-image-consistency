@@ -135,7 +135,7 @@ python3 scripts/character_assets.py register --workspace project --kind face --i
 
 ### 姿勢庫
 
-手邊沒有姿勢照片時，可從 17 類共 278 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
+手邊沒有姿勢照片時，可從 17 類共 279 個內建預設挑一個，讓 CLI 畫出二維骨架草圖作為姿態卡的參考圖。每個預設都指定動作、機位與畫幅，有些也包含支撐物或手持道具。繪製草圖時可用 `--spec` 帶入自己的身材規格。
 
 ```bash
 python3 scripts/character_assets.py poses

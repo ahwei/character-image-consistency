@@ -135,7 +135,7 @@ The CLI supports PNG, JPEG and WEBP. The archive uses `image.png`, `image.jpg` o
 
 ### Pose library
 
-Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 278 presets across 17 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
+Use a built-in pose when you have no pose photo. The CLI draws a 2D skeleton sketch to use as the pose card reference. The library has 279 presets across 17 categories. Each preset defines the pose, camera and frame. Some include a support or a handheld prop. Use `--spec` to draw the sketch with your body proportions.
 
 ```bash
 python3 scripts/character_assets.py poses
